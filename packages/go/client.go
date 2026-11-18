@@ -13,6 +13,13 @@ import (
 	"time"
 )
 
+// Version is the version of the Go SDK, sent in the User-Agent header
+// ("hubfly-sdk-go/<Version>") so SDK traffic is distinguishable in API logs.
+const Version = "1.0.0"
+
+// UserAgent is the User-Agent header value sent on every API request.
+const UserAgent = "hubfly-sdk-go/" + Version
+
 // APIError represents an error returned by the Hubfly API
 type APIError struct {
 	StatusCode int    `json:"statusCode"`
@@ -156,6 +163,9 @@ type Client struct {
 	// Analytics manages Web Analytics: Analytics.Sites (reports and exports),
 	// Analytics.Goals, Funnels, Segments, Shares, Keys and Analytics.Shared.
 	Analytics *AnalyticsService
+
+	// GlobalProjects manages global projects: one project across every region (gpj_…).
+	GlobalProjects *GlobalProjectsService
 }
 
 // NewClient initializes a new Hubfly API Client
@@ -179,6 +189,7 @@ func NewClient(opts ...Option) *Client {
 	// Wire up Services
 	c.Auth = &AuthService{client: c}
 	c.Projects = &ProjectsService{client: c}
+	c.GlobalProjects = &GlobalProjectsService{client: c}
 	c.Containers = &ContainersService{client: c}
 	c.Organizations = &OrganizationsService{client: c}
 	c.Subaccounts = &SubaccountsService{client: c}
@@ -233,6 +244,7 @@ func Request[T any](ctx context.Context, c *Client, method, path string, body in
 
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", UserAgent)
 	if c.token != "" {
 		req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.token))
 	}
