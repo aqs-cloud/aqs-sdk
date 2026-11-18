@@ -318,6 +318,22 @@ fmt.Println(live.Data.Visitors, "visitors right now")
 `Sites.Export` CSV or NDJSON up to 8 MB per call. `client.Analytics.Shared` reads shared dashboards
 by slug without signing in. The types are generated with `make generate-managed`.
 
+### 7. Global projects
+
+A global project (`gpj_…`) spans every region and owns hidden regional child projects (`prj_…`),
+created on demand with `EnsureChild`; create resources with the usual services and the child's id.
+
+```go
+project, err := client.GlobalProjects.Create(ctx, hubfly.CreateGlobalProjectParams{Name: "shop"})
+child, err := client.GlobalProjects.EnsureChild(ctx, project.Data.ID,
+	hubfly.EnsureGlobalProjectChildParams{Type: "cell", RegionID: "eu1"})
+// child.Data.ProjectID is the regional project to deploy Cells into.
+bill, err := client.GlobalProjects.Billing(ctx, project.Data.ID) // live cost by region and resource
+```
+
+`List`, `Get`, `Update`, `Delete` (409 `GLOBAL_PROJECT_NOT_EMPTY` while resources remain), `Graph`
+and `Live` are also available.
+
 ---
 
 ## License
