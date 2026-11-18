@@ -23,6 +23,7 @@ import { ManagedModule } from './modules/managed.js';
 import { MailModule } from './modules/mail.js';
 import { AnalyticsModule } from './modules/analytics.js';
 import { MigrationBatchesModule, ProjectMovesModule } from './modules/migrations.js';
+import { GlobalProjectsModule } from './modules/global-projects.js';
 
 /**
  * Custom Error thrown when Hubfly API returns an error response
@@ -73,6 +74,8 @@ export class HubflyClient {
   // Module Instances
   public readonly auth: AuthModule;
   public readonly projects: ProjectsModule;
+  /** Global projects: one project across every region (`gpj_…`). */
+  public readonly globalProjects: GlobalProjectsModule;
   public readonly migrationBatches: MigrationBatchesModule;
   public readonly projectMoves: ProjectMovesModule;
   public readonly organizations: OrganizationsModule;
@@ -109,6 +112,7 @@ export class HubflyClient {
     // Instantiate Modules
     this.auth = new AuthModule(this);
     this.projects = new ProjectsModule(this);
+    this.globalProjects = new GlobalProjectsModule(this);
     this.migrationBatches = new MigrationBatchesModule(this);
     this.projectMoves = new ProjectMovesModule(this);
     this.organizations = new OrganizationsModule(this);
