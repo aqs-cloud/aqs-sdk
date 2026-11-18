@@ -109,6 +109,10 @@ type Project struct {
 	Status         string    `json:"status"`
 	CreatedAt      time.Time `json:"createdAt"`
 	UpdatedAt      time.Time `json:"updatedAt"`
+
+	// GlobalProjectID is the global project (gpj_…) this hidden regional child
+	// belongs to; nil for classic projects.
+	GlobalProjectID *string `json:"globalProjectId,omitempty"`
 }
 
 type CreateProjectParams struct {
