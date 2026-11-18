@@ -378,6 +378,24 @@ await hubfly.analytics.setEventCap(projectId, 5_000_000); // null removes it
 table (`ANALYTICS_OPERATIONS`) are generated with `make generate-managed`; `make verify-spec-analytics`
 checks them.
 
+### 8. Global projects
+
+A global project (`gpj_…`) spans every region. It owns hidden regional child projects (`prj_…`), one
+per region and type, created on demand; create resources with the usual product methods and the
+child's id.
+
+```typescript
+const project = await hubfly.globalProjects.create({ name: 'shop' });
+const child = await hubfly.globalProjects.ensureChild(project.data.id, { type: 'cell', regionId: 'eu1' });
+await hubfly.projects.containers.create({ projectId: child.data.projectId, name: 'web', image: 'nginx:alpine' });
+
+const bill = await hubfly.globalProjects.billing(project.data.id); // live cost by region and resource
+```
+
+`list`, `get`, `update` (name, Monthly Cap `budget`, `groupId`), `delete` (409
+`GLOBAL_PROJECT_NOT_EMPTY` while resources remain), `graph` and `live` are also available. Scoped and
+machine tokens get 403 `GLOBAL_PROJECT_SCOPED_TOKEN`.
+
 ---
 
 ## License
