@@ -133,6 +133,8 @@ export interface Project {
   organizationId?: string;
   region: string;
   status: "active" | "suspended" | "deleted";
+  /** The global project (`gpj_…`) this hidden regional child belongs to; null for classic projects. */
+  globalProjectId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
