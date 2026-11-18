@@ -17,6 +17,33 @@ export {
   ProjectTransfersSubModule,
   transferBundleConfirmText,
 } from './modules/projects.js';
+export {
+  GlobalProjectsModule,
+  GLOBAL_PROJECT_ID_PREFIX,
+  isGlobalProjectId,
+} from './modules/global-projects.js';
+export type {
+  GlobalProjectCounts,
+  GlobalProjectBilling,
+  GlobalProjectRegion,
+  GlobalProjectSummary,
+  GlobalProjectList,
+  ListGlobalProjectsParams,
+  CreateGlobalProjectParams,
+  UpdateGlobalProjectParams,
+  GlobalProjectChildType,
+  GlobalManagedService,
+  EnsureGlobalProjectChildParams,
+  GlobalProjectChild,
+  GlobalCanvasNode,
+  GlobalEdgePath,
+  GlobalCanvasEdge,
+  GlobalCanvasLayout,
+  GlobalCanvasRegion,
+  GlobalCanvasGraph,
+  GlobalLiveSnapshot,
+  GlobalBillingBreakdown,
+} from './modules/global-projects.js';
 export { OrganizationsModule } from './modules/organizations.js';
 export { DomainsModule } from './modules/domains.js';
 export { GpuModule } from './modules/gpu.js';
