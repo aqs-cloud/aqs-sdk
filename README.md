@@ -15,6 +15,7 @@ Official client SDK monorepo for the **Hubfly Cloud Platform API** (`https://api
 | **HubFly Web Analytics**: browser tracker and events API | [`packages/analytics`](packages/analytics) | `@hubfly/analytics` | Preview |
 | **HubFly Streams (TypeScript)**: player, WHIP publishing, tokens, webhooks | [`packages/streams`](packages/streams) | `@hubfly/streams` (`/player`, `/publish`, `/server`) | Preview |
 | **HubFly Streams (Go)**: playback tokens, webhooks | [`packages/go/streams`](packages/go/streams) | `github.com/hubfly/hubfly-sdk/go/streams` (nested module) | Preview |
+| **Hubfly space VPN**: post-quantum encrypted `fetch` and sockets to VPN nodes from serverless and edge code | [`packages/vpn`](packages/vpn) | `@hubfly/vpn` (`/node`) | Preview |
 
 ---
 
@@ -110,6 +111,18 @@ const token = await signPlaybackToken({ id: keyId, secret: keySecret }, { ch: 's
 
 Stream servers, inputs, channels, destinations, schedules and keys are managed through
 `hubfly.managed.streams` (TypeScript) and `client.Managed.Streams` (Go).
+
+### Hubfly space VPN
+End-to-end encrypted, post-quantum streams from serverless and edge code (Vercel, Cloudflare Workers,
+Deno, Bun, Node) to services behind the nodes of a VPN network, through the hub's relay. No WireGuard
+inside: the SDK joins as an SDK node and reaches only what a link allows. See
+[`packages/vpn`](packages/vpn/README.md).
+
+```typescript
+import { connect } from '@hubfly/vpn';
+const vpn = await connect({ key: process.env.HUBFLY_VPN_KEY });
+const res = await vpn.fetch('http://billing-api:8080/invoices');
+```
 
 ### Managed Services (Databases + Realtime) through the Dashboard API
 `@hubfly/sdk` (`hubfly.managed`) and the Go SDK (`client.Managed`) manage databases and realtime
