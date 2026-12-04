@@ -1,0 +1,250 @@
+{
+  "schema": "hfvpn.vectors.streams.v1",
+  "description": "SDK stream channel (hubfly-vpn/docs/PROTOCOL.md section 12). All binary values are standard base64. The session id and the two keys are those of the `stream` case of hfpq.json. A record is kind(1)=2 || session(16) || counter(8, big-endian) || ChaCha20-Poly1305(key of the direction, nonce = 4 zero bytes || counter, aad = the first 25 bytes, plaintext = one frame). A frame is type(1) flags(1)=0 stream_id(4, big-endian) payload. The initiator seals with key_i2r, the responder with key_r2i; counters start at 0 in each direction. `invalid` lists messages a receiver that expects `expected_counter` in that direction must refuse. Test keys only.",
+  "hfpq_case": "stream",
+  "session": "cgmLXJqxBPBiLveQHJTiuA==",
+  "key_i2r": "nD+skD7nLPaL7uM1kRNEm4NBP07DGNNOA6FJOn8K8KI=",
+  "key_r2i": "N3qg0LVmTSY1ePeUvip5HU/akFYflgNQhmTAfg9f8xs=",
+  "handshake": {
+    "hfpq_message": "SEZRMQMCAAByCYtcmrEE8GIu95AclOK4AAAAAGsSq0e5H5Qho5TumLCJkh7MAZuY95y3QjeT8TBxpP5pF2ztAQ==",
+    "message": "AUhGUTEDAgAAcgmLXJqxBPBiLveQHJTiuAAAAABrEqtHuR+UIaOU7piwiZIezAGbmPect0I3k/EwcaT+aRds7QE="
+  },
+  "records": [
+    {
+      "name": "open",
+      "direction": "i2r",
+      "counter": 0,
+      "frame": {
+        "type": 1,
+        "stream_id": 1,
+        "payload": "eyJob3N0IjoiZGIuaW50ZXJuYWwiLCJwb3J0Ijo1NDMyLCJ0aW1lb3V0X21zIjo1MDAwfQ==",
+        "payload_text": "{\"host\":\"db.internal\",\"port\":5432,\"timeout_ms\":5000}"
+      },
+      "plaintext": "AQAAAAABeyJob3N0IjoiZGIuaW50ZXJuYWwiLCJwb3J0Ijo1NDMyLCJ0aW1lb3V0X21zIjo1MDAwfQ==",
+      "nonce": "AAAAAAAAAAAAAAAA",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAA==",
+      "sealed": "Kbm6hWYXcKe5iFK8EFDUlEagaw/1eZZgsYczJq4UGG4weOrxWM2W7wEZRW/V5DfAcvO089D0L/4WhnQQ9gADhEDwZ2VyN99nQVM=",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAACm5uoVmF3CnuYhSvBBQ1JRGoGsP9XmWYLGHMyauFBhuMHjq8VjNlu8BGUVv1eQ3wHLztPPQ9C/+FoZ0EPYAA4RA8GdlcjffZ0FT"
+    },
+    {
+      "name": "data_request",
+      "direction": "i2r",
+      "counter": 1,
+      "frame": {
+        "type": 3,
+        "stream_id": 1,
+        "payload": "U0VMRUNUIDE7Cg=="
+      },
+      "plaintext": "AwAAAAABU0VMRUNUIDE7Cg==",
+      "nonce": "AAAAAAAAAAAAAAAB",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAQ==",
+      "sealed": "LIErHvwO/LYl0aa9Fz21U+K6ERVjvGPxN59cMQR9crA=",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAASyBKx78Dvy2JdGmvRc9tVPiuhEVY7xj8TefXDEEfXKw"
+    },
+    {
+      "name": "accept",
+      "direction": "r2i",
+      "counter": 0,
+      "frame": {
+        "type": 2,
+        "stream_id": 1,
+        "payload": "eyJyZW1vdGUiOiIxMC4yMC4wLjc6NTQzMiJ9",
+        "payload_text": "{\"remote\":\"10.20.0.7:5432\"}"
+      },
+      "plaintext": "AgAAAAABeyJyZW1vdGUiOiIxMC4yMC4wLjc6NTQzMiJ9",
+      "nonce": "AAAAAAAAAAAAAAAA",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAA==",
+      "sealed": "xyaGdF/PUb1+osTvGarIfe127IHXvwB39HVNbJNU163gTlEMLM/4iPm9YTBcPL71PA==",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAMcmhnRfz1G9fqLE7xmqyH3tduyB178Ad/R1TWyTVNet4E5RDCzP+Ij5vWEwXDy+9Tw="
+    },
+    {
+      "name": "data_answer",
+      "direction": "r2i",
+      "counter": 1,
+      "frame": {
+        "type": 3,
+        "stream_id": 1,
+        "payload": "SHViZmx5IHNwYWNlIFZQTiBzdHJlYW0gdmVjdG9yLiBIdWJmbHkgc3BhY2UgVlBOIHN0cmVhbSB2ZWN0b3IuIEh1YmZseSBzcGFjZSBWUE4gc3RyZWFtIHZlY3Rvci4gSHViZmx5IHNwYWNlIFZQTiBzdHJlYW0gdmVjdG9yLiBIdWJmbHkgc3BhY2UgVlBOIHN0cmVhbSB2ZWN0b3IuIEh1YmZseSBzcGFjZSBWUE4gc3RyZWFtIHZlY3Rvci4gSHViZmx5IHNwYWNlIFZQTiBzdHJlYW0gdmVjdG9yLiBIdWJmbHkgc3BhY2UgVlBOIHN0cmVhbSB2ZWN0b3IuIA=="
+      },
+      "plaintext": "AwAAAAABSHViZmx5IHNwYWNlIFZQTiBzdHJlYW0gdmVjdG9yLiBIdWJmbHkgc3BhY2UgVlBOIHN0cmVhbSB2ZWN0b3IuIEh1YmZseSBzcGFjZSBWUE4gc3RyZWFtIHZlY3Rvci4gSHViZmx5IHNwYWNlIFZQTiBzdHJlYW0gdmVjdG9yLiBIdWJmbHkgc3BhY2UgVlBOIHN0cmVhbSB2ZWN0b3IuIEh1YmZseSBzcGFjZSBWUE4gc3RyZWFtIHZlY3Rvci4gSHViZmx5IHNwYWNlIFZQTiBzdHJlYW0gdmVjdG9yLiBIdWJmbHkgc3BhY2UgVlBOIHN0cmVhbSB2ZWN0b3IuIA==",
+      "nonce": "AAAAAAAAAAAAAAAB",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAQ==",
+      "sealed": "yYebCViZpCo8z9vgTm23j+WgkvsplZxAWeJKnBkyilJcCpeUhsPits1j83E38GmP4jgYVcwFWMCZjX0NY2py9SQ3jpYHN/ZngR+teZoLUgIG6qdYAWOSNOMIgOh/KzaNqnUr0BzdE9NzkN6Kqg65Vb3H9gul2IV1RncLEWfsDTx/U4X7w7SCDeE92ZFjhnyrNcufBr5pNGvPVYCxOvLrxlkZhZPU3hMdpAVbHUnGujaVclwQKjva3qWFf+xgO9SMhbayt9y61ASzxcJitDpzDhujbRUe8C0Tn7V3LJeSrElguJ6aU5vUay3jzOLL1/cyVmffNOMtY8W9IZlRm31MzgKjhJdV//Qw6K9U+8Ikljg0Dr9iSQo=",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAcmHmwlYmaQqPM/b4E5tt4/loJL7KZWcQFniSpwZMopSXAqXlIbD4rbNY/NxN/Bpj+I4GFXMBVjAmY19DWNqcvUkN46WBzf2Z4EfrXmaC1ICBuqnWAFjkjTjCIDofys2jap1K9Ac3RPTc5DeiqoOuVW9x/YLpdiFdUZ3CxFn7A08f1OF+8O0gg3hPdmRY4Z8qzXLnwa+aTRrz1WAsTry68ZZGYWT1N4THaQFWx1Jxro2lXJcECo72t6lhX/sYDvUjIW2srfcutQEs8XCYrQ6cw4bo20VHvAtE5+1dyyXkqxJYLiemlOb1Gst48ziy9f3MlZn3zTjLWPFvSGZUZt9TM4Co4SXVf/0MOivVPvCJJY4NA6/YkkK"
+    },
+    {
+      "name": "window",
+      "direction": "i2r",
+      "counter": 2,
+      "frame": {
+        "type": 4,
+        "stream_id": 1,
+        "payload": "AAEAAA=="
+      },
+      "plaintext": "BAAAAAABAAEAAA==",
+      "nonce": "AAAAAAAAAAAAAAAC",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAg==",
+      "sealed": "P6+G5HyMXZP3YJwgERW+tQKwB97D9+72JNw=",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAj+vhuR8jF2T92CcIBEVvrUCsAfew/fu9iTc"
+    },
+    {
+      "name": "open_tls",
+      "direction": "i2r",
+      "counter": 3,
+      "frame": {
+        "type": 1,
+        "stream_id": 2,
+        "payload": "eyJob3N0IjoiYXBpLmludGVybmFsIiwicG9ydCI6NDQzLCJzZXJ2ZXJfbmFtZSI6ImFwaS5pbnRlcm5hbCIsInRscyI6dHJ1ZX0=",
+        "payload_text": "{\"host\":\"api.internal\",\"port\":443,\"server_name\":\"api.internal\",\"tls\":true}"
+      },
+      "plaintext": "AQAAAAACeyJob3N0IjoiYXBpLmludGVybmFsIiwicG9ydCI6NDQzLCJzZXJ2ZXJfbmFtZSI6ImFwaS5pbnRlcm5hbCIsInRscyI6dHJ1ZX0=",
+      "nonce": "AAAAAAAAAAAAAAAD",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAw==",
+      "sealed": "5b5WlxZNBGYRR7uUs4pVrZLumF5kXnmGQDVTKZJXRqS7VGooA4p3d7OF0o9Zeqbf9F5qjzfAP9L+134usV4qCewcUTTQ6iKOgazeC4g6Zq47beH0WVCEtylPexo6IhjF",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAA+W+VpcWTQRmEUe7lLOKVa2S7pheZF55hkA1UymSV0aku1RqKAOKd3ezhdKPWXqm3/Reao83wD/S/td+LrFeKgnsHFE00OoijoGs3guIOmauO23h9FlQhLcpT3saOiIYxQ=="
+    },
+    {
+      "name": "reset",
+      "direction": "r2i",
+      "counter": 2,
+      "frame": {
+        "type": 6,
+        "stream_id": 2,
+        "payload": "eyJjb2RlIjoiZGVuaWVkIiwibWVzc2FnZSI6Im5vIHN0cmVhbSBydWxlIGFsbG93cyBhcGkuaW50ZXJuYWw6NDQzIn0=",
+        "payload_text": "{\"code\":\"denied\",\"message\":\"no stream rule allows api.internal:443\"}"
+      },
+      "plaintext": "BgAAAAACeyJjb2RlIjoiZGVuaWVkIiwibWVzc2FnZSI6Im5vIHN0cmVhbSBydWxlIGFsbG93cyBhcGkuaW50ZXJuYWw6NDQzIn0=",
+      "nonce": "AAAAAAAAAAAAAAAC",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAg==",
+      "sealed": "Jg63hcPElouXpCmDFXRDODN8v6qMr9oLULfvxucNCMv4lq9q5nDjvAU0E9irHucjL6CRkbqTVRX4RAOUqnmRPJXIOs8AjS9FUQDgIzsdu5mqVGeTW3BMluDk",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAiYOt4XDxJaLl6QpgxV0QzgzfL+qjK/aC1C378bnDQjL+JavauZw47wFNBPYqx7nIy+gkZG6k1UV+EQDlKp5kTyVyDrPAI0vRVEA4CM7HbuZqlRnk1twTJbg5A=="
+    },
+    {
+      "name": "ping",
+      "direction": "i2r",
+      "counter": 4,
+      "frame": {
+        "type": 7,
+        "stream_id": 0,
+        "payload": "AAECAwQFBgc="
+      },
+      "plaintext": "BwAAAAAAAAECAwQFBgc=",
+      "nonce": "AAAAAAAAAAAAAAAE",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABA==",
+      "sealed": "Fpkxjm8H7mS37sxo/kx29ID+UjIo2GSUDG3WJOo6",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABBaZMY5vB+5kt+7MaP5MdvSA/lIyKNhklAxt1iTqOg=="
+    },
+    {
+      "name": "pong",
+      "direction": "r2i",
+      "counter": 3,
+      "frame": {
+        "type": 8,
+        "stream_id": 0,
+        "payload": "AAECAwQFBgc="
+      },
+      "plaintext": "CAAAAAAAAAECAwQFBgc=",
+      "nonce": "AAAAAAAAAAAAAAAD",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAAw==",
+      "sealed": "znyQfPC564PnoCtyFncOzXOZ6xO+akAnUu/feN/K",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAA858kHzwueuD56ArchZ3Ds1zmesTvmpAJ1Lv33jfyg=="
+    },
+    {
+      "name": "close",
+      "direction": "i2r",
+      "counter": 5,
+      "frame": {
+        "type": 5,
+        "stream_id": 1,
+        "payload": ""
+      },
+      "plaintext": "BQAAAAAB",
+      "nonce": "AAAAAAAAAAAAAAAF",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABQ==",
+      "sealed": "9ugBtCkrPXktHaEriaTv0FzJmq60AQ==",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABfboAbQpKz15LR2hK4mk79BcyZqutAE="
+    },
+    {
+      "name": "close_back",
+      "direction": "r2i",
+      "counter": 4,
+      "frame": {
+        "type": 5,
+        "stream_id": 1,
+        "payload": ""
+      },
+      "plaintext": "BQAAAAAB",
+      "nonce": "AAAAAAAAAAAAAAAE",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABA==",
+      "sealed": "FmcNQEUqwKNXKd/rolCIfh//+aSlMA==",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABBZnDUBFKsCjVynf66JQiH4f//mkpTA="
+    },
+    {
+      "name": "go_away",
+      "direction": "r2i",
+      "counter": 5,
+      "frame": {
+        "type": 9,
+        "stream_id": 0,
+        "payload": "eyJjb2RlIjoiZ29pbmdfYXdheSIsIm1lc3NhZ2UiOiJ0aGUgYWdlbnQgaXMgc3RvcHBpbmcifQ==",
+        "payload_text": "{\"code\":\"going_away\",\"message\":\"the agent is stopping\"}"
+      },
+      "plaintext": "CQAAAAAAeyJjb2RlIjoiZ29pbmdfYXdheSIsIm1lc3NhZ2UiOiJ0aGUgYWdlbnQgaXMgc3RvcHBpbmcifQ==",
+      "nonce": "AAAAAAAAAAAAAAAF",
+      "aad": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABQ==",
+      "sealed": "YQk5NRLmAALHLostztcNEh1N+0UgfiwbO2kJh3/3UAMKwx797cAka9wa6hxpVGhq4QG+yiIlgW/j7i8wjOUfu4E99l62+TebeR9sfsE=",
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABWEJOTUS5gACxy6LLc7XDRIdTftFIH4sGztpCYd/91ADCsMe/e3AJGvcGuocaVRoauEBvsoiJYFv4+4vMIzlH7uBPfZetvk3m3kfbH7B"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "tampered_ciphertext",
+      "direction": "i2r",
+      "expected_counter": 6,
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABqI5RSMB03vzKdKqvJ6mtpz8cUrZckEURXnvQW7y",
+      "reason": "one ciphertext bit changed"
+    },
+    {
+      "name": "tampered_tag",
+      "direction": "i2r",
+      "expected_counter": 6,
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABqM5RSMB03vzKdKqvJ6mtpz8cUrZckEURXnvQW7z",
+      "reason": "one tag bit changed"
+    },
+    {
+      "name": "replayed_counter",
+      "direction": "i2r",
+      "expected_counter": 6,
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABfDoAbQpK+jFT7qFXEbduPw4LRMX9uZX+cwQWcEY",
+      "reason": "counter below the expected one (a correctly sealed replay)"
+    },
+    {
+      "name": "skipped_counter",
+      "direction": "i2r",
+      "expected_counter": 6,
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAAB2eDNVLQmgCXsSqK0IzIKgDE+z1T+BAmAxMnxzye",
+      "reason": "counter above the expected one (correctly sealed)"
+    },
+    {
+      "name": "counter_changed_after_sealing",
+      "direction": "i2r",
+      "expected_counter": 6,
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABmeDNVLQmgCXsSqK0IzIKgDE+z1T+BAmAxMnxzye",
+      "reason": "sealed with the next counter, header says the expected one"
+    },
+    {
+      "name": "other_session",
+      "direction": "i2r",
+      "expected_counter": 6,
+      "message": "AnMJi1yasQTwYi73kByU4rgAAAAAAAAABqM5RSMB03vzKdKqvJ6mtpz8cUrZckEURXnvQW7y",
+      "reason": "session id changed after sealing"
+    },
+    {
+      "name": "wrong_direction_key",
+      "direction": "i2r",
+      "expected_counter": 6,
+      "message": "AnIJi1yasQTwYi73kByU4rgAAAAAAAAABnPHennY+e/9sfVKo4LXTkcxJ9oBoVuDl5PWmNSM",
+      "reason": "sealed with the key of the other direction"
+    }
+  ]
+}
