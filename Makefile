@@ -1,4 +1,4 @@
-.PHONY: help install build test clean build-ts test-ts build-go test-go build-realtime test-realtime build-go-realtime test-go-realtime build-analytics test-analytics build-streams test-streams build-go-streams test-go-streams verify-spec generate-managed verify-spec-managed verify-spec-analytics
+.PHONY: help install build test clean build-ts test-ts build-go test-go build-realtime test-realtime build-go-realtime test-go-realtime build-analytics test-analytics build-streams test-streams build-go-streams test-go-streams build-vpn test-vpn vectors-vpn verify-spec generate-managed verify-spec-managed verify-spec-analytics
 
 help:
 	@echo "Hubfly SDK Monorepo - Available Targets:"
@@ -19,6 +19,9 @@ help:
 	@echo "  make test-streams      - Test @hubfly/streams (typecheck + bun test)"
 	@echo "  make build-go-streams  - Build the Go streams module (packages/go/streams)"
 	@echo "  make test-go-streams   - Vet and test the Go streams module"
+	@echo "  make build-vpn         - Build @hubfly/vpn (packages/vpn)"
+	@echo "  make test-vpn          - Test @hubfly/vpn (typecheck + vector sync check + bun test)"
+	@echo "  make vectors-vpn       - Copy hubfly-vpn/testdata/vectors into packages/vpn/test/vectors"
 	@echo "  make verify-spec - Verify SDK alignment against hubfly-dashboard openapi.json"
 	@echo "  make generate-managed    - Regenerate the Managed Services and Web Analytics types (TS + Go) from openapi.json"
 	@echo "  make verify-spec-managed - Strict check: every managed operation covered, generated types in sync"
@@ -72,6 +75,17 @@ build-go-streams:
 test-go-streams:
 	cd packages/go/streams && go vet ./... && go test ./...
 
+# @hubfly/vpn: the vector tests read byte-for-byte copies of hubfly-vpn/testdata/vectors;
+# test-vpn fails when a copy is stale (vectors-vpn refreshes them).
+build-vpn:
+	cd packages/vpn && bun run build
+
+test-vpn:
+	cd packages/vpn && bun run typecheck && bun run vectors:check && bun test
+
+vectors-vpn:
+	cd packages/vpn && bun run vectors:sync
+
 verify-spec:
 	bun run scripts/verify-spec-diff.ts
 
@@ -87,9 +101,9 @@ verify-spec-managed:
 verify-spec-analytics:
 	bun run scripts/verify-spec-diff.ts --scope analytics --strict
 
-build: build-ts build-go build-realtime build-go-realtime build-analytics build-streams build-go-streams
+build: build-ts build-go build-realtime build-go-realtime build-analytics build-streams build-go-streams build-vpn
 
-test: test-ts test-go test-realtime test-go-realtime test-analytics test-streams test-go-streams
+test: test-ts test-go test-realtime test-go-realtime test-analytics test-streams test-go-streams test-vpn
 
 clean:
-	rm -rf packages/ts/dist packages/ts/node_modules packages/realtime/dist packages/analytics/dist packages/streams/dist
+	rm -rf packages/ts/dist packages/ts/node_modules packages/realtime/dist packages/analytics/dist packages/streams/dist packages/vpn/dist
