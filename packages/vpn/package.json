@@ -1,0 +1,66 @@
+{
+  "name": "@hubfly/vpn",
+  "version": "0.1.0",
+  "description": "Hubfly space VPN SDK: end-to-end encrypted, post-quantum streams (fetch and sockets) to nodes of a Hubfly space VPN network, from serverless and edge code.",
+  "homepage": "https://github.com/hubfly-space/hubfly-sdk/tree/main/packages/vpn#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hubfly-space/hubfly-sdk.git",
+    "directory": "packages/vpn"
+  },
+  "bugs": {
+    "url": "https://github.com/hubfly-space/hubfly-sdk/issues"
+  },
+  "author": "Hubfly Cloud Platform",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "hubfly",
+    "vpn",
+    "post-quantum",
+    "ml-kem",
+    "zero-trust",
+    "edge",
+    "serverless"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "vectors:sync": "bun run scripts/sync-vectors.ts",
+    "vectors:check": "bun run scripts/sync-vectors.ts --check"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.0.1",
+    "@noble/curves": "^2.0.1",
+    "@noble/hashes": "^2.0.1",
+    "@noble/post-quantum": "^0.5.2"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.3",
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.6",
+    "typescript": "^5.7.3"
+  }
+}
