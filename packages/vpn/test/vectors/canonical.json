@@ -1,0 +1,201 @@
+{
+  "schema": "hfvpn.vectors.canonical.v1",
+  "description": "Canonical JSON (hubfly-vpn/docs/PROTOCOL.md section 1): object keys sorted by their UTF-8 bytes (not by UTF-16 code units), no whitespace, strings escape only \", \\ and control characters below 0x20 (\\b \\f \\n \\r \\t, otherwise \\u00xx in lower-case hex), everything else is UTF-8 as it is; numbers are integers below 2^53 in decimal. Parse `input`, encode it, compare with `canonical`. `sig_inputs` gives the signing input of a message of a type: `sig_context` 0x00 typ 0x00 message.",
+  "cases": [
+    {
+      "name": "empty_object",
+      "input": {},
+      "canonical": "{}",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "empty_array",
+      "input": [],
+      "canonical": "[]",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "scalars",
+      "input": [
+        null,
+        true,
+        false,
+        0,
+        -1,
+        42,
+        "text"
+      ],
+      "canonical": "[null,true,false,0,-1,42,\"text\"]",
+      "sha256": "96e69a54c2ff9d2331b25fb49da3a88aaa4b2369ef36797ed3b31752797f23de"
+    },
+    {
+      "name": "key_order",
+      "input": {
+        "b": 1,
+        "a": 2,
+        "aa": 3,
+        "B": 4,
+        "_": 5,
+        "1": 6,
+        "": 7
+      },
+      "canonical": "{\"\":7,\"1\":6,\"B\":4,\"_\":5,\"a\":2,\"aa\":3,\"b\":1}",
+      "sha256": "f366c1213abb9aa28e274649b9feda555aa60855c7059e5cff0f7ff958824570"
+    },
+    {
+      "name": "nested",
+      "input": {
+        "peers": [
+          {
+            "node_id": "n2",
+            "keys": {
+              "wg": "",
+              "ik_x25519": "AA=="
+            }
+          },
+          {
+            "node_id": "n1",
+            "keys": {
+              "wg": "AQ==",
+              "ik_x25519": "Ag=="
+            }
+          }
+        ],
+        "exit": null,
+        "v": 1
+      },
+      "canonical": "{\"exit\":null,\"peers\":[{\"keys\":{\"ik_x25519\":\"AA==\",\"wg\":\"\"},\"node_id\":\"n2\"},{\"keys\":{\"ik_x25519\":\"Ag==\",\"wg\":\"AQ==\"},\"node_id\":\"n1\"}],\"v\":1}",
+      "sha256": "52c768796536ebe5d011392b1cdff4bd263cc70cdee7a0912a1c5ee836b71de6"
+    },
+    {
+      "name": "whitespace",
+      "input": {
+        "a": [
+          1,
+          2,
+          {
+            "c": [],
+            "b": {}
+          }
+        ]
+      },
+      "canonical": "{\"a\":[1,2,{\"b\":{},\"c\":[]}]}",
+      "sha256": "1a2263cec49d8e83a7c36bd3d7f1e348f7b156439d30682968d68d8172eb1610"
+    },
+    {
+      "name": "integers",
+      "input": {
+        "zero": 0,
+        "max_safe": 9007199254740991,
+        "min_safe": -9007199254740991,
+        "serial": 1796385300000,
+        "port": 65535
+      },
+      "canonical": "{\"max_safe\":9007199254740991,\"min_safe\":-9007199254740991,\"port\":65535,\"serial\":1796385300000,\"zero\":0}",
+      "sha256": "122486c3dce4abf5629f6b5aa927b8569335c1d9f12789a581d944fa76b37329"
+    },
+    {
+      "name": "escapes_kept_short",
+      "input": {
+        "s": "quote \" backslash \\ slash / newline \n return \r tab \t backspace \b formfeed \f"
+      },
+      "canonical": "{\"s\":\"quote \\\" backslash \\\\ slash / newline \\n return \\r tab \\t backspace \\b formfeed \\f\"}",
+      "sha256": "526968b9a3d6624d048d2efb5808d7ef5f6f0300ad6226973da5c31024fa6d11"
+    },
+    {
+      "name": "control_characters",
+      "input": {
+        "s": "\u0000\u0001\u001f\u007f\u0080"
+      },
+      "canonical": "{\"s\":\"\\u0000\\u0001\\u001f\"}",
+      "sha256": "7ecf80637297e3a2b1e0f7fc2d1a0293295cf3e4883d8e94dff274db2df7151b"
+    },
+    {
+      "name": "not_escaped",
+      "input": {
+        "s": "<a href='x'>&amp;</a>     é 中 🚀 \/"
+      },
+      "canonical": "{\"s\":\"<a href='x'>&amp;</a> \u2028 \u2029 é 中 🚀 /\"}",
+      "sha256": "b7c6777954fcd6c914a3fb551ea591136eaa5cf7ae9b6a250719ea1b56c0535e"
+    },
+    {
+      "name": "escaped_input_plain_output",
+      "input": {
+        "ab": "Hubfly space",
+        "é": 1
+      },
+      "canonical": "{\"ab\":\"Hubfly space\",\"é\":1}",
+      "sha256": "96f21ee9d34e9d45626404acef032838b4ec3fa16f13aad87311dd96d6c4cb1c"
+    },
+    {
+      "name": "utf8_key_order",
+      "input": {
+        "🚀": "U+1F680, UTF-8 f0 9f 9a 80: last by bytes, first by UTF-16",
+        "￭": "U+FFED, UTF-8 ef bf ad",
+        "é": "U+00E9, UTF-8 c3 a9",
+        "z": "ASCII"
+      },
+      "canonical": "{\"z\":\"ASCII\",\"é\":\"U+00E9, UTF-8 c3 a9\",\"￭\":\"U+FFED, UTF-8 ef bf ad\",\"🚀\":\"U+1F680, UTF-8 f0 9f 9a 80: last by bytes, first by UTF-16\"}",
+      "sha256": "f5e3dfe92a4225f44acf15b157116d87c4ed24cfe8407de26803ea5f731fc694"
+    },
+    {
+      "name": "empty_strings_and_nulls",
+      "input": {
+        "a": "",
+        "b": null,
+        "c": [
+          ""
+        ],
+        "d": [
+          null
+        ]
+      },
+      "canonical": "{\"a\":\"\",\"b\":null,\"c\":[\"\"],\"d\":[null]}",
+      "sha256": "13555fc1d6c7f815ba7a825dbd948991e073466f6ccc9f8a1c6e66f469141668"
+    },
+    {
+      "name": "hub_cert_like",
+      "input": {
+        "v": 1,
+        "roles": [
+          "coordinator",
+          "relay"
+        ],
+        "not_before": "2026-12-04T11:00:00Z",
+        "kid": "0011223344556677",
+        "hub_id": "vpnh_1",
+        "hosts": [
+          "vpn-c1.hubfly.space"
+        ],
+        "expires_at": "2027-01-03T11:00:00Z",
+        "keys": {
+          "mldsa65": "AA==",
+          "ed25519": "AA=="
+        }
+      },
+      "canonical": "{\"expires_at\":\"2027-01-03T11:00:00Z\",\"hosts\":[\"vpn-c1.hubfly.space\"],\"hub_id\":\"vpnh_1\",\"keys\":{\"ed25519\":\"AA==\",\"mldsa65\":\"AA==\"},\"kid\":\"0011223344556677\",\"not_before\":\"2026-12-04T11:00:00Z\",\"roles\":[\"coordinator\",\"relay\"],\"v\":1}",
+      "sha256": "94c29450d717139359031cd538c0d26a69e4b263d162095e8e88e361beb0d872"
+    }
+  ],
+  "sig_context": "hubfly-vpn sig v1",
+  "sig_inputs": [
+    {
+      "name": "map",
+      "typ": "hfvpn.map.v1",
+      "message": "{\"v\":1}",
+      "input_b64": "aHViZmx5LXZwbiBzaWcgdjEAaGZ2cG4ubWFwLnYxAHsidiI6MX0="
+    },
+    {
+      "name": "empty_message",
+      "typ": "hfvpn.status.v1",
+      "message": "",
+      "input_b64": "aHViZmx5LXZwbiBzaWcgdjEAaGZ2cG4uc3RhdHVzLnYxAA=="
+    },
+    {
+      "name": "non_ascii",
+      "typ": "hfvpn.enroll.v1",
+      "message": "{\"name\":\"café 🚀\"}",
+      "input_b64": "aHViZmx5LXZwbiBzaWcgdjEAaGZ2cG4uZW5yb2xsLnYxAHsibmFtZSI6ImNhZsOpIPCfmoAifQ=="
+    }
+  ]
+}
