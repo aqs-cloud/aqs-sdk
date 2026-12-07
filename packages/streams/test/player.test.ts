@@ -4,10 +4,10 @@
  * refused tokens, reconnects with backoff and the custom element.
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { createPlayer, defineHubflyPlayer, type Player, type PlayerStateDetail } from '../src/player';
+import { createPlayer, defineAqsPlayer, type Player, type PlayerStateDetail } from '../src/player';
 import { Clock, FakeElement, FakeMedia, FakePeerConnection, fakeDocument, fakeFetch, flush, install } from './fakes';
 
-const HOST = 'https://acme-tv.live.hubfly.app';
+const HOST = 'https://acme-tv.live.aqs.app';
 const CH = 'sch_main0001';
 const TOKEN = 'tok.en.value';
 
@@ -33,7 +33,7 @@ function setup(routes: Parameters<typeof fakeFetch>[0]) {
 }
 
 function mount(options: Parameters<typeof createPlayer>[1]) {
-  const el = new FakeElement('hubfly-player');
+  const el = new FakeElement('aqs-player');
   const states: PlayerStateDetail[] = [];
   el.addEventListener('statechange', (e) => states.push((e as CustomEvent<PlayerStateDetail>).detail));
   const player = createPlayer(el as unknown as HTMLElement, { host: HOST, channel: CH, token: TOKEN, ...options });
@@ -367,7 +367,7 @@ describe('audio-only channels', () => {
   });
 });
 
-describe('<hubfly-player>', () => {
+describe('<aqs-player>', () => {
   test('renders from attributes and reconnects when the token changes', async () => {
     const registry = new Map<string, new () => FakeElement>();
     setup({ [`GET /status/${CH}.json`]: live, [`POST /whep/${CH}`]: whepOK });
@@ -376,7 +376,7 @@ describe('<hubfly-player>', () => {
       customElements: { get: (n: string) => registry.get(n), define: (n: string, c: new () => FakeElement) => registry.set(n, c) },
     });
     try {
-      defineHubflyPlayer('test-player');
+      defineAqsPlayer('test-player');
       const Element = registry.get('test-player')!;
       const el = new Element() as FakeElement & {
         connectedCallback(): void;

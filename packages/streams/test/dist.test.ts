@@ -30,7 +30,7 @@ const token = await server.signPlaybackToken(${JSON.stringify({ id: key.id, secr
 const claims = await server.verifyPlaybackToken(token, ${JSON.stringify(playback.keys)}, { channel: ${JSON.stringify(vector.channel)}, now: ${playback.now} });
 console.log(JSON.stringify({
   version: streams.VERSION,
-  hls: streams.playbackURLs('acme-tv.live.hubfly.app', 'sch_main0001').hls,
+  hls: streams.playbackURLs('acme-tv.live.aqs.app', 'sch_main0001').hls,
   player: typeof player.createPlayer,
   publish: typeof pub.publish,
   same: token === ${JSON.stringify(vector.token)},
@@ -40,7 +40,7 @@ console.log(JSON.stringify({
 
 const expected = {
   version: '0.1.0',
-  hls: 'https://acme-tv.live.hubfly.app/hls/sch_main0001/index.m3u8',
+  hls: 'https://acme-tv.live.aqs.app/hls/sch_main0001/index.m3u8',
   player: 'function',
   publish: 'function',
   same: true,
@@ -52,10 +52,10 @@ describe.skipIf(!built || !node)('dist', () => {
     const out = run([
       '--input-type=module',
       '-e',
-      body(`import * as streams from '@hubfly/streams';
-import * as player from '@hubfly/streams/player';
-import * as pub from '@hubfly/streams/publish';
-import * as server from '@hubfly/streams/server';`),
+      body(`import * as streams from '@aqs/streams';
+import * as player from '@aqs/streams/player';
+import * as pub from '@aqs/streams/publish';
+import * as server from '@aqs/streams/server';`),
     ]);
     expect(out).toEqual(expected);
   });
@@ -63,10 +63,10 @@ import * as server from '@hubfly/streams/server';`),
   test('CJS entries work in Node', () => {
     const out = run([
       '-e',
-      `(async () => {${body(`const streams = require('@hubfly/streams');
-const player = require('@hubfly/streams/player');
-const pub = require('@hubfly/streams/publish');
-const server = require('@hubfly/streams/server');`)}})().catch((e) => { console.error(e); process.exit(1); });`,
+      `(async () => {${body(`const streams = require('@aqs/streams');
+const player = require('@aqs/streams/player');
+const pub = require('@aqs/streams/publish');
+const server = require('@aqs/streams/server');`)}})().catch((e) => { console.error(e); process.exit(1); });`,
     ]);
     expect(out).toEqual(expected);
   });
