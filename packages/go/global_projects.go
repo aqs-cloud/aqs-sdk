@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 import (
 	"context"
@@ -138,7 +138,7 @@ type EnsureGlobalProjectChildParams struct {
 	// RegionID is required for cell, box and storage.
 	RegionID string `json:"regionId,omitempty"`
 	// ManagedService (database, realtime or stream) for Type "managed":
-	// Hubfly space places managed services, not a region.
+	// AQS space places managed services, not a region.
 	ManagedService string `json:"managedService,omitempty"`
 }
 
@@ -194,7 +194,7 @@ type GlobalCanvasRegion struct {
 	Name     string                     `json:"name"`
 	Location *string                    `json:"location"`
 	Display  *GlobalCanvasRegionDisplay `json:"display"`
-	// ProbeSlug is the latency probe slug: https://htm-<slug>.hubfly.space/health.
+	// ProbeSlug is the latency probe slug: https://htm-<slug>.aqscloud.online/health.
 	ProbeSlug *string `json:"probeSlug"`
 	Products  struct {
 		Cell    bool `json:"cell"`

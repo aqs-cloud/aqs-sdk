@@ -1,7 +1,7 @@
-package hubfly
+package aqs
 
-// HubFly Mail mailbox administration on the Dashboard API:
-// /api/v1/projects/{projectId}/mail/… with the normal HubFly API token.
+// AQS Mail mailbox administration on the Dashboard API:
+// /api/v1/projects/{projectId}/mail/… with the normal AQS API token.
 // Reading and sending mail happens on the Mail node with a Mailbox API key;
 // see the mailbox package.
 
@@ -143,7 +143,7 @@ type MailBrandSettings struct {
 	DailySendLimit     int    `json:"dailySendLimit"`
 }
 
-// MailAISettings say whether HubFly AI is available in the inboxes.
+// MailAISettings say whether AQS AI is available in the inboxes.
 type MailAISettings struct {
 	Enabled  bool     `json:"enabled"`
 	Features []string `json:"features"` // summarize, draft_reply, triage
@@ -277,7 +277,7 @@ type MailMailboxKeyCreated struct {
 	Secret string     `json:"secret"`
 }
 
-// MailService is HubFly Mail mailbox administration (client.Mail).
+// MailService is AQS Mail mailbox administration (client.Mail).
 type MailService struct {
 	client *Client
 
@@ -335,12 +335,12 @@ func (s *MailService) GetStorage(ctx context.Context, projectID string, refresh 
 	return Request[MailStorage](ctx, s.client, "GET", path, nil)
 }
 
-// GetAISettings says whether HubFly AI is available in the inboxes (project:read).
+// GetAISettings says whether AQS AI is available in the inboxes (project:read).
 func (s *MailService) GetAISettings(ctx context.Context, projectID string) (*Response[MailAISettings], error) {
 	return Request[MailAISettings](ctx, s.client, "GET", mailPath(projectID, "ai"), nil)
 }
 
-// UpdateAISettings turns HubFly AI in the inboxes on or off (off by default).
+// UpdateAISettings turns AQS AI in the inboxes on or off (off by default).
 func (s *MailService) UpdateAISettings(ctx context.Context, projectID string, settings MailAISettings) (*Response[MailAISettings], error) {
 	return Request[MailAISettings](ctx, s.client, "PUT", mailPath(projectID, "ai/update"), settings)
 }
