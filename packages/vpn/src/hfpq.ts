@@ -1,6 +1,6 @@
 /**
  * HFPQ, suite HFPQ1-MLKEM1024-X25519-HKDFSHA512 (PROTOCOL.md section 7), byte for byte as
- * hubfly-vpn/internal/hfpq does it. The SDK is always the initiator (stream mode); the responder
+ * aqs-vpn/internal/hfpq does it. The SDK is always the initiator (stream mode); the responder
  * is here for the vector tests and the in-process fake target.
  *
  * `rand`, when given, is read in the order of the Go implementation, which makes an exchange a

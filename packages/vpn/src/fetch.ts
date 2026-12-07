@@ -26,7 +26,7 @@ export interface VpnRequestInit extends RequestInit {
 const IDLE_MS = 30_000;
 const MAX_IDLE_PER_ORIGIN = 8;
 const MAX_HEAD = 64 * 1024;
-const UA = 'hubfly-vpn-sdk/0.1.0';
+const UA = 'aqs-vpn-sdk/0.1.0';
 
 function latin1(b: Bytes): string {
   let s = '';
