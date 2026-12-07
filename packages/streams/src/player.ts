@@ -1,5 +1,5 @@
 /**
- * `@hubfly/streams/player`: plays a HubFly Managed Streams channel in the browser.
+ * `@aqs/streams/player`: plays a AQS Managed Streams channel in the browser.
  *
  * WebRTC (WHEP) first when the latency preference allows it; when WHEP is refused (session cap,
  * a source with B-frames, WebRTC disabled) or ICE fails, LL-HLS: native in Safari, otherwise
@@ -7,7 +7,7 @@
  * failures the player drops to plain HLS. Audio-only channels play in an `<audio>` element from
  * the Icecast-compatible outputs.
  *
- * Importing this entry registers `<hubfly-player>`; it is safe in server renderers.
+ * Importing this entry registers `<aqs-player>`; it is safe in server renderers.
  */
 import { playbackURLs, withToken } from './index';
 import type { ChannelStatus, LatencyPreference, PlaybackURLs, PlayerState, PlayerTransport } from './index';
@@ -516,14 +516,14 @@ function required(value: string | undefined, name: string): string {
 const ATTRIBUTES = ['host', 'channel', 'token', 'latency', 'hls', 'whep', 'status', 'autoplay', 'muted', 'poster', 'controls', 'audio-only'];
 
 /**
- * Registers `<hubfly-player>` (done on import in browsers). Attributes: `host` + `channel`, or
+ * Registers `<aqs-player>` (done on import in browsers). Attributes: `host` + `channel`, or
  * `hls` (+ `whep`, `status`); `token`, `latency` (`webrtc` | `ll-hls` | `hls`), `autoplay`,
  * `muted`, `poster`, `controls="false"` (native controls are on by default), `audio-only`.
  * Changing an attribute reconnects (for example a refreshed `token`).
  */
-export function defineHubflyPlayer(name = 'hubfly-player'): void {
+export function defineAqsPlayer(name = 'aqs-player'): void {
   if (typeof customElements === 'undefined' || typeof HTMLElement === 'undefined' || customElements.get(name)) return;
-  class HubflyPlayer extends HTMLElement {
+  class AqsPlayer extends HTMLElement {
     static observedAttributes = ATTRIBUTES;
     player?: Player;
 
@@ -558,7 +558,7 @@ export function defineHubflyPlayer(name = 'hubfly-player'): void {
       });
     }
   }
-  customElements.define(name, HubflyPlayer);
+  customElements.define(name, AqsPlayer);
 }
 
-defineHubflyPlayer();
+defineAqsPlayer();

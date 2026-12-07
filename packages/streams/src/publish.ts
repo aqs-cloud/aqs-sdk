@@ -1,10 +1,10 @@
 /**
- * `@hubfly/streams/publish`: publishes a browser `MediaStream` (camera, screen, canvas) to a
+ * `@aqs/streams/publish`: publishes a browser `MediaStream` (camera, screen, canvas) to a
  * WHIP input (INGEST.md). Video prefers H.264, then VP8; audio is Opus.
  *
  * ```ts
  * const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
- * const handle = await publish({ url: 'https://acme-tv.live.hubfly.app/whip/sin_cam00001', token: streamKey, stream });
+ * const handle = await publish({ url: 'https://acme-tv.live.aqs.app/whip/sin_cam00001', token: streamKey, stream });
  * handle.addEventListener('statechange', () => console.log(handle.state));
  * await handle.stop();
  * ```
