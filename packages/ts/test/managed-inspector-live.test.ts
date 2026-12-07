@@ -1,24 +1,24 @@
 /**
  * `client.managed.realtime.openInspector` against the REAL inspector socket of
- * hubfly-realtime's rt-devserver; only the Dashboard's token endpoint is faked.
+ * aqs-realtime's rt-devserver; only the Dashboard's token endpoint is faked.
  * Tokens are minted the way the Dashboard does (engine/src/core/managed/
  * realtime/inspector.ts): EdDSA over the same header and claim order, with the
  * public key in the engine's config.sync payload. Skipped unless
- * HUBFLY_REALTIME_DEVSERVER names an rt-devserver binary:
+ * AQS_REALTIME_DEVSERVER names an rt-devserver binary:
  *
- *   (cd hubfly-realtime && go build -o /tmp/rt-devserver ./cmd/rt-devserver)
- *   HUBFLY_REALTIME_DEVSERVER=/tmp/rt-devserver bun test test/managed-inspector-live.test.ts
+ *   (cd aqs-realtime && go build -o /tmp/rt-devserver ./cmd/rt-devserver)
+ *   AQS_REALTIME_DEVSERVER=/tmp/rt-devserver bun test test/managed-inspector-live.test.ts
  */
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Subprocess } from 'bun';
-import { HubflyClient, RealtimeInspectorError } from '../src/index.js';
+import { AqsClient, RealtimeInspectorError } from '../src/index.js';
 import type { InspectorEvent, InspectorSession } from '../src/index.js';
 
-const DEVSERVER = process.env.HUBFLY_REALTIME_DEVSERVER ?? '';
-const ORIGIN = 'https://api.hubfly.test';
+const DEVSERVER = process.env.AQS_REALTIME_DEVSERVER ?? '';
+const ORIGIN = 'https://api.aqs.test';
 const INSTANCE = 'msi_sdk';
 const KID = 'ik_sdk';
 const APP_ID = '1000001';
@@ -114,7 +114,7 @@ class Engine {
   async mint(edit: (claims: Claims) => void = () => {}): Promise<{ token: string; claims: Claims }> {
     const now = Math.floor(Date.now() / 1000);
     const jti = Buffer.from(crypto.getRandomValues(new Uint8Array(10))).toString('hex');
-    const claims: Claims = { iss: 'hubfly', aud: INSTANCE, sub: 'usr_sdk', scp: ['inspect'], apps: ['*'], pv: false, orn: ORIGIN, iat: now, exp: now + 60, jti: `it_${jti}` };
+    const claims: Claims = { iss: 'aqs', aud: INSTANCE, sub: 'usr_sdk', scp: ['inspect'], apps: ['*'], pv: false, orn: ORIGIN, iat: now, exp: now + 60, jti: `it_${jti}` };
     edit(claims);
     const encode = (value: unknown) => b64url(new TextEncoder().encode(JSON.stringify(value)));
     const input = `${encode({ alg: 'EdDSA', typ: 'JWT', kid: KID })}.${encode(claims)}`;
@@ -142,7 +142,7 @@ class Engine {
   }
 }
 
-/** A HubflyClient whose Dashboard token endpoint mints real engine tokens. */
+/** A AqsClient whose Dashboard token endpoint mints real engine tokens. */
 function clientFor(engine: Engine, edit?: (claims: Claims) => void) {
   const requests: Array<Record<string, unknown>> = [];
   const fetchImpl = (async (_input: string | URL | Request, init?: RequestInit) => {
@@ -155,7 +155,7 @@ function clientFor(engine: Engine, edit?: (claims: Claims) => void) {
     });
     const data = {
       token,
-      url: `ws://${engine.ws}/hubfly/v1/inspect`,
+      url: `ws://${engine.ws}/aqs/v1/inspect`,
       expiresAt: new Date(claims.exp * 1000).toISOString(),
       origin: claims.orn,
       apps: claims.apps,
@@ -163,7 +163,7 @@ function clientFor(engine: Engine, edit?: (claims: Claims) => void) {
     };
     return new Response(JSON.stringify({ ok: true, data, meta: { requestId: 'r', timestamp: 't' } }), { headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  return { client: new HubflyClient({ token: 't', baseUrl: ORIGIN, fetch: fetchImpl }), requests };
+  return { client: new AqsClient({ token: 't', baseUrl: ORIGIN, fetch: fetchImpl }), requests };
 }
 
 async function waitFor(check: () => boolean, ms = 5000, what = 'condition'): Promise<void> {
@@ -278,7 +278,7 @@ describe.skipIf(!DEVSERVER)('inspector socket (real engine)', () => {
 
   it('refusals reject with the documented close codes', async () => {
     const evil = clientFor(engine, (c) => {
-      c.orn = 'https://evil.hubfly.test';
+      c.orn = 'https://evil.aqs.test';
     }).client;
     const refused = await evil.managed.realtime.openInspector('prj_1', INSTANCE, { keepAliveMs: 0 }).catch((error: unknown) => error);
     expect(refused).toBeInstanceOf(RealtimeInspectorError);

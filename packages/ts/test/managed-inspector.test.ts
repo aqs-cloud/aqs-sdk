@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import type { Server, ServerWebSocket } from 'bun';
-import { HubflyClient, RealtimeInspectorError, describeInspectorClose } from '../src/index.js';
+import { AqsClient, RealtimeInspectorError, describeInspectorClose } from '../src/index.js';
 import type { InspectorEvent } from '../src/index.js';
 
 // In-process fake of the engine's inspector socket (WIRE.md "Inspector").
@@ -53,7 +53,7 @@ function clientFor(inspector: FakeInspector) {
     tokenRequests.push(init?.body ? JSON.parse(String(init.body)) : undefined);
     const data = {
       token: TOKEN,
-      url: `ws://127.0.0.1:${inspector.server.port}/hubfly/v1/inspect`,
+      url: `ws://127.0.0.1:${inspector.server.port}/aqs/v1/inspect`,
       expiresAt: '2026-10-17T10:00:00.000Z',
       origin: 'https://api.example.test',
       apps: ['1000001'],
@@ -63,7 +63,7 @@ function clientFor(inspector: FakeInspector) {
       headers: { 'content-type': 'application/json' },
     });
   }) as typeof fetch;
-  return { client: new HubflyClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl }), tokenRequests };
+  return { client: new AqsClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl }), tokenRequests };
 }
 
 function waitFor(check: () => boolean, ms = 2000): Promise<void> {

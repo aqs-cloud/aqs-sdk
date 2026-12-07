@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { HubflyApiError, HubflyClient, ManagedErrorCodes, isManagedApiError } from '../src/index.js';
+import { AqsApiError, AqsClient, ManagedErrorCodes, isManagedApiError } from '../src/index.js';
 
 interface Recorded {
   method: string;
@@ -14,7 +14,7 @@ function fakeClient(status = 200, body: unknown = { ok: true, data: {}, meta: { 
     requests.push({ method: init?.method ?? 'GET', url: new URL(String(input)), body: raw ? JSON.parse(raw) : undefined });
     return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  return { client: new HubflyClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl }), requests };
+  return { client: new AqsClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl }), requests };
 }
 
 const P = 'proj_1';
@@ -58,9 +58,9 @@ describe('client.managed.streams', () => {
       meta: { requestId: 'req_9', timestamp: 't' },
     });
     const error = await client.managed.streams.updateChannel(P, I, 'sch_main0001', { revision: 3 } as never).catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(HubflyApiError);
+    expect(error).toBeInstanceOf(AqsApiError);
     expect(isManagedApiError(error, ManagedErrorCodes.STREAM_REVISION_CONFLICT)).toBe(true);
-    expect((error as HubflyApiError).statusCode).toBe(409);
+    expect((error as AqsApiError).statusCode).toBe(409);
   });
 
   it('refuses empty path parameters before sending', async () => {

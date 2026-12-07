@@ -1,10 +1,10 @@
-import type { HubflyClient, ManagedOperationId } from '../src/index.js';
+import type { AqsClient, ManagedOperationId } from '../src/index.js';
 
 const P = 'proj_1';
 const I = 'inst_1';
 
 /** One call per Managed Streams operation (bodies are not validated client-side, so `{}` stands in). */
-export function streamCalls(client: HubflyClient): Array<[ManagedOperationId, () => Promise<unknown>]> {
+export function streamCalls(client: AqsClient): Array<[ManagedOperationId, () => Promise<unknown>]> {
   const st = client.managed.streams;
   return [
     ['getManagedStreamServer', () => st.getServer(P, I)],
