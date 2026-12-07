@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
-import { HubflyClient } from '../src/index.js';
+import { AqsClient } from '../src/index.js';
 import type { GetManagedRealtimeInsightsResponse, ManagedRealtimeUsageDay } from '../src/modules/managed-types.js';
 // The insights and usage views as the Dashboard builds them from a real
-// engine's replies (captured by hubfly-dashboard's engine-integration.test.ts
+// engine's replies (captured by aqscloud-dashboard's engine-integration.test.ts
 // against rt-devserver).
 import fixture from './fixtures/realtime-engine-views.json';
 
@@ -40,7 +40,7 @@ function clientWith(responses: Record<string, unknown>) {
     const body = url.includes('/realtime/insights') ? responses.insights : responses.usage;
     return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  return new HubflyClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl });
+  return new AqsClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl });
 }
 
 describe('realtime insights and usage from a real engine', () => {

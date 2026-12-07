@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { HubflyApiError, HubflyClient } from '../src/index.js';
+import { AqsApiError, AqsClient } from '../src/index.js';
 
 interface Recorded {
   method: string;
@@ -14,7 +14,7 @@ function fakeClient(status = 200, payload: unknown = { ok: true, data: {}, meta:
     requests.push({ method: init?.method ?? 'GET', url: new URL(String(input)), body: raw ? JSON.parse(raw) : undefined });
     return new Response(JSON.stringify(payload), { status, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  return { client: new HubflyClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl }), requests };
+  return { client: new AqsClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl }), requests };
 }
 
 const P = 'proj_1';
@@ -23,7 +23,7 @@ const M = `/api/v1/projects/${P}/mail`;
 describe('client.mail (Dashboard mailbox administration)', () => {
   // The Dashboard derives the HTTP method from the handler name: get → GET,
   // create/add/post → POST, update/put → PUT, delete/remove → DELETE.
-  const cases: Array<[string, (c: HubflyClient) => Promise<unknown>, string, string, Record<string, string>, unknown]> = [
+  const cases: Array<[string, (c: AqsClient) => Promise<unknown>, string, string, Record<string, string>, unknown]> = [
     ['mailboxes.list', (c) => c.mail.mailboxes.list(P), 'GET', `${M}/mailboxes`, {}, undefined],
     ['mailboxes.enable', (c) => c.mail.mailboxes.enable(P), 'POST', `${M}/mailboxes/enable`, {}, undefined],
     ['mailboxes.create', (c) => c.mail.mailboxes.create(P, { name: 'Support', kind: 'shared', capBytes: null, addresses: ['help@acme.test'] }), 'POST', `${M}/mailboxes/create`, {}, { name: 'Support', kind: 'shared', capBytes: null, addresses: ['help@acme.test'] }],
@@ -68,11 +68,11 @@ describe('client.mail (Dashboard mailbox administration)', () => {
     expect(res.data.secret).toBe('hfmb_secret');
   });
 
-  it('throws HubflyApiError with the Dashboard error code', async () => {
+  it('throws AqsApiError with the Dashboard error code', async () => {
     const { client } = fakeClient(403, { ok: false, error: { code: 'FORBIDDEN', message: 'Missing permission' }, meta: { requestId: 'r', timestamp: 't' } });
     const err = await client.mail.people.list(P).catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(HubflyApiError);
-    expect((err as HubflyApiError).statusCode).toBe(403);
-    expect((err as HubflyApiError).code).toBe('FORBIDDEN');
+    expect(err).toBeInstanceOf(AqsApiError);
+    expect((err as AqsApiError).statusCode).toBe(403);
+    expect((err as AqsApiError).code).toBe('FORBIDDEN');
   });
 });

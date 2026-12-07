@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { HubflyApiError, HubflyClient, isGlobalProjectId } from '../src/index.js';
+import { AqsApiError, AqsClient, isGlobalProjectId } from '../src/index.js';
 
 interface Recorded {
   method: string;
@@ -14,14 +14,14 @@ function fakeClient(status = 200, payload: unknown = { ok: true, data: {}, meta:
     requests.push({ method: init?.method ?? 'GET', url: new URL(String(input)), body: raw ? JSON.parse(raw) : undefined });
     return new Response(JSON.stringify(payload), { status, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  return { client: new HubflyClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl }), requests };
+  return { client: new AqsClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl }), requests };
 }
 
 const G = 'gpj_1';
 const BASE = `/api/v1/global-projects/${G}`;
 
 describe('client.globalProjects', () => {
-  const cases: Array<[string, (c: HubflyClient) => Promise<unknown>, string, string, Record<string, string>, unknown]> = [
+  const cases: Array<[string, (c: AqsClient) => Promise<unknown>, string, string, Record<string, string>, unknown]> = [
     ['list', (c) => c.globalProjects.list(), 'GET', '/api/v1/global-projects', {}, undefined],
     ['list organization', (c) => c.globalProjects.list({ organizationId: 'org_1' }), 'GET', '/api/v1/global-projects', { organizationId: 'org_1' }, undefined],
     ['get', (c) => c.globalProjects.get(G), 'GET', BASE, {}, undefined],
@@ -64,13 +64,13 @@ describe('client.globalProjects', () => {
 
   it('exposes GLOBAL_PROJECTS_UNAVAILABLE and GLOBAL_PROJECT_NOT_EMPTY codes', async () => {
     const unavailable = fakeClient(404, { ok: false, error: { code: 'GLOBAL_PROJECTS_UNAVAILABLE', message: 'Not available' }, meta: { requestId: 'r', timestamp: 't' } });
-    const err1 = (await unavailable.client.globalProjects.list().catch((e: unknown) => e)) as HubflyApiError;
-    expect(err1).toBeInstanceOf(HubflyApiError);
+    const err1 = (await unavailable.client.globalProjects.list().catch((e: unknown) => e)) as AqsApiError;
+    expect(err1).toBeInstanceOf(AqsApiError);
     expect(err1.statusCode).toBe(404);
     expect(err1.code).toBe('GLOBAL_PROJECTS_UNAVAILABLE');
 
     const notEmpty = fakeClient(409, { ok: false, error: { code: 'GLOBAL_PROJECT_NOT_EMPTY', message: 'Remove resources first' }, meta: { requestId: 'r', timestamp: 't' } });
-    const err2 = (await notEmpty.client.globalProjects.delete(G).catch((e: unknown) => e)) as HubflyApiError;
+    const err2 = (await notEmpty.client.globalProjects.delete(G).catch((e: unknown) => e)) as AqsApiError;
     expect(err2.statusCode).toBe(409);
     expect(err2.code).toBe('GLOBAL_PROJECT_NOT_EMPTY');
   });

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
-import { HubflyClient } from '../src/index.js';
+import { AqsClient } from '../src/index.js';
 
-describe('HubflyClient', () => {
+describe('AqsClient', () => {
   it('should initialize with custom options and expose all modules', () => {
-    const client = new HubflyClient({
+    const client = new AqsClient({
       token: 'test-token',
       baseUrl: 'http://localhost:8787',
     });
