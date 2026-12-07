@@ -10,7 +10,7 @@ import (
 )
 
 func ExampleSignPlaybackToken() {
-	// In a real backend: os.Getenv("HUBFLY_STREAM_PLAYBACK_KEY_ID") and _SECRET.
+	// In a real backend: os.Getenv("AQS_STREAM_PLAYBACK_KEY_ID") and _SECRET.
 	key := streams.PlaybackKey{ID: "spk_key00001", Secret: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"}
 	token, err := streams.SignPlaybackToken(key, streams.PlaybackClaims{
 		Channel: "sch_main0001",
@@ -34,7 +34,7 @@ func ExampleVerifyWebhook() {
 }
 
 func ExampleWebhookHandler() {
-	http.Handle("/hubfly/stream", streams.WebhookHandler("whsec_…", streams.WebhookOptions{},
+	http.Handle("/aqs/stream", streams.WebhookHandler("whsec_…", streams.WebhookOptions{},
 		func(r *http.Request, event streams.WebhookEvent) error {
 			if event.Type == "channel.live" {
 				log.Printf("live: %s", event.Data)

@@ -22,7 +22,7 @@ const tokenLeeway = 30 // seconds, for exp and nbf
 
 // ErrPlaybackTokenRefused is returned for every refused token, without saying which check
 // failed (like the node's 401).
-var ErrPlaybackTokenRefused = errors.New("hubfly streams: playback token refused")
+var ErrPlaybackTokenRefused = errors.New("aqs streams: playback token refused")
 
 // PlaybackKey is a playback key of a stream server: its id (spk_…), its secret (32 bytes,
 // base64url without padding) and its status. An empty Status counts as active; revoked keys
@@ -62,14 +62,14 @@ type VerifyOptions struct {
 // SignPlaybackToken signs claims with key. A zero Expires becomes now + DefaultTokenTTL.
 func SignPlaybackToken(key PlaybackKey, claims PlaybackClaims) (string, error) {
 	if key.ID == "" {
-		return "", errors.New("hubfly streams: playback key id is required")
+		return "", errors.New("aqs streams: playback key id is required")
 	}
 	secret, err := base64.RawURLEncoding.DecodeString(key.Secret)
 	if err != nil || len(secret) == 0 {
-		return "", errors.New("hubfly streams: playback key secret is not base64url")
+		return "", errors.New("aqs streams: playback key secret is not base64url")
 	}
 	if claims.Channel == "" {
-		return "", errors.New("hubfly streams: claims.Channel is required")
+		return "", errors.New("aqs streams: claims.Channel is required")
 	}
 	if claims.Expires == 0 {
 		claims.Expires = time.Now().Add(DefaultTokenTTL).Unix()
