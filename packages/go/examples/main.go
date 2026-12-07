@@ -10,9 +10,9 @@ import (
 
 func main() {
 	// Initialize client
-	client := hubfly.NewClient(
-		hubfly.WithToken("demo_token_123"),
-		hubfly.WithBaseURL("https://api.hubfly.space"),
+	client := aqs.NewClient(
+		aqs.WithToken("demo_token_123"),
+		aqs.WithBaseURL("https://api.aqscloud.online"),
 	)
 
 	ctx := context.Background()
