@@ -6,7 +6,7 @@
       "name": "aqs-sdk-monorepo",
     },
     "packages/analytics": {
-      "name": "@hubfly/analytics",
+      "name": "@aqs/analytics",
       "version": "1.0.0",
       "devDependencies": {
         "@types/bun": "^1.4.3",
@@ -21,7 +21,7 @@
       ],
     },
     "packages/realtime": {
-      "name": "@hubfly/realtime",
+      "name": "@aqs/realtime",
       "version": "0.1.2",
       "dependencies": {
         "@noble/ciphers": "^1.3.0",
@@ -38,7 +38,7 @@
       },
     },
     "packages/streams": {
-      "name": "@hubfly/streams",
+      "name": "@aqs/streams",
       "version": "0.1.0",
       "devDependencies": {
         "@types/bun": "^1.4.3",
@@ -53,7 +53,7 @@
       ],
     },
     "packages/ts": {
-      "name": "@hubfly/sdk",
+      "name": "@aqs/sdk",
       "version": "1.0.0",
       "devDependencies": {
         "@types/node": "^22.10.10",
@@ -62,7 +62,7 @@
       },
     },
     "packages/vpn": {
-      "name": "@hubfly/vpn",
+      "name": "@aqs/vpn",
       "version": "0.1.0",
       "dependencies": {
         "@noble/ciphers": "^2.0.1",
@@ -79,6 +79,16 @@
     },
   },
   "packages": {
+    "@aqs/analytics": ["@aqs/analytics@workspace:packages/analytics"],
+
+    "@aqs/realtime": ["@aqs/realtime@workspace:packages/realtime"],
+
+    "@aqs/sdk": ["@aqs/sdk@workspace:packages/ts"],
+
+    "@aqs/streams": ["@aqs/streams@workspace:packages/streams"],
+
+    "@aqs/vpn": ["@aqs/vpn@workspace:packages/vpn"],
+
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.27.7", "", { "os": "aix", "cpu": "ppc64" }, "sha512-EKX3Qwmhz1eMdEJokhALr0YiD0lhQNwDqkPYyPhiSwKrh7/4KRjQc04sZ8db+5DVVnZ1LmbNDI1uAMPEUBnQPg=="],
 
     "@esbuild/android-arm": ["@esbuild/android-arm@0.27.7", "", { "os": "android", "cpu": "arm" }, "sha512-jbPXvB4Yj2yBV7HUfE2KHe4GJX51QplCN1pGbYjvsyCZbQmies29EoJbkEc+vYuU5o45AfQn37vZlyXy4YJ8RQ=="],
@@ -130,16 +140,6 @@
     "@esbuild/win32-ia32": ["@esbuild/win32-ia32@0.27.7", "", { "os": "win32", "cpu": "ia32" }, "sha512-SmwKXe6VHIyZYbBLJrhOoCJRB/Z1tckzmgTLfFYOfpMAx63BJEaL9ExI8x7v0oAO3Zh6D/Oi1gVxEYr5oUCFhw=="],
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.27.7", "", { "os": "win32", "cpu": "x64" }, "sha512-56hiAJPhwQ1R4i+21FVF7V8kSD5zZTdHcVuRFMW0hn753vVfQN8xlx4uOPT4xoGH0Z/oVATuR82AiqSTDIpaHg=="],
-
-    "@hubfly/analytics": ["@hubfly/analytics@workspace:packages/analytics"],
-
-    "@hubfly/realtime": ["@hubfly/realtime@workspace:packages/realtime"],
-
-    "@hubfly/sdk": ["@hubfly/sdk@workspace:packages/ts"],
-
-    "@hubfly/streams": ["@hubfly/streams@workspace:packages/streams"],
-
-    "@hubfly/vpn": ["@hubfly/vpn@workspace:packages/vpn"],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 
@@ -365,9 +365,9 @@
 
     "whatwg-url": ["whatwg-url@5.0.0", "", { "dependencies": { "tr46": "~0.0.3", "webidl-conversions": "^3.0.0" } }, "sha512-saE57nupxk6v3HY35+jzBwYa0rKSy0XR8JSxZPwgLr7ys0IBzhGviA1/TUGJLmSVqs8pb9AnvICXEuOHLprYTw=="],
 
-    "@hubfly/vpn/@noble/ciphers": ["@noble/ciphers@2.4.0", "", {}, "sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw=="],
+    "@aqs/vpn/@noble/ciphers": ["@noble/ciphers@2.4.0", "", {}, "sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw=="],
 
-    "@hubfly/vpn/@noble/hashes": ["@noble/hashes@2.4.0", "", {}, "sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA=="],
+    "@aqs/vpn/@noble/hashes": ["@noble/hashes@2.4.0", "", {}, "sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA=="],
 
     "@noble/curves/@noble/hashes": ["@noble/hashes@2.4.0", "", {}, "sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA=="],
 

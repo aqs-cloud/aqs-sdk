@@ -1,7 +1,7 @@
 .PHONY: help install build test clean build-ts test-ts build-go test-go build-realtime test-realtime build-go-realtime test-go-realtime build-analytics test-analytics build-streams test-streams build-go-streams test-go-streams build-vpn test-vpn vectors-vpn verify-spec generate-managed verify-spec-managed verify-spec-analytics
 
 help:
-	@echo "Hubfly SDK Monorepo - Available Targets:"
+	@echo "AQS SDK Monorepo - Available Targets:"
 	@echo "  make install     - Install node dependencies for TypeScript SDK"
 	@echo "  make build       - Build both TypeScript and Go SDKs"
 	@echo "  make test        - Test both TypeScript and Go SDKs"
@@ -9,20 +9,20 @@ help:
 	@echo "  make test-ts     - Run TypeScript SDK tests"
 	@echo "  make build-go    - Build Go SDK"
 	@echo "  make test-go     - Run Go SDK tests"
-	@echo "  make build-realtime    - Build @hubfly/realtime (packages/realtime)"
-	@echo "  make test-realtime     - Test @hubfly/realtime (typecheck + bun test)"
+	@echo "  make build-realtime    - Build @aqs/realtime (packages/realtime)"
+	@echo "  make test-realtime     - Test @aqs/realtime (typecheck + bun test)"
 	@echo "  make build-go-realtime - Build the Go realtime module (packages/go/realtime)"
 	@echo "  make test-go-realtime  - Vet and test the Go realtime module"
-	@echo "  make build-analytics   - Build @hubfly/analytics (packages/analytics), including dist/tracker"
-	@echo "  make test-analytics    - Test @hubfly/analytics (typecheck + bun test)"
-	@echo "  make build-streams     - Build @hubfly/streams (packages/streams)"
-	@echo "  make test-streams      - Test @hubfly/streams (typecheck + bun test)"
+	@echo "  make build-analytics   - Build @aqs/analytics (packages/analytics), including dist/tracker"
+	@echo "  make test-analytics    - Test @aqs/analytics (typecheck + bun test)"
+	@echo "  make build-streams     - Build @aqs/streams (packages/streams)"
+	@echo "  make test-streams      - Test @aqs/streams (typecheck + bun test)"
 	@echo "  make build-go-streams  - Build the Go streams module (packages/go/streams)"
 	@echo "  make test-go-streams   - Vet and test the Go streams module"
-	@echo "  make build-vpn         - Build @hubfly/vpn (packages/vpn)"
-	@echo "  make test-vpn          - Test @hubfly/vpn (typecheck + vector sync check + bun test)"
-	@echo "  make vectors-vpn       - Copy hubfly-vpn/testdata/vectors into packages/vpn/test/vectors"
-	@echo "  make verify-spec - Verify SDK alignment against hubfly-dashboard openapi.json"
+	@echo "  make build-vpn         - Build @aqs/vpn (packages/vpn)"
+	@echo "  make test-vpn          - Test @aqs/vpn (typecheck + vector sync check + bun test)"
+	@echo "  make vectors-vpn       - Copy aqs-vpn/testdata/vectors into packages/vpn/test/vectors"
+	@echo "  make verify-spec - Verify SDK alignment against aqscloud-dashboard openapi.json"
 	@echo "  make generate-managed    - Regenerate the Managed Services and Web Analytics types (TS + Go) from openapi.json"
 	@echo "  make verify-spec-managed - Strict check: every managed operation covered, generated types in sync"
 	@echo "  make verify-spec-analytics - Strict check: every Web Analytics operation covered, generated types in sync"
@@ -75,7 +75,7 @@ build-go-streams:
 test-go-streams:
 	cd packages/go/streams && go vet ./... && go test ./...
 
-# @hubfly/vpn: the vector tests read byte-for-byte copies of hubfly-vpn/testdata/vectors;
+# @aqs/vpn: the vector tests read byte-for-byte copies of aqs-vpn/testdata/vectors;
 # test-vpn fails when a copy is stale (vectors-vpn refreshes them).
 build-vpn:
 	cd packages/vpn && bun run build
@@ -90,7 +90,7 @@ verify-spec:
 	bun run scripts/verify-spec-diff.ts
 
 # Managed Services (Databases + Realtime) and Web Analytics: types and
-# operation tables are generated from hubfly-dashboard/openapi.json
+# operation tables are generated from aqscloud-dashboard/openapi.json
 # (OPENAPI_PATH overrides it).
 generate-managed:
 	bun run scripts/generate-managed.ts

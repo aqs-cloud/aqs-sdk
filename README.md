@@ -1,6 +1,6 @@
-# Hubfly Multi-Language SDK (`aqs-sdk`)
+# AQS Multi-Language SDK (`aqs-sdk`)
 
-Official client SDK monorepo for the **Hubfly Cloud Platform API** (`https://api.hubfly.space`). Programmatically manage containers, workloads, GPU instances, custom domains, organizations, billing, and automated deployments.
+Official client SDK monorepo for the **AQS Cloud Platform API** (`https://api.aqscloud.online`). Programmatically manage containers, workloads, GPU instances, custom domains, organizations, billing, and automated deployments.
 
 ---
 
@@ -8,14 +8,14 @@ Official client SDK monorepo for the **Hubfly Cloud Platform API** (`https://api
 
 | Language | Directory | Module / Package Name | Status |
 | :--- | :--- | :--- | :--- |
-| **TypeScript / Node.js** | [`packages/ts`](packages/ts) | `@hubfly/sdk` | Production Ready |
+| **TypeScript / Node.js** | [`packages/ts`](packages/ts) | `@aqs/sdk` | Production Ready |
 | **Go** | [`packages/go`](packages/go) | `github.com/aqs-cloud/aqs-sdk/go` | Production Ready |
-| **HubFly Realtime (TypeScript)**: client, server, E2E | [`packages/realtime`](packages/realtime) | `@hubfly/realtime` (`/server`, `/e2e`) | Preview |
-| **HubFly Realtime (Go)**: server | [`packages/go/realtime`](packages/go/realtime) | `github.com/aqs-cloud/aqs-sdk/go/realtime` (nested module) | Preview |
-| **HubFly Web Analytics**: browser tracker and events API | [`packages/analytics`](packages/analytics) | `@hubfly/analytics` | Preview |
-| **HubFly Streams (TypeScript)**: player, WHIP publishing, tokens, webhooks | [`packages/streams`](packages/streams) | `@hubfly/streams` (`/player`, `/publish`, `/server`) | Preview |
-| **HubFly Streams (Go)**: playback tokens, webhooks | [`packages/go/streams`](packages/go/streams) | `github.com/aqs-cloud/aqs-sdk/go/streams` (nested module) | Preview |
-| **Hubfly space VPN**: post-quantum encrypted `fetch` and sockets to VPN nodes from serverless and edge code | [`packages/vpn`](packages/vpn) | `@hubfly/vpn` (`/node`) | Preview |
+| **AQS Realtime (TypeScript)**: client, server, E2E | [`packages/realtime`](packages/realtime) | `@aqs/realtime` (`/server`, `/e2e`) | Preview |
+| **AQS Realtime (Go)**: server | [`packages/go/realtime`](packages/go/realtime) | `github.com/aqs-cloud/aqs-sdk/go/realtime` (nested module) | Preview |
+| **AQS Web Analytics**: browser tracker and events API | [`packages/analytics`](packages/analytics) | `@aqs/analytics` | Preview |
+| **AQS Streams (TypeScript)**: player, WHIP publishing, tokens, webhooks | [`packages/streams`](packages/streams) | `@aqs/streams` (`/player`, `/publish`, `/server`) | Preview |
+| **AQS Streams (Go)**: playback tokens, webhooks | [`packages/go/streams`](packages/go/streams) | `github.com/aqs-cloud/aqs-sdk/go/streams` (nested module) | Preview |
+| **AQS space VPN**: post-quantum encrypted `fetch` and sockets to VPN nodes from serverless and edge code | [`packages/vpn`](packages/vpn) | `@aqs/vpn` (`/node`) | Preview |
 
 ---
 
@@ -23,16 +23,16 @@ Official client SDK monorepo for the **Hubfly Cloud Platform API** (`https://api
 
 ### TypeScript / JavaScript
 ```bash
-npm install @hubfly/sdk
+npm install @aqs/sdk
 # or
-bun add @hubfly/sdk
+bun add @aqs/sdk
 ```
 
 ```typescript
-import { HubflyClient } from '@hubfly/sdk';
+import { AqsClient } from '@aqs/sdk';
 
-const client = new HubflyClient({
-  token: 'YOUR_API_TOKEN', // or set process.env.HUBFLY_TOKEN
+const client = new AqsClient({
+  token: 'YOUR_API_TOKEN', // or set process.env.AQS_TOKEN
 });
 
 // List projects
@@ -64,7 +64,7 @@ import (
 )
 
 func main() {
-	client := hubfly.NewClient(hubfly.WithToken("YOUR_API_TOKEN"))
+	client := aqs.NewClient(aqs.WithToken("YOUR_API_TOKEN"))
 
 	ctx := context.Background()
 	projects, err := client.Projects.List(ctx)
@@ -78,14 +78,14 @@ func main() {
 }
 ```
 
-### HubFly Realtime
+### AQS Realtime
 Managed, Pusher-compatible WebSockets with resume, recovery, direct messages and end-to-end
 encryption. See [`packages/realtime`](packages/realtime/README.md) (browser, Next.js, Node/Bun/Workers,
 Laravel Echo, E2E) and [`packages/go/realtime`](packages/go/realtime/README.md).
 
 ```typescript
-import { Realtime } from '@hubfly/realtime';                // browser
-import { RealtimeServer } from '@hubfly/realtime/server';   // your backend
+import { Realtime } from '@aqs/realtime';                // browser
+import { RealtimeServer } from '@aqs/realtime/server';   // your backend
 
 const rt = new Realtime({ url, key, authEndpoint: '/api/realtime/auth' });
 const { id } = await rt.connect();
@@ -94,45 +94,45 @@ rt.subscribe('private-orders').bind('order.created', (order) => render(order));
 await RealtimeServer.fromEnv().channel('private-orders').publish('order.created', { id: 42 });
 ```
 
-### HubFly Streams
+### AQS Streams
 Live video and audio: a player that picks WebRTC, LL-HLS or HLS, browser publishing over WHIP, and
 playback tokens and webhook verification for your backend. See [`packages/streams`](packages/streams/README.md)
 and [`packages/go/streams`](packages/go/streams/README.md).
 
 ```html
-<script type="module">import '@hubfly/streams/player';</script>
-<hubfly-player host="acme-tv.live.hubfly.app" channel="sch_main0001" autoplay muted></hubfly-player>
+<script type="module">import '@aqs/streams/player';</script>
+<aqs-player host="acme-tv.live.aqs.app" channel="sch_main0001" autoplay muted></aqs-player>
 ```
 
 ```typescript
-import { signPlaybackToken } from '@hubfly/streams/server';   // your backend
+import { signPlaybackToken } from '@aqs/streams/server';   // your backend
 const token = await signPlaybackToken({ id: keyId, secret: keySecret }, { ch: 'sch_main0001' }, { ttlSeconds: 3600 });
 ```
 
 Stream servers, inputs, channels, destinations, schedules and keys are managed through
-`hubfly.managed.streams` (TypeScript) and `client.Managed.Streams` (Go).
+`aqs.managed.streams` (TypeScript) and `client.Managed.Streams` (Go).
 
-### Hubfly space VPN
+### AQS space VPN
 End-to-end encrypted, post-quantum streams from serverless and edge code (Vercel, Cloudflare Workers,
 Deno, Bun, Node) to services behind the nodes of a VPN network, through the hub's relay. No WireGuard
 inside: the SDK joins as an SDK node and reaches only what a link allows. See
 [`packages/vpn`](packages/vpn/README.md).
 
 ```typescript
-import { connect } from '@hubfly/vpn';
-const vpn = await connect({ key: process.env.HUBFLY_VPN_KEY });
+import { connect } from '@aqs/vpn';
+const vpn = await connect({ key: process.env.AQS_VPN_KEY });
 const res = await vpn.fetch('http://billing-api:8080/invoices');
 ```
 
 ### Managed Services (Databases + Realtime) through the Dashboard API
-`@hubfly/sdk` (`hubfly.managed`) and the Go SDK (`client.Managed`) manage databases and realtime
+`@aqs/sdk` (`aqs.managed`) and the Go SDK (`client.Managed`) manage databases and realtime
 servers: lifecycle, operations, metrics, network, alerts, the database-specific endpoints, and every
 realtime endpoint (apps, keys, webhooks, publish/send, channels, connections, history, insights, usage,
 inspector, bindings). See [`packages/ts`](packages/ts/README.md#5-managed-services-databases-and-realtime-servers)
 and [`packages/go`](packages/go/README.md#4-managed-services-databases-and-realtime-servers).
 
 ```typescript
-const { data } = await hubfly.managed.realtime.send(projectId, instanceId, appId, {
+const { data } = await aqs.managed.realtime.send(projectId, instanceId, appId, {
   event: 'ping', data: { hello: 'world' }, userId: 'user_1',
 });
 console.log(data.counts); // { delivered, buffered, queued, offline }
@@ -144,31 +144,31 @@ Their request and response types are generated from the Dashboard's `openapi.jso
 types (`analytics-types.ts`, `analytics_types.go`).
 
 ### Web Analytics through the Dashboard API
-`@hubfly/sdk` (`hubfly.analytics`) and the Go SDK (`client.Analytics`) manage Web Analytics: sites
-(external websites or domains served on HubFly), install snippets, reports (aggregate, timeseries,
+`@aqs/sdk` (`aqs.analytics`) and the Go SDK (`client.Analytics`) manage Web Analytics: sites
+(external websites or domains served on AQS), install snippets, reports (aggregate, timeseries,
 breakdown, realtime, goals, funnels, journeys, Web Vitals, errors, props), exports, usage and the event
 cap, goals, funnels, segments, shared dashboard links and ingest keys. Browsers send events with the
-[`@hubfly/analytics`](packages/analytics) tracker. See
+[`@aqs/analytics`](packages/analytics) tracker. See
 [`packages/ts`](packages/ts/README.md#7-web-analytics) and
 [`packages/go`](packages/go/README.md#6-web-analytics).
 
 ```typescript
-const { data } = await hubfly.analytics.sites.query(projectId, siteId, {
+const { data } = await aqs.analytics.sites.query(projectId, siteId, {
   type: 'breakdown', dim: 'page', range: { period: '30d' }, metrics: ['visitors', 'pageviews'],
 });
 for (const row of data.results) console.log(row.value, row.values.visitors);
 ```
 
-### Mailboxes (HubFly Mail)
-`hubfly.mail` / `client.Mail` administer mailboxes, people, sender identities, branding, storage and
+### Mailboxes (AQS Mail)
+`aqs.mail` / `client.Mail` administer mailboxes, people, sender identities, branding, storage and
 Mailbox API keys through the Dashboard API. `MailboxClient` (TypeScript) and the
 [`mailbox`](packages/go/mailbox) Go package read and send mail on the Mail node
 (`https://mail.hubmail.space/client/v1`) with a Mailbox API key (`hfmb_…`). See
-[`packages/ts`](packages/ts/README.md#6-mailboxes-hubfly-mail) and
-[`packages/go`](packages/go/README.md#5-mailboxes-hubfly-mail).
+[`packages/ts`](packages/ts/README.md#6-mailboxes-aqs-mail) and
+[`packages/go`](packages/go/README.md#5-mailboxes-aqs-mail).
 
 ```typescript
-const mailbox = new MailboxClient({ apiKey: process.env.HUBFLY_MAILBOX_KEY! });
+const mailbox = new MailboxClient({ apiKey: process.env.AQS_MAILBOX_KEY! });
 for await (const thread of mailbox.threads.iterate({ unread: true })) console.log(thread.subject);
 ```
 
@@ -189,10 +189,10 @@ make build-ts
 # Build Go SDK only
 make build-go
 
-# HubFly Realtime: build/test @hubfly/realtime, test the Go realtime module
+# AQS Realtime: build/test @aqs/realtime, test the Go realtime module
 make build-realtime test-realtime test-go-realtime
 
-# Managed Services and Web Analytics: regenerate types from ../hubfly-dashboard/openapi.json
+# Managed Services and Web Analytics: regenerate types from ../aqscloud-dashboard/openapi.json
 # (or OPENAPI_PATH), then check that every operation has a TS and Go method and the types are in sync.
 # A spec without analytics routes leaves the analytics types as they are.
 make generate-managed
@@ -204,4 +204,4 @@ make verify-spec-analytics
 
 ## License
 
-Internal & Proprietary to Hubfly Cloud Platform.
+Internal & Proprietary to AQS Cloud Platform.
