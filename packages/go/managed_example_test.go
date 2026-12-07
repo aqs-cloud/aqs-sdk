@@ -1,4 +1,4 @@
-package hubfly_test
+package aqs_test
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 
 // Creates a realtime server, waits for it, then publishes and sends events.
 func ExampleManagedRealtimeService() {
-	client := hubfly.NewClient() // HUBFLY_TOKEN
+	client := aqs.NewClient() // AQS_TOKEN
 	ctx := context.Background()
 	projectID := "proj_123"
 	rt := client.Managed.Realtime
@@ -20,13 +20,13 @@ func ExampleManagedRealtimeService() {
 		log.Fatal(err)
 	}
 	size := catalog.Data.Realtime.Sizes[0]
-	created, err := client.Managed.Instances.Create(ctx, projectID, hubfly.CreateManagedInstanceBody{
+	created, err := client.Managed.Instances.Create(ctx, projectID, aqs.CreateManagedInstanceBody{
 		Name:              "chat",
 		Service:           "realtime",
-		Size:              &hubfly.ManagedInstanceSizeInput{CPU: size.CPU, MemoryMib: size.MemoryMib},
+		Size:              &aqs.ManagedInstanceSizeInput{CPU: size.CPU, MemoryMib: size.MemoryMib},
 		QuotedHourlyTotal: size.Price.Hourly.Total,
 		IdempotencyKey:    "create-chat-1",
-		InitialApp:        &hubfly.ManagedRealtimeInitialAppInput{Name: "production"},
+		InitialApp:        &aqs.ManagedRealtimeInitialAppInput{Name: "production"},
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -38,22 +38,22 @@ func ExampleManagedRealtimeService() {
 	}
 	appID := created.Data.InitialApp.AppID
 
-	if _, err := rt.Publish(ctx, projectID, instanceID, appID, hubfly.PostManagedRealtimePublishBody{
+	if _, err := rt.Publish(ctx, projectID, instanceID, appID, aqs.PostManagedRealtimePublishBody{
 		Event: "order.created", Data: `{"id":42}`, Channels: []string{"private-orders"},
 	}); err != nil {
 		log.Fatal(err)
 	}
-	sent, err := rt.Send(ctx, projectID, instanceID, appID, hubfly.PostManagedRealtimeSendBody{
+	sent, err := rt.Send(ctx, projectID, instanceID, appID, aqs.PostManagedRealtimeSendBody{
 		Event: "ping", Data: "hi", UserID: "user_1",
 	})
 	if err == nil {
 		fmt.Printf("%+v\n", sent.Data.Counts)
 	}
 
-	_, err = rt.GetHistory(ctx, projectID, instanceID, appID, hubfly.GetManagedRealtimeHistoryQuery{
-		Channel: "private-orders", Since: hubfly.Float(0),
+	_, err = rt.GetHistory(ctx, projectID, instanceID, appID, aqs.GetManagedRealtimeHistoryQuery{
+		Channel: "private-orders", Since: aqs.Float(0),
 	})
-	if hubfly.IsAPIErrorCode(err, hubfly.ErrCodeManagedRealtimeEngineUnsupported) {
+	if aqs.IsAPIErrorCode(err, aqs.ErrCodeManagedRealtimeEngineUnsupported) {
 		fmt.Println("this server's engine version does not have history yet")
 	}
 }
@@ -62,19 +62,19 @@ func ExampleManagedRealtimeService() {
 // playback token for one channel. Production tokens are signed on your own
 // server with github.com/aqs-cloud/aqs-sdk/go/streams.
 func ExampleManagedStreamsService() {
-	client := hubfly.NewClient() // HUBFLY_TOKEN
+	client := aqs.NewClient() // AQS_TOKEN
 	ctx := context.Background()
 	projectID := "proj_123"
 	st := client.Managed.Streams
 
-	quote, err := st.EstimatePrice(ctx, hubfly.GetStreamPriceEstimateQuery{SpeedMbps: 100})
+	quote, err := st.EstimatePrice(ctx, aqs.GetStreamPriceEstimateQuery{SpeedMbps: 100})
 	if err != nil {
 		log.Fatal(err)
 	}
-	created, err := client.Managed.Instances.Create(ctx, projectID, hubfly.CreateManagedInstanceBody{
+	created, err := client.Managed.Instances.Create(ctx, projectID, aqs.CreateManagedInstanceBody{
 		Name:              "acme-tv",
 		Service:           "stream",
-		Stream:            &hubfly.CreateManagedInstanceStreamInput{SpeedMbps: 100, Timezone: "Africa/Kigali", FirstInput: &hubfly.CreateManagedInstanceStreamFirstInputInput{Name: "Studio A"}},
+		Stream:            &aqs.CreateManagedInstanceStreamInput{SpeedMbps: 100, Timezone: "Africa/Kigali", FirstInput: &aqs.CreateManagedInstanceStreamFirstInputInput{Name: "Studio A"}},
 		QuotedHourlyTotal: quote.Data.Hourly.SpeedMicroUsd / 1e6,
 		IdempotencyKey:    "create-acme-tv-1",
 	})
@@ -89,8 +89,8 @@ func ExampleManagedStreamsService() {
 	if err != nil || len(channels.Data) == 0 {
 		log.Fatal("no channel yet: ", err)
 	}
-	token, err := st.CreatePlaybackToken(ctx, projectID, instanceID, channels.Data[0].ID, hubfly.CreateManagedStreamPlaybackTokenBody{TTLSeconds: 3600})
-	if hubfly.IsAPIErrorCode(err, hubfly.ErrCodeStreamNodeUnavailable) {
+	token, err := st.CreatePlaybackToken(ctx, projectID, instanceID, channels.Data[0].ID, aqs.CreateManagedStreamPlaybackTokenBody{TTLSeconds: 3600})
+	if aqs.IsAPIErrorCode(err, aqs.ErrCodeStreamNodeUnavailable) {
 		fmt.Println("the stream node is not answering; retry shortly")
 		return
 	}

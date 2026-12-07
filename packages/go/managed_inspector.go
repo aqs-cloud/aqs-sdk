@@ -1,6 +1,6 @@
-package hubfly
+package aqs
 
-// Inspector socket client (WIRE.md "Inspector", wss://<host>/hubfly/v1/inspect):
+// Inspector socket client (WIRE.md "Inspector", wss://<host>/aqs/v1/inspect):
 // the live event stream of a realtime server for debugging. The token comes
 // from the Dashboard (CreateInspectorToken) and travels only in the first
 // frame, never in the URL. The WebSocket client below is a minimal RFC 6455
@@ -133,7 +133,7 @@ type InspectorSession struct {
 }
 
 // OpenInspector mints an inspector token (realtime:publish; see
-// CreateInspectorToken), connects to the server's /hubfly/v1/inspect socket
+// CreateInspectorToken), connects to the server's /aqs/v1/inspect socket
 // with the token's origin and sends the token as the first frame. It returns
 // once the server answers ready, or an *InspectorCloseError. Events arrive
 // through the callbacks. Needs a realtime engine with the inspector socket.
@@ -428,7 +428,7 @@ func dialInspector(ctx context.Context, rawURL, origin string, tlsConfig *tls.Co
 		"Sec-WebSocket-Key: " + key + "\r\n" +
 		"Sec-WebSocket-Version: 13\r\n" +
 		"Origin: " + origin + "\r\n" +
-		"User-Agent: hubfly-sdk-go\r\n\r\n"
+		"User-Agent: aqs-sdk-go\r\n\r\n"
 	if _, err := io.WriteString(conn, request); err != nil {
 		_ = conn.Close()
 		return nil, nil, fmt.Errorf("inspector: %w", err)

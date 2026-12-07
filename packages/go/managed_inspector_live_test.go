@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 import (
 	"bytes"
@@ -22,17 +22,17 @@ import (
 )
 
 // Client.Managed.Realtime.OpenInspector against the REAL inspector socket of
-// hubfly-realtime's rt-devserver; only the Dashboard's token endpoint is
+// aqs-realtime's rt-devserver; only the Dashboard's token endpoint is
 // faked. Tokens are minted the way the Dashboard does (engine/src/core/
 // managed/realtime/inspector.ts): EdDSA over the same header and claim order,
 // with the public key in the engine's config.sync payload. Skipped unless
-// HUBFLY_REALTIME_DEVSERVER names an rt-devserver binary:
+// AQS_REALTIME_DEVSERVER names an rt-devserver binary:
 //
-//	(cd hubfly-realtime && go build -o /tmp/rt-devserver ./cmd/rt-devserver)
-//	HUBFLY_REALTIME_DEVSERVER=/tmp/rt-devserver go test -run Live .
+//	(cd aqs-realtime && go build -o /tmp/rt-devserver ./cmd/rt-devserver)
+//	AQS_REALTIME_DEVSERVER=/tmp/rt-devserver go test -run Live .
 
 const (
-	liveOrigin   = "https://api.hubfly.test"
+	liveOrigin   = "https://api.aqs.test"
 	liveKid      = "ik_go"
 	liveInstance = "msi_go"
 	liveApp      = "1000001"
@@ -53,9 +53,9 @@ type liveEngine struct {
 
 func startLiveEngine(t *testing.T) *liveEngine {
 	t.Helper()
-	bin := os.Getenv("HUBFLY_REALTIME_DEVSERVER")
+	bin := os.Getenv("AQS_REALTIME_DEVSERVER")
 	if bin == "" {
-		t.Skip("HUBFLY_REALTIME_DEVSERVER is not set (path to hubfly-realtime's rt-devserver)")
+		t.Skip("AQS_REALTIME_DEVSERVER is not set (path to aqs-realtime's rt-devserver)")
 	}
 	public, private, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
@@ -165,7 +165,7 @@ func (e *liveEngine) mint(edit func(*liveClaims)) liveClaimsToken {
 	jti := make([]byte, 10)
 	_, _ = rand.Read(jti)
 	now := time.Now().Unix()
-	claims := liveClaims{Iss: "hubfly", Aud: liveInstance, Sub: "usr_go", Scp: []string{"inspect"}, Apps: []string{"*"},
+	claims := liveClaims{Iss: "aqs", Aud: liveInstance, Sub: "usr_go", Scp: []string{"inspect"}, Apps: []string{"*"},
 		Orn: liveOrigin, Iat: now, Exp: now + 60, Jti: "it_" + hex.EncodeToString(jti)}
 	if edit != nil {
 		edit(&claims)
@@ -235,7 +235,7 @@ func liveClient(t *testing.T, e *liveEngine, edit func(*liveClaims)) (*Client, *
 		})
 		ws, _ := e.addrs()
 		data, _ := json.Marshal(CreateManagedRealtimeInspectorTokenResponse{
-			Token: minted.token, URL: "ws://" + ws + "/hubfly/v1/inspect", ExpiresAt: time.Unix(minted.claims.Exp, 0).UTC().Format(time.RFC3339),
+			Token: minted.token, URL: "ws://" + ws + "/aqs/v1/inspect", ExpiresAt: time.Unix(minted.claims.Exp, 0).UTC().Format(time.RFC3339),
 			Origin: minted.claims.Orn, Apps: minted.claims.Apps, PayloadPreview: minted.claims.Pv,
 		})
 		return 200, `{"ok":true,"data":` + string(data) + `,"meta":{}}`
@@ -407,7 +407,7 @@ func TestInspectorLiveRefusals(t *testing.T) {
 		t.Fatalf("err = %v, want *InspectorCloseError", err)
 		return 0
 	}
-	evil, _ := liveClient(t, engine, func(c *liveClaims) { c.Orn = "https://evil.hubfly.test" })
+	evil, _ := liveClient(t, engine, func(c *liveClaims) { c.Orn = "https://evil.aqs.test" })
 	_, err := evil.Managed.Realtime.OpenInspector(context.Background(), tP, liveInstance, &InspectorOptions{KeepAlive: -1})
 	if code := closeCode(err); code != 4403 {
 		t.Fatalf("origin: close %d, want 4403", code)

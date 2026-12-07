@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 
 // The insights and usage views as the Dashboard builds them from a real
 // engine's replies (testdata/realtime-engine-views.json, captured by
-// hubfly-dashboard's engine-integration.test.ts against rt-devserver) decode
+// aqscloud-dashboard's engine-integration.test.ts against rt-devserver) decode
 // into the generated types without losing or changing a field.
 func TestManagedRealtimeEngineViewsDecode(t *testing.T) {
 	raw, err := os.ReadFile("testdata/realtime-engine-views.json")
