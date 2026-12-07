@@ -32,7 +32,7 @@ func refHMAC(secret, msg string) string {
 
 func TestAuthorizeChannelPusherVectors(t *testing.T) {
 	res, err := docClient().AuthorizeChannel("1234.1234", "private-foobar", nil)
-	if err != nil || res.Auth != docKey+":58df8b0c36d6982b82c3ecf6b4662e34fe8c25bba48f5369f135bf843651c3a4" || res.ChannelData != "" || res.HubFly != nil {
+	if err != nil || res.Auth != docKey+":58df8b0c36d6982b82c3ecf6b4662e34fe8c25bba48f5369f135bf843651c3a4" || res.ChannelData != "" || res.AQS != nil {
 		t.Errorf("private: %+v %v", res, err)
 	}
 	res, err = docClient().AuthorizeChannel("1234.1234", "presence-foobar", &PresenceData{UserID: "10", UserInfo: map[string]string{"name": "Mr. Pusher"}})
@@ -59,19 +59,19 @@ func TestAuthorizeChannelE2E(t *testing.T) {
 	if res.SharedSecret != v.Derive[0].Key {
 		t.Errorf("shared_secret %s", res.SharedSecret)
 	}
-	if res.HubFly == nil || len(res.HubFly.Keys) != 2 || res.HubFly.Keys[0] != (WireKey{"k1", v.Derive[0].Key}) || res.HubFly.Keys[1] != (WireKey{"k0", v.Derive[1].Key}) {
-		t.Errorf("hubfly keys %+v", res.HubFly)
+	if res.AQS == nil || len(res.AQS.Keys) != 2 || res.AQS.Keys[0] != (WireKey{"k1", v.Derive[0].Key}) || res.AQS.Keys[1] != (WireKey{"k0", v.Derive[1].Key}) {
+		t.Errorf("aqs keys %+v", res.AQS)
 	}
 	b, _ := json.Marshal(res)
-	if !strings.Contains(string(b), `"shared_secret":`) || !strings.Contains(string(b), `"hubfly":{"keys":[{"kid":"k1"`) {
+	if !strings.Contains(string(b), `"shared_secret":`) || !strings.Contains(string(b), `"aqs":{"keys":[{"kid":"k1"`) {
 		t.Errorf("json %s", b)
 	}
 	// Other private/presence channels get keys (clients then accept only envelopes) with FullE2E only.
-	if res, _ := c.AuthorizeChannel(socket, "private-orders", nil); res.SharedSecret != "" || res.HubFly != nil {
+	if res, _ := c.AuthorizeChannel(socket, "private-orders", nil); res.SharedSecret != "" || res.AQS != nil {
 		t.Errorf("private channel: %+v", res)
 	}
 	c.FullE2E = true
-	if res, _ := c.AuthorizeChannel(socket, "private-orders", nil); res.SharedSecret != "" || res.HubFly == nil || len(res.HubFly.Keys) != 2 || res.HubFly.Keys[0].Kid != "k1" {
+	if res, _ := c.AuthorizeChannel(socket, "private-orders", nil); res.SharedSecret != "" || res.AQS == nil || len(res.AQS.Keys) != 2 || res.AQS.Keys[0].Kid != "k1" {
 		t.Errorf("full E2E private channel: %+v", res)
 	}
 	c.FullE2E = false
@@ -144,8 +144,8 @@ func TestAuthenticateUser(t *testing.T) {
 	if res.UserData != `{"id":"u_42","user_info":{"name":"Ann"}}` || res.Auth != "k:"+refHMAC("s", "1234567890.1234567890::user::"+res.UserData) {
 		t.Errorf("user auth %+v", res)
 	}
-	if res.HubFly == nil || res.HubFly.Keys[0] != (WireKey{"k1", v.Derive[3].Key}) {
-		t.Errorf("user keys %+v", res.HubFly)
+	if res.AQS == nil || res.AQS.Keys[0] != (WireKey{"k1", v.Derive[3].Key}) {
+		t.Errorf("user keys %+v", res.AQS)
 	}
 	if _, err := c.AuthenticateUser("bad", UserData{ID: "u"}); err == nil {
 		t.Error("bad socket id accepted")

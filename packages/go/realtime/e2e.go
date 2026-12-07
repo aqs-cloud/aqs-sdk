@@ -20,9 +20,9 @@ import (
 // E2E event names (docs/E2E.md).
 const (
 	// E2EEvent is the outer event name of v1 envelopes published by servers.
-	E2EEvent = "hubfly.e2e"
+	E2EEvent = "aqs.e2e"
 	// ClientE2EEvent is the outer event name of v1 envelopes sent as client events.
-	ClientE2EEvent = "client-hubfly.e2e"
+	ClientE2EEvent = "client-aqs.e2e"
 	// UserInfoEvent is the inner event name of sealed presence user_info.
 	UserInfoEvent = "presence.user_info"
 	// SigninUserInfoEvent is the inner event name of sealed sign-in user_info (context
@@ -40,7 +40,7 @@ type E2EError struct {
 	Reason string
 }
 
-func (e *E2EError) Error() string { return "hubfly realtime e2e: " + e.Reason }
+func (e *E2EError) Error() string { return "aqs realtime e2e: " + e.Reason }
 
 func e2eErr(reason string) error { return &E2EError{Reason: reason} }
 
@@ -78,13 +78,13 @@ type MasterKey struct {
 	Key []byte
 }
 
-// WireKey is a derived key as it travels in auth responses (hubfly.keys).
+// WireKey is a derived key as it travels in auth responses (aqs.keys).
 type WireKey struct {
 	Kid string `json:"kid"`
 	Key string `json:"key"`
 }
 
-// ParseKeyList parses HUBFLY_REALTIME_E2E_KEYS: comma-separated "kid:base64" entries, the first
+// ParseKeyList parses AQS_REALTIME_E2E_KEYS: comma-separated "kid:base64" entries, the first
 // is active (encrypts), the rest only decrypt. A bare base64 value means kid "k1".
 func ParseKeyList(value string) ([]MasterKey, error) {
 	var out []MasterKey
@@ -99,23 +99,23 @@ func ParseKeyList(value string) ([]MasterKey, error) {
 			kid, material = strings.TrimSpace(part[:i]), part[i+1:]
 		}
 		if !kidRE.MatchString(kid) || kid == "c" {
-			return nil, fmt.Errorf("hubfly realtime: invalid encryption key id %q (1-32 characters from [A-Za-z0-9_-], not \"c\")", kid)
+			return nil, fmt.Errorf("aqs realtime: invalid encryption key id %q (1-32 characters from [A-Za-z0-9_-], not \"c\")", kid)
 		}
 		if seen[kid] {
-			return nil, fmt.Errorf("hubfly realtime: duplicate encryption key id %q", kid)
+			return nil, fmt.Errorf("aqs realtime: duplicate encryption key id %q", kid)
 		}
 		seen[kid] = true
 		key, err := decodeKeyMaterial(material)
 		if err != nil {
-			return nil, fmt.Errorf("hubfly realtime: encryption key %q is not valid base64", kid)
+			return nil, fmt.Errorf("aqs realtime: encryption key %q is not valid base64", kid)
 		}
 		if len(key) != 32 {
-			return nil, fmt.Errorf("hubfly realtime: encryption key %q must be 32 bytes (got %d)", kid, len(key))
+			return nil, fmt.Errorf("aqs realtime: encryption key %q must be 32 bytes (got %d)", kid, len(key))
 		}
 		out = append(out, MasterKey{Kid: kid, Key: key})
 	}
 	if len(out) == 0 {
-		return nil, errors.New("hubfly realtime: no encryption keys given")
+		return nil, errors.New("aqs realtime: no encryption keys given")
 	}
 	return out, nil
 }
@@ -158,7 +158,7 @@ func jsonValue(data any) (json.RawMessage, error) {
 		}
 		var buf bytes.Buffer
 		if err := json.Compact(&buf, d); err != nil {
-			return nil, errors.New("hubfly realtime: data is not valid JSON")
+			return nil, errors.New("aqs realtime: data is not valid JSON")
 		}
 		return buf.Bytes(), nil
 	case nil:
@@ -170,17 +170,17 @@ func jsonValue(data any) (json.RawMessage, error) {
 func randomBytes(n int) []byte {
 	b := make([]byte, n)
 	if _, err := rand.Read(b); err != nil {
-		panic("hubfly realtime: crypto/rand failed: " + err.Error())
+		panic("aqs realtime: crypto/rand failed: " + err.Error())
 	}
 	return b
 }
 
 func seal(key, nonce, plaintext []byte) ([]byte, error) {
 	if len(key) != 32 {
-		return nil, errors.New("hubfly realtime: E2E keys are 32 bytes")
+		return nil, errors.New("aqs realtime: E2E keys are 32 bytes")
 	}
 	if len(nonce) != 24 {
-		return nil, errors.New("hubfly realtime: nonces are 24 bytes")
+		return nil, errors.New("aqs realtime: nonces are 24 bytes")
 	}
 	var k [32]byte
 	var n [24]byte
@@ -370,7 +370,7 @@ func EncryptV1(key []byte, kid string, msg V1Message) (string, error) {
 
 func encryptV1Nonce(key []byte, kid string, msg V1Message, nonce []byte) (string, error) {
 	if !kidRE.MatchString(kid) {
-		return "", fmt.Errorf("hubfly realtime: invalid key id %q", kid)
+		return "", fmt.Errorf("aqs realtime: invalid key id %q", kid)
 	}
 	if len(msg.D) == 0 {
 		msg.D = json.RawMessage("null")
@@ -507,10 +507,10 @@ func IsSocketID(s string) bool { return socketIDRE.MatchString(s) }
 // FormatConnectionID returns the E2E connection id <socket_id>~<base64url(key)>.
 func FormatConnectionID(socketID string, key []byte) (string, error) {
 	if !IsSocketID(socketID) {
-		return "", fmt.Errorf("hubfly realtime: invalid socket id %s", quoteID(socketID))
+		return "", fmt.Errorf("aqs realtime: invalid socket id %s", quoteID(socketID))
 	}
 	if len(key) != 32 {
-		return "", errors.New("hubfly realtime: connection keys are 32 bytes")
+		return "", errors.New("aqs realtime: connection keys are 32 bytes")
 	}
 	return socketID + "~" + base64.RawURLEncoding.EncodeToString(key), nil
 }
@@ -520,17 +520,17 @@ func FormatConnectionID(socketID string, key []byte) (string, error) {
 func ParseConnectionID(id string) (socketID string, key []byte, err error) {
 	socketID, enc, hasKey := strings.Cut(id, "~")
 	if !IsSocketID(socketID) {
-		return "", nil, fmt.Errorf("hubfly realtime: invalid connection id %s", quoteID(id))
+		return "", nil, fmt.Errorf("aqs realtime: invalid connection id %s", quoteID(id))
 	}
 	if !hasKey {
 		return socketID, nil, nil
 	}
 	if !urlB64RE.MatchString(enc) {
-		return "", nil, errors.New("hubfly realtime: invalid connection id key")
+		return "", nil, errors.New("aqs realtime: invalid connection id key")
 	}
 	key, err = base64.RawURLEncoding.DecodeString(enc)
 	if err != nil || len(key) != 32 {
-		return "", nil, errors.New("hubfly realtime: invalid connection id key")
+		return "", nil, errors.New("aqs realtime: invalid connection id key")
 	}
 	return socketID, key, nil
 }

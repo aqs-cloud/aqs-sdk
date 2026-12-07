@@ -1,9 +1,9 @@
-// Package realtime is the Go server SDK for HubFly Realtime, the managed WebSocket service that
-// speaks the Pusher Channels protocol 7 plus HubFly v1 extensions, with built-in end-to-end
+// Package realtime is the Go server SDK for AQS Realtime, the managed WebSocket service that
+// speaks the Pusher Channels protocol 7 plus AQS v1 extensions, with built-in end-to-end
 // encryption.
 //
 // A Client signs Pusher-compatible REST requests (Trigger, TriggerBatch, Channels, ChannelInfo,
-// ChannelUsers, TerminateUserConnections), calls the HubFly endpoints (Publish with message-id
+// ChannelUsers, TerminateUserConnections), calls the AQS endpoints (Publish with message-id
 // idempotency and channel offsets, SendToConnection(s) and SendToUser(s) with delivery results,
 // ConnectionStatus/IsOnline, UserStatus, TerminateConnection/DisconnectConnection, History,
 // MessageReceipt), signs channel and user authorization for clients (AuthorizeChannel,
@@ -11,7 +11,7 @@
 //
 // # Quick start
 //
-//	rt, err := realtime.FromEnv() // HUBFLY_REALTIME_URL, _APP_ID, _KEY, _SECRET, _E2E_KEYS
+//	rt, err := realtime.FromEnv() // AQS_REALTIME_URL, _APP_ID, _KEY, _SECRET, _E2E_KEYS
 //	if err != nil {
 //		log.Fatal(err)
 //	}
@@ -29,12 +29,12 @@
 //
 // # End-to-end encryption
 //
-// Set EncryptionKeys (HUBFLY_REALTIME_E2E_KEYS: "kid:base64,…", first is active) to encrypt
-// payloads so HubFly only sees ciphertext. private-encrypted-* channels get Pusher envelopes
+// Set EncryptionKeys (AQS_REALTIME_E2E_KEYS: "kid:base64,…", first is active) to encrypt
+// payloads so AQS only sees ciphertext. private-encrypted-* channels get Pusher envelopes
 // (pusher-js with-encryption can read them), user messages and full-E2E channels get v1
 // envelopes, and direct messages to E2E connection ids (<socket_id>~<key>) are encrypted with
-// the key the client generated, which never travels through HubFly. AuthorizeChannel and
+// the key the client generated, which never travels through AQS. AuthorizeChannel and
 // AuthenticateUser hand derived keys to authorized clients only. See docs/E2E.md in
-// hubfly-realtime for the wire format; testdata/vectors.json is shared with the engine and the
+// aqs-realtime for the wire format; testdata/vectors.json is shared with the engine and the
 // TypeScript SDK.
 package realtime

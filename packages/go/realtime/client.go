@@ -25,21 +25,21 @@ import (
 // Version of this package.
 const Version = "0.1.0"
 
-// Client talks to one app of a HubFly Realtime instance: Pusher-signed REST, the HubFly
+// Client talks to one app of a AQS Realtime instance: Pusher-signed REST, the AQS
 // endpoints, channel/user authorization, webhooks and end-to-end encryption. Set URL, AppID,
 // Key and Secret (or use FromEnv). A Client is safe for concurrent use; do not copy it after
 // first use.
 type Client struct {
-	// URL of the instance: https://<host> (HUBFLY_REALTIME_URL). wss:// is accepted.
+	// URL of the instance: https://<host> (AQS_REALTIME_URL). wss:// is accepted.
 	URL string
-	// AppID is HUBFLY_REALTIME_APP_ID.
+	// AppID is AQS_REALTIME_APP_ID.
 	AppID string
-	// Key is HUBFLY_REALTIME_KEY.
+	// Key is AQS_REALTIME_KEY.
 	Key string
-	// Secret is HUBFLY_REALTIME_SECRET.
+	// Secret is AQS_REALTIME_SECRET.
 	Secret string
-	// EncryptionKeys holds the customer's master keys in HUBFLY_REALTIME_E2E_KEYS format
-	// ("kid:base64,…", first is active, a bare base64 value is kid "k1"). Optional; HubFly never
+	// EncryptionKeys holds the customer's master keys in AQS_REALTIME_E2E_KEYS format
+	// ("kid:base64,…", first is active, a bare base64 value is kid "k1"). Optional; AQS never
 	// sees them.
 	EncryptionKeys string
 	// FullE2E also seals publishes to private-* and presence-* channels with the v1 envelope
@@ -55,7 +55,7 @@ type Client struct {
 	AllowPlaintext bool
 	// HTTPClient defaults to a client with a 10 second timeout.
 	HTTPClient *http.Client
-	// DisableRetry turns off the single retry of idempotent HubFly POSTs (send, publish) on
+	// DisableRetry turns off the single retry of idempotent AQS POSTs (send, publish) on
 	// network errors and 502/503/504.
 	DisableRetry bool
 	// Now overrides the clock (tests).
@@ -77,15 +77,15 @@ func (c *Client) GoString() string { return c.String() }
 
 // Env var names (the Dashboard's app bindings and the AI Builder write these).
 const (
-	EnvURL     = "HUBFLY_REALTIME_URL"
-	EnvAppID   = "HUBFLY_REALTIME_APP_ID"
-	EnvKey     = "HUBFLY_REALTIME_KEY"
-	EnvSecret  = "HUBFLY_REALTIME_SECRET"
-	EnvE2EKeys = "HUBFLY_REALTIME_E2E_KEYS"
+	EnvURL     = "AQS_REALTIME_URL"
+	EnvAppID   = "AQS_REALTIME_APP_ID"
+	EnvKey     = "AQS_REALTIME_KEY"
+	EnvSecret  = "AQS_REALTIME_SECRET"
+	EnvE2EKeys = "AQS_REALTIME_E2E_KEYS"
 )
 
-// FromEnv builds a Client from HUBFLY_REALTIME_URL, HUBFLY_REALTIME_APP_ID,
-// HUBFLY_REALTIME_KEY, HUBFLY_REALTIME_SECRET and the optional HUBFLY_REALTIME_E2E_KEYS. Each
+// FromEnv builds a Client from AQS_REALTIME_URL, AQS_REALTIME_APP_ID,
+// AQS_REALTIME_KEY, AQS_REALTIME_SECRET and the optional AQS_REALTIME_E2E_KEYS. Each
 // falls back to the Laravel/Pusher names (PUSHER_HOST/PUSHER_PORT/PUSHER_SCHEME, PUSHER_APP_ID,
 // PUSHER_APP_KEY, PUSHER_APP_SECRET).
 func FromEnv() (*Client, error) { return FromEnvFunc(os.Getenv) }
@@ -128,7 +128,7 @@ func FromEnvFunc(getenv func(string) string) (*Client, error) {
 		}
 	}
 	if len(missing) > 0 {
-		return nil, fmt.Errorf("hubfly realtime: missing environment variables: %s", strings.Join(missing, ", "))
+		return nil, fmt.Errorf("aqs realtime: missing environment variables: %s", strings.Join(missing, ", "))
 	}
 	if _, err := c.baseURL(); err != nil {
 		return nil, err
@@ -160,17 +160,17 @@ var appIDRE = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 func (c *Client) baseURL() (string, error) {
 	u, err := url.Parse(c.URL)
 	if err != nil || u.Host == "" {
-		return "", fmt.Errorf("hubfly realtime: invalid URL %q", c.URL)
+		return "", fmt.Errorf("aqs realtime: invalid URL %q", c.URL)
 	}
 	scheme := map[string]string{"https": "https", "wss": "https", "http": "http", "ws": "http"}[u.Scheme]
 	if scheme == "" {
-		return "", fmt.Errorf("hubfly realtime: URL must be https:// (got %s://)", u.Scheme)
+		return "", fmt.Errorf("aqs realtime: URL must be https:// (got %s://)", u.Scheme)
 	}
 	if !appIDRE.MatchString(c.AppID) {
-		return "", errors.New("hubfly realtime: invalid AppID")
+		return "", errors.New("aqs realtime: invalid AppID")
 	}
 	if c.Key == "" || c.Secret == "" {
-		return "", errors.New("hubfly realtime: Key and Secret are required")
+		return "", errors.New("aqs realtime: Key and Secret are required")
 	}
 	return scheme + "://" + u.Host + strings.TrimRight(u.Path, "/"), nil
 }
@@ -195,7 +195,7 @@ func (c *Client) requireKeys(what string) ([]MasterKey, error) {
 		return nil, err
 	}
 	if keys == nil {
-		return nil, fmt.Errorf("hubfly realtime: %s needs EncryptionKeys (%s)", what, EnvE2EKeys)
+		return nil, fmt.Errorf("aqs realtime: %s needs EncryptionKeys (%s)", what, EnvE2EKeys)
 	}
 	return keys, nil
 }
@@ -258,7 +258,7 @@ type APIError struct {
 }
 
 func (e *APIError) Error() string {
-	return fmt.Sprintf("hubfly realtime: HTTP %d: %s", e.Status, e.Message)
+	return fmt.Sprintf("aqs realtime: HTTP %d: %s", e.Status, e.Message)
 }
 
 // IsNotFound reports whether err is a 404 API error.
@@ -310,7 +310,7 @@ func (c *Client) do(ctx context.Context, method, path string, params map[string]
 		if raw != nil {
 			req.Header.Set("Content-Type", "application/json")
 		}
-		req.Header.Set("User-Agent", "hubfly-realtime-go/"+Version)
+		req.Header.Set("User-Agent", "aqs-realtime-go/"+Version)
 		res, err := c.httpClient().Do(req)
 		if err != nil {
 			if attempt < attempts && ctx.Err() == nil {
