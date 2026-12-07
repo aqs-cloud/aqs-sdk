@@ -1,6 +1,6 @@
 /**
  * Smoke tests of the built package (`bun run build` first; skipped without dist/): the ESM and
- * CJS entries load in Node, the client's lazy `import('@hubfly/realtime/e2e')` resolves through
+ * CJS entries load in Node, the client's lazy `import('@aqs/realtime/e2e')` resolves through
  * the package's own exports from both formats, and node16 TypeScript consumers type-check
  * against the emitted .d.ts/.d.cts.
  */
@@ -27,7 +27,7 @@ const ck = rt._e2e.newKey();
 const server = new RealtimeServer({ url: 'https://x.invalid', appId: '1', key: 'k', secret: 's', encryptionKeys: e2e.toBase64(new Uint8Array(32).fill(7)) });
 const a = await server.authorizeChannel('1.2', 'private-encrypted-x');
 const engine = e2e.createClientE2E();
-engine.keys('private-encrypted-x', a.hubfly.keys, a.shared_secret);
+engine.keys('private-encrypted-x', a.aqs.keys, a.shared_secret);
 const env = e2e.encryptPusher(e2e.fromBase64(a.shared_secret), { ok: true });
 console.log(JSON.stringify({ version: VERSION, keyLen: e2e.fromBase64Url(ck).length, opened: engine.open('private-encrypted-x', 'e', env)[1] }));
 `;
@@ -37,9 +37,9 @@ describe.skipIf(!built || !node)('dist', () => {
     const out = run([
       '--input-type=module',
       '-e',
-      body(`import { Realtime, VERSION } from '@hubfly/realtime';
-import { RealtimeServer } from '@hubfly/realtime/server';
-import * as e2e from '@hubfly/realtime/e2e';`),
+      body(`import { Realtime, VERSION } from '@aqs/realtime';
+import { RealtimeServer } from '@aqs/realtime/server';
+import * as e2e from '@aqs/realtime/e2e';`),
     ]);
     expect(out).toEqual({ version: '0.1.2', keyLen: 32, opened: { ok: true } });
   });
@@ -47,9 +47,9 @@ import * as e2e from '@hubfly/realtime/e2e';`),
   test('CJS entries work in Node, including the lazy e2e import', () => {
     const out = run([
       '-e',
-      `(async () => {${body(`const { Realtime, VERSION } = require('@hubfly/realtime');
-const { RealtimeServer } = require('@hubfly/realtime/server');
-const e2e = require('@hubfly/realtime/e2e');`)}})().catch((e) => { console.error(e); process.exit(1); });`,
+      `(async () => {${body(`const { Realtime, VERSION } = require('@aqs/realtime');
+const { RealtimeServer } = require('@aqs/realtime/server');
+const e2e = require('@aqs/realtime/e2e');`)}})().catch((e) => { console.error(e); process.exit(1); });`,
     ]);
     expect(out).toEqual({ version: '0.1.2', keyLen: 32, opened: { ok: true } });
   });

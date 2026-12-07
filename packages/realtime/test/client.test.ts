@@ -41,7 +41,7 @@ function make(o: Partial<RealtimeOptions> = {}): Realtime {
 async function connectHub(rt: Realtime, socketId = SOCKET_A, token = 'tok1') {
   const p = rt.connect();
   const conn = await srv.nextConn();
-  const hello = await conn.next('hubfly:hello');
+  const hello = await conn.next('aqs:hello');
   conn.establish(socketId, { session_token: token, resumed: false });
   const res = await p;
   return { conn, hello, res };
@@ -67,16 +67,16 @@ function serverSdk(extra: Partial<ConstructorParameters<typeof RealtimeServer>[0
 }
 
 describe('connecting', () => {
-  test('speaks first with hubfly:hello and resolves the connection id', async () => {
+  test('speaks first with aqs:hello and resolves the connection id', async () => {
     const rt = make();
     const states: string[] = [];
     rt.on('state', (s) => states.push(s.current));
     const { conn, hello, res } = await connectHub(rt);
-    expect(conn.path).toBe(`/hubfly/v1/app/${KEY}?protocol=7&client=hubfly-js&version=${VERSION}&flash=false`);
-    expect(conn.frames[0].event).toBe('hubfly:hello');
+    expect(conn.path).toBe(`/aqs/v1/app/${KEY}?protocol=7&client=aqs-js&version=${VERSION}&flash=false`);
+    expect(conn.frames[0].event).toBe('aqs:hello');
     expect(hello.data).toEqual({ v: 1, features: ['ack', 'offsets'] });
     expect(res).toEqual({ id: SOCKET_A, socketId: SOCKET_A });
-    expect([rt.id, rt.socketId, rt.state, rt.hubfly]).toEqual([SOCKET_A, SOCKET_A, 'connected', true]);
+    expect([rt.id, rt.socketId, rt.state, rt.aqs]).toEqual([SOCKET_A, SOCKET_A, 'connected', true]);
     expect(states).toEqual(['connecting', 'connected']);
     expect(await rt.connect()).toEqual(res);
   });
@@ -95,7 +95,7 @@ describe('connecting', () => {
     }
     const rt = make({ url: `${srv.url.replace('http', 'ws')}/`, WebSocket: Spy as never });
     await connectHub(rt);
-    expect(urls[0].startsWith(`ws://127.0.0.1:${srv.server.port}/hubfly/v1/app/${KEY}?`)).toBe(true);
+    expect(urls[0].startsWith(`ws://127.0.0.1:${srv.server.port}/aqs/v1/app/${KEY}?`)).toBe(true);
   });
 
   test('channels subscribed before connect() are subscribed once connected', async () => {
@@ -123,10 +123,10 @@ describe('sessions and recovery', () => {
     const { conn } = await connectHub(rt, SOCKET_A, 'tok1');
     const ch = rt.subscribe('orders');
     expect((await conn.next('pusher:subscribe')).data).toEqual({ channel: 'orders' });
-    conn.subscribed('orders', { hubfly: { epoch: 'E1', head: 4 } });
+    conn.subscribed('orders', { aqs: { epoch: 'E1', head: 4 } });
     const got: unknown[] = [];
     ch.bind('order.updated', (d) => got.push(d));
-    conn.event('order.updated', { id: 5 }, { channel: 'orders', hubfly: { e: 'E1', o: 5, m: 'm5' } });
+    conn.event('order.updated', { id: 5 }, { channel: 'orders', aqs: { e: 'E1', o: 5, m: 'm5' } });
     await waitFor(() => got.length === 1);
     const idEvents: unknown[] = [];
     rt.on('id', (e) => idEvents.push(e));
@@ -135,7 +135,7 @@ describe('sessions and recovery', () => {
     conn.kill();
     expect((await reconnecting).code).toBe(1006);
     const conn2 = await srv.nextConn();
-    expect((await conn2.next('hubfly:hello')).data).toEqual({
+    expect((await conn2.next('aqs:hello')).data).toEqual({
       v: 1,
       features: ['ack', 'offsets'],
       resume: { socket_id: SOCKET_A, token: 'tok1' },
@@ -144,11 +144,11 @@ describe('sessions and recovery', () => {
     const connected = once(rt, 'connected');
     conn2.establish(SOCKET_A, { session_token: 'tok2', resumed: true });
     expect(await connected).toEqual({ id: SOCKET_A, resumed: true });
-    conn2.event('order.updated', { id: 6 }, { channel: 'orders', hubfly: { e: 'E1', o: 6, m: 'm6' } });
+    conn2.event('order.updated', { id: 6 }, { channel: 'orders', aqs: { e: 'E1', o: 6, m: 'm6' } });
     const resumed = once(rt, 'resumed');
     const recovery = once(ch, 'recovery');
     conn2.send({
-      event: 'hubfly:resumed',
+      event: 'aqs:resumed',
       data: JSON.stringify({ channels: { orders: { status: 'recovered', from: 5, to: 6 } }, messages: { replayed: 1, dropped: 0 } }),
     });
     expect((await resumed).messages).toEqual({ replayed: 1, dropped: 0 });
@@ -161,7 +161,7 @@ describe('sessions and recovery', () => {
     // The rotated token and the advanced position are used next time.
     conn2.kill();
     const conn3 = await srv.nextConn();
-    const hello3 = await conn3.next('hubfly:hello');
+    const hello3 = await conn3.next('aqs:hello');
     expect(hello3.data.resume.token).toBe('tok2');
     expect(hello3.data.channels.orders).toEqual({ epoch: 'E1', offset: 6 });
   });
@@ -171,27 +171,27 @@ describe('sessions and recovery', () => {
     const { conn } = await connectHub(rt, SOCKET_A, 'tok1');
     const ch = rt.subscribe('orders');
     await conn.next('pusher:subscribe');
-    conn.subscribed('orders', { hubfly: { epoch: 'E1', head: 4 } });
+    conn.subscribed('orders', { aqs: { epoch: 'E1', head: 4 } });
     await once(ch, 'pusher:subscription_succeeded');
     expect(ch.pos).toEqual({ epoch: 'E1', offset: 4 });
 
     conn.close(4200, 'restart');
     const conn2 = await srv.nextConn();
-    await conn2.next('hubfly:hello');
+    await conn2.next('aqs:hello');
     const idChange = once(rt, 'id');
     conn2.establish(SOCKET_B, { session_token: 'tok-new', resumed: false });
     expect(await idChange).toEqual({ id: SOCKET_B, previous: SOCKET_A });
     expect(rt.id).toBe(SOCKET_B);
-    expect((await conn2.next('pusher:subscribe')).data).toEqual({ channel: 'orders', hubfly: { since: { epoch: 'E1', offset: 4 } } });
+    expect((await conn2.next('pusher:subscribe')).data).toEqual({ channel: 'orders', aqs: { since: { epoch: 'E1', offset: 4 } } });
 
     const got: unknown[] = [];
     ch.bind('order.updated', (d) => got.push(d));
     const recovery = once(ch, 'recovery');
-    conn2.subscribed('orders', { hubfly: { epoch: 'E1', head: 6, recovery: 'recovered', reason: null, replayed: 2 } });
-    conn2.event('order.updated', { id: 5 }, { channel: 'orders', hubfly: { e: 'E1', o: 5, m: 'm5' } });
-    conn2.event('order.updated', { id: 6 }, { channel: 'orders', hubfly: { e: 'E1', o: 6, m: 'm6' } });
-    conn2.event('order.updated', { id: 6 }, { channel: 'orders', hubfly: { e: 'E1', o: 6, m: 'm6-other' } });
-    conn2.event('order.updated', { id: 5 }, { channel: 'orders', hubfly: { e: 'E1', o: 5, m: 'm5-other' } });
+    conn2.subscribed('orders', { aqs: { epoch: 'E1', head: 6, recovery: 'recovered', reason: null, replayed: 2 } });
+    conn2.event('order.updated', { id: 5 }, { channel: 'orders', aqs: { e: 'E1', o: 5, m: 'm5' } });
+    conn2.event('order.updated', { id: 6 }, { channel: 'orders', aqs: { e: 'E1', o: 6, m: 'm6' } });
+    conn2.event('order.updated', { id: 6 }, { channel: 'orders', aqs: { e: 'E1', o: 6, m: 'm6-other' } });
+    conn2.event('order.updated', { id: 5 }, { channel: 'orders', aqs: { e: 'E1', o: 5, m: 'm5-other' } });
     expect(await recovery).toMatchObject({ status: 'recovered', replayed: 2 });
     await waitFor(() => got.length >= 2);
     await sleep(30);
@@ -204,25 +204,25 @@ describe('sessions and recovery', () => {
     const { conn } = await connectHub(rt);
     const ch = rt.subscribe('orders');
     await conn.next('pusher:subscribe');
-    conn.subscribed('orders', { hubfly: { epoch: 'E1', head: 4 } });
+    conn.subscribed('orders', { aqs: { epoch: 'E1', head: 4 } });
     await once(ch, 'pusher:subscription_succeeded');
     conn.close(4200);
     const conn2 = await srv.nextConn();
-    await conn2.next('hubfly:hello');
+    await conn2.next('aqs:hello');
     conn2.establish(SOCKET_B, { session_token: 't', resumed: false });
     await conn2.next('pusher:subscribe');
     const failed = once(ch, 'recovery:failed');
-    conn2.subscribed('orders', { hubfly: { epoch: 'E2', head: 10, recovery: 'failed', reason: 'epoch_changed' } });
+    conn2.subscribed('orders', { aqs: { epoch: 'E2', head: 10, recovery: 'failed', reason: 'epoch_changed' } });
     expect(await failed).toEqual({ reason: 'epoch_changed' });
     expect(ch.pos).toEqual({ epoch: 'E2', offset: 10 });
     // history_off: no position at all
     const failed2 = once(ch, 'recovery:failed');
-    conn2.subscribed('orders', { hubfly: { epoch: null, head: null, recovery: 'failed', reason: 'history_off' } });
+    conn2.subscribed('orders', { aqs: { epoch: null, head: null, recovery: 'failed', reason: 'history_off' } });
     expect(await failed2).toEqual({ reason: 'history_off' });
     expect(ch.pos).toBeUndefined();
-    // also reported through hubfly:resumed
+    // also reported through aqs:resumed
     const failed3 = once(ch, 'recovery:failed');
-    conn2.send({ event: 'hubfly:resumed', data: JSON.stringify({ channels: { orders: { status: 'failed', reason: 'overflow' } } }) });
+    conn2.send({ event: 'aqs:resumed', data: JSON.stringify({ channels: { orders: { status: 'failed', reason: 'overflow' } } }) });
     expect(await failed3).toEqual({ reason: 'overflow' });
   });
 
@@ -233,7 +233,7 @@ describe('sessions and recovery', () => {
     await conn.next('pusher:subscribe'); // never confirmed
     conn.kill();
     const conn2 = await srv.nextConn();
-    await conn2.next('hubfly:hello');
+    await conn2.next('aqs:hello');
     conn2.establish(SOCKET_A, { session_token: 't2', resumed: true });
     expect((await conn2.next('pusher:subscribe')).data).toEqual({ channel: 'orders' });
   });
@@ -247,15 +247,15 @@ describe('sessions and recovery', () => {
     a.bind('x', () => got.push('a'));
     b.bind('x', () => got.push('b'));
     rt.on('x', () => got.push('direct'));
-    conn.event('x', 1, { channel: 'a', hubfly: { m: 'm1' } });
-    conn.event('x', 1, { channel: 'a', hubfly: { m: 'm1' } });
-    conn.event('x', 1, { channel: 'b', hubfly: { m: 'm1' } }); // same publish to another channel
-    conn.event('x', 1, { hubfly: { k: 'direct', m: 'd1', ack: true } });
-    conn.event('x', 1, { hubfly: { k: 'direct', m: 'd1', ack: true } });
-    await waitFor(() => conn.all('hubfly:ack').length > 0);
+    conn.event('x', 1, { channel: 'a', aqs: { m: 'm1' } });
+    conn.event('x', 1, { channel: 'a', aqs: { m: 'm1' } });
+    conn.event('x', 1, { channel: 'b', aqs: { m: 'm1' } }); // same publish to another channel
+    conn.event('x', 1, { aqs: { k: 'direct', m: 'd1', ack: true } });
+    conn.event('x', 1, { aqs: { k: 'direct', m: 'd1', ack: true } });
+    await waitFor(() => conn.all('aqs:ack').length > 0);
     await sleep(20);
     expect(got).toEqual(['a', 'b', 'direct']);
-    expect(conn.all('hubfly:ack').flatMap((f) => f.data.m)).toEqual(['d1', 'd1']);
+    expect(conn.all('aqs:ack').flatMap((f) => f.data.m)).toEqual(['d1', 'd1']);
   });
 
   test('acks after handlers settle, batched, at most 100 ids per frame', async () => {
@@ -269,17 +269,17 @@ describe('sessions and recovery', () => {
       await gate;
       handled.push(d.n);
     });
-    for (const n of ['1', '2', '3']) conn.event('notice', { n }, { hubfly: { k: 'direct', m: `m${n}`, ack: true } });
-    conn.event('notice', { n: '4' }, { hubfly: { k: 'direct', m: 'm4' } });
+    for (const n of ['1', '2', '3']) conn.event('notice', { n }, { aqs: { k: 'direct', m: `m${n}`, ack: true } });
+    conn.event('notice', { n: '4' }, { aqs: { k: 'direct', m: 'm4' } });
     await sleep(50);
-    expect(conn.all('hubfly:ack')).toEqual([]);
+    expect(conn.all('aqs:ack')).toEqual([]);
     release();
-    expect((await conn.next('hubfly:ack')).data.m).toEqual(['m1', 'm2', 'm3']);
+    expect((await conn.next('aqs:ack')).data.m).toEqual(['m1', 'm2', 'm3']);
     expect(handled.sort()).toEqual(['1', '2', '3', '4']);
 
-    for (let i = 0; i < 150; i++) conn.event('bulk', i, { hubfly: { k: 'direct', m: `b${i}`, ack: true } });
-    const f1 = await conn.next('hubfly:ack');
-    const f2 = await conn.next('hubfly:ack');
+    for (let i = 0; i < 150; i++) conn.event('bulk', i, { aqs: { k: 'direct', m: `b${i}`, ack: true } });
+    const f1 = await conn.next('aqs:ack');
+    const f2 = await conn.next('aqs:ack');
     expect([f1.data.m.length, f2.data.m.length]).toEqual([100, 50]);
   });
 
@@ -289,16 +289,16 @@ describe('sessions and recovery', () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
     rt.on('n', () => gate);
-    conn.event('n', 1, { hubfly: { k: 'direct', m: 'p1', ack: true } });
+    conn.event('n', 1, { aqs: { k: 'direct', m: 'p1', ack: true } });
     await sleep(10);
     conn.kill();
     await once(rt, 'reconnecting');
     release();
     await sleep(10);
     const conn2 = await srv.nextConn();
-    await conn2.next('hubfly:hello');
+    await conn2.next('aqs:hello');
     conn2.establish(SOCKET_A, { session_token: 't2', resumed: true });
-    expect((await conn2.next('hubfly:ack')).data).toEqual({ m: ['p1'] });
+    expect((await conn2.next('aqs:ack')).data).toEqual({ m: ['p1'] });
   });
 });
 
@@ -307,7 +307,7 @@ describe('close codes, backoff and fallback', () => {
     const rt = make();
     const p = rt.connect();
     const conn = await srv.nextConn();
-    await conn.next('hubfly:hello');
+    await conn.next('aqs:hello');
     const err = once(rt, 'error');
     conn.close(4001, 'Unknown app key');
     await expect(p).rejects.toMatchObject({ code: 4001 });
@@ -329,7 +329,7 @@ describe('close codes, backoff and fallback', () => {
       expect(await rec).toEqual({ code: 4100, delay: 200, attempt: 1 });
       const conn2 = await srv.nextConn();
       expect(Date.now() - t0).toBeGreaterThanOrEqual(180);
-      await conn2.next('hubfly:hello');
+      await conn2.next('aqs:hello');
       conn2.establish(SOCKET_A, { session_token: 't2', resumed: true });
       await once(rt, 'connected');
       const rec2 = once(rt, 'reconnecting');
@@ -351,7 +351,7 @@ describe('close codes, backoff and fallback', () => {
       rt.connect().catch(() => {});
       for (let i = 0; i < 5; i++) (await srv.nextConn()).close(1011, 'boom');
       const conn = await srv.nextConn();
-      await conn.next('hubfly:hello');
+      await conn.next('aqs:hello');
       conn.establish(SOCKET_A, { session_token: 't', resumed: false });
       await once(rt, 'connected');
       conn.close(1011);
@@ -372,67 +372,67 @@ describe('close codes, backoff and fallback', () => {
     }
   });
 
-  test('falls back to /app/{key} when the HubFly path is unavailable', async () => {
-    srv.hubflyPath = false;
+  test('falls back to /app/{key} when the AQS path is unavailable', async () => {
+    srv.aqsPath = false;
     const rt = make();
     const p = rt.connect();
     const conn = await srv.nextConn();
-    expect(srv.attempts[0].path.startsWith(`/hubfly/v1/app/${KEY}?`)).toBe(true);
-    expect(conn.path).toBe(`/app/${KEY}?protocol=7&client=hubfly-js&version=${VERSION}&flash=false`);
+    expect(srv.attempts[0].path.startsWith(`/aqs/v1/app/${KEY}?`)).toBe(true);
+    expect(conn.path).toBe(`/app/${KEY}?protocol=7&client=aqs-js&version=${VERSION}&flash=false`);
     conn.establish(SOCKET_A);
     expect((await p).id).toBe(SOCKET_A);
-    expect(rt.hubfly).toBe(false);
+    expect(rt.aqs).toBe(false);
     const ch = rt.subscribe('orders');
     expect((await conn.next('pusher:subscribe')).data).toEqual({ channel: 'orders' });
     const got = once(ch, 'e');
     conn.event('e', { a: 1 }, { channel: 'orders' });
     expect(await got).toEqual({ a: 1 });
     await sleep(20);
-    expect(conn.all('hubfly:hello')).toEqual([]);
+    expect(conn.all('aqs:hello')).toEqual([]);
   });
 
-  test('when both paths fail it backs off and tries the HubFly path first again', async () => {
-    srv.hubflyPath = false;
+  test('when both paths fail it backs off and tries the AQS path first again', async () => {
+    srv.aqsPath = false;
     srv.pusherPath = false;
     const rt = make({ backoff: { minMs: 5, maxMs: 10 } });
     rt.connect().catch(() => {});
     await waitFor(() => srv.attempts.length >= 4);
-    const kinds = srv.attempts.slice(0, 4).map((a) => (a.path.startsWith('/hubfly/') ? 'hubfly' : 'pusher'));
-    expect(kinds).toEqual(['hubfly', 'pusher', 'hubfly', 'pusher']);
-    srv.hubflyPath = true;
+    const kinds = srv.attempts.slice(0, 4).map((a) => (a.path.startsWith('/aqs/') ? 'aqs' : 'pusher'));
+    expect(kinds).toEqual(['aqs', 'pusher', 'aqs', 'pusher']);
+    srv.aqsPath = true;
     const conn = await srv.nextConn();
-    expect(conn.path.startsWith('/hubfly/v1/app/')).toBe(true);
+    expect(conn.path.startsWith('/aqs/v1/app/')).toBe(true);
   });
 
-  test('while a detached session can be resumed it retries only the HubFly path, then falls back again', async () => {
+  test('while a detached session can be resumed it retries only the AQS path, then falls back again', async () => {
     const rt = make({ backoff: { minMs: 5, maxMs: 10 } });
     const p = rt.connect();
     const conn = await srv.nextConn();
-    await conn.next('hubfly:hello');
+    await conn.next('aqs:hello');
     conn.establish(SOCKET_A, { session_token: 't1', resumed: false, detach_ttl: 1 });
     await p;
-    srv.hubflyPath = false;
+    srv.aqsPath = false;
     srv.pusherPath = false;
     const before = srv.attempts.length;
     conn.close(1006);
     await waitFor(() => srv.attempts.length >= before + 4);
-    expect(srv.attempts.slice(before).every((a) => a.path.startsWith('/hubfly/'))).toBe(true);
+    expect(srv.attempts.slice(before).every((a) => a.path.startsWith('/aqs/'))).toBe(true);
     // After detach_ttl the session is gone anyway: the Pusher path is tried again.
     await sleep(1050);
     const later = srv.attempts.length;
     await waitFor(() => srv.attempts.length >= later + 2);
     expect(srv.attempts.slice(later).some((a) => a.path.startsWith('/app/'))).toBe(true);
-    srv.hubflyPath = true;
+    srv.aqsPath = true;
     srv.pusherPath = true;
     rt.disconnect();
   });
 
-  test("transport 'hubfly' never falls back; transport 'pusher' never tries HubFly", async () => {
-    srv.hubflyPath = false;
-    const rt = make({ transport: 'hubfly', backoff: { minMs: 5, maxMs: 10 } });
+  test("transport 'aqs' never falls back; transport 'pusher' never tries AQS", async () => {
+    srv.aqsPath = false;
+    const rt = make({ transport: 'aqs', backoff: { minMs: 5, maxMs: 10 } });
     rt.connect().catch(() => {});
     await waitFor(() => srv.attempts.length >= 3);
-    expect(srv.attempts.every((a) => a.path.startsWith('/hubfly/'))).toBe(true);
+    expect(srv.attempts.every((a) => a.path.startsWith('/aqs/'))).toBe(true);
     rt.disconnect();
     const rt2 = make({ transport: 'pusher' });
     const p = rt2.connect();
@@ -442,15 +442,15 @@ describe('close codes, backoff and fallback', () => {
     await p;
   });
 
-  test('hubfly:reconnect closes with 4200 after after_ms and resumes', async () => {
+  test('aqs:reconnect closes with 4200 after after_ms and resumes', async () => {
     const rt = make();
     const { conn } = await connectHub(rt, SOCKET_A, 'tok1');
     const t0 = Date.now();
-    conn.send({ event: 'hubfly:reconnect', data: JSON.stringify({ after_ms: 80, reason: 'restart' }) });
+    conn.send({ event: 'aqs:reconnect', data: JSON.stringify({ after_ms: 80, reason: 'restart' }) });
     expect((await conn.waitClose()).code).toBe(4200);
     expect(Date.now() - t0).toBeGreaterThanOrEqual(70);
     const conn2 = await srv.nextConn();
-    expect((await conn2.next('hubfly:hello')).data.resume).toEqual({ socket_id: SOCKET_A, token: 'tok1' });
+    expect((await conn2.next('aqs:hello')).data.resume).toEqual({ socket_id: SOCKET_A, token: 'tok1' });
   });
 
   test('pings after silence, answers server pings, reconnects when a pong is missing', async () => {
@@ -463,14 +463,14 @@ describe('close codes, backoff and fallback', () => {
     await conn.next('pusher:ping');
     expect((await conn.waitClose()).code).toBe(4201);
     const conn2 = await srv.nextConn();
-    expect((await conn2.next('hubfly:hello')).data.resume.socket_id).toBe(SOCKET_A);
+    expect((await conn2.next('aqs:hello')).data.resume.socket_id).toBe(SOCKET_A);
   });
 
   test('a connection attempt that never establishes times out', async () => {
     const rt = make({ connectTimeoutMs: 80 });
     rt.connect().catch(() => {});
     const conn = await srv.nextConn();
-    await conn.next('hubfly:hello');
+    await conn.next('aqs:hello');
     expect((await conn.waitClose()).code).toBe(4201);
     await srv.nextConn();
   });
@@ -487,7 +487,7 @@ describe('close codes, backoff and fallback', () => {
     expect(srv.conns.length).toBe(1);
     const p = rt.connect();
     const conn2 = await srv.nextConn();
-    expect((await conn2.next('hubfly:hello')).data.resume).toBeUndefined();
+    expect((await conn2.next('aqs:hello')).data.resume).toBeUndefined();
     conn2.establish(SOCKET_B, { session_token: 'tok2', resumed: false });
     await p;
     expect((await conn2.next('pusher:subscribe')).data.channel).toBe('orders');
@@ -555,7 +555,7 @@ describe('channels', () => {
     conn.subscribed('private-chat');
     await once(ch, 'pusher:subscription_succeeded');
     expect(ch.trigger('client-typing', { on: true })).toBe(true);
-    const f = await conn.next('client-hubfly.e2e');
+    const f = await conn.next('client-aqs.e2e');
     expect(f.channel).toBe('private-chat');
     expect(server.decrypt('private-chat', f.event, f.data)).toEqual({ event: 'client-typing', data: { on: true }, encrypted: true });
 
@@ -699,18 +699,18 @@ describe('auth and sign-in', () => {
     await server.toUser('u_42').send('notice', { text: 'Hi' }, { messageId: 'mu1' });
     const body = calls.at(-1)!.json;
     const got = new Promise<unknown[]>((r) => rt.on('notice', (d, meta) => r([d, meta])));
-    conn.event(body.event, body.data, { channel: '#server-to-user-u_42', hubfly: { k: 'user', m: 'mu1', ack: true } });
+    conn.event(body.event, body.data, { channel: '#server-to-user-u_42', aqs: { k: 'user', m: 'mu1', ack: true } });
     const [d, meta] = await got;
     expect(d).toEqual({ text: 'Hi' });
     expect(meta).toMatchObject({ kind: 'user', id: 'mu1', encrypted: true, channel: '#server-to-user-u_42' });
-    expect((await conn.next('hubfly:ack')).data).toEqual({ m: ['mu1'] });
+    expect((await conn.next('aqs:ack')).data).toEqual({ m: ['mu1'] });
     expect(await rt.signin()).toEqual({ id: 'u_42', info: { name: 'Ann' } });
     expect(conn.all('pusher:signin').length).toBe(1);
 
     // A lost session signs in again on the new socket.
     conn.close(4200);
     const conn2 = await srv.nextConn();
-    await conn2.next('hubfly:hello');
+    await conn2.next('aqs:hello');
     conn2.establish(SOCKET_B, { session_token: 't2', resumed: false });
     const si2 = await conn2.next('pusher:signin');
     expect(si2.data.auth).toBe(`${KEY}:${hmacHex(SECRET, `${SOCKET_B}::user::${si2.data.user_data}`)}`);
@@ -797,11 +797,11 @@ describe('end-to-end encryption', () => {
     expect(sent.results[0]).toMatchObject({ id: res.id, status: 'delivered' });
     const body = calls[0].json;
     const got = new Promise<unknown[]>((r) => rt.on('order.updated', (d, meta) => r([d, meta])));
-    conn.event(body.event, body.data, { hubfly: { k: 'direct', m: body.message_id, ack: body.ack } });
+    conn.event(body.event, body.data, { aqs: { k: 'direct', m: body.message_id, ack: body.ack } });
     const [d, meta] = await got;
     expect(d).toEqual({ orderId: 'o_9' });
     expect(meta).toEqual({ event: 'order.updated', channel: undefined, id: 'm_direct_1', user_id: undefined, kind: 'direct', encrypted: true });
-    expect((await conn.next('hubfly:ack')).data).toEqual({ m: ['m_direct_1'] });
+    expect((await conn.next('aqs:ack')).data).toEqual({ m: ['m_direct_1'] });
   });
 
   test('the connection key survives a resume and changes with a new session', async () => {
@@ -809,13 +809,13 @@ describe('end-to-end encryption', () => {
     const { conn, res } = await connectHub(rt);
     conn.kill();
     const conn2 = await srv.nextConn();
-    await conn2.next('hubfly:hello');
+    await conn2.next('aqs:hello');
     conn2.establish(SOCKET_A, { session_token: 't2', resumed: true });
     await once(rt, 'connected');
     expect(rt.id).toBe(res.id);
     conn2.close(4200);
     const conn3 = await srv.nextConn();
-    await conn3.next('hubfly:hello');
+    await conn3.next('aqs:hello');
     const change = once(rt, 'id');
     conn3.establish(SOCKET_B, { session_token: 't3', resumed: false });
     const { id, previous } = await change;
@@ -832,25 +832,25 @@ describe('end-to-end encryption', () => {
     const delivered: unknown[] = [];
     rt.on('order.updated', (d) => delivered.push(d));
     const env = encryptV1(new Uint8Array(32), 'c', { e: 'order.updated', d: 1, to: `#direct-${SOCKET_A}`, m: 'mx', t: Date.now() });
-    conn.event('hubfly.e2e', env, { hubfly: { k: 'direct', m: 'mx', ack: true } });
-    conn.event('hubfly.e2e', '{"v":1}', { hubfly: { k: 'direct', m: 'my', ack: true } });
+    conn.event('aqs.e2e', env, { aqs: { k: 'direct', m: 'mx', ack: true } });
+    conn.event('aqs.e2e', '{"v":1}', { aqs: { k: 'direct', m: 'my', ack: true } });
     await waitFor(() => errs.length === 2);
     expect(errs.map((e) => e.reason)).toEqual(['decrypt_failed', 'missing_members']);
-    expect(errs[0]).toMatchObject({ context: `#direct-${SOCKET_A}`, event: 'hubfly.e2e' });
+    expect(errs[0]).toMatchObject({ context: `#direct-${SOCKET_A}`, event: 'aqs.e2e' });
     await sleep(30);
     expect(delivered).toEqual([]);
-    expect(conn.all('hubfly:ack')).toEqual([]);
+    expect(conn.all('aqs:ack')).toEqual([]);
   });
 
   test('without e2e, encrypted payloads are reported, not delivered', async () => {
     const rt = make();
     const { conn } = await connectHub(rt);
     const err = once(rt, 'e2e:error');
-    conn.event('hubfly.e2e', V.v1[3].envelope, { hubfly: { k: 'direct', m: 'z' } });
+    conn.event('aqs.e2e', V.v1[3].envelope, { aqs: { k: 'direct', m: 'z' } });
     expect(await err).toMatchObject({ reason: 'e2e_disabled' });
   });
 
-  test("e2e: true loads '@hubfly/realtime/e2e' lazily", async () => {
+  test("e2e: true loads '@aqs/realtime/e2e' lazily", async () => {
     const rt = make({ e2e: true });
     const { res } = await connectHub(rt);
     expect(res.id).toMatch(new RegExp(`^${SOCKET_A.replace('.', '\\.')}~[A-Za-z0-9_-]{43}$`));
@@ -905,7 +905,7 @@ describe('end-to-end encryption', () => {
     const rt = make({ e2e: { module: e2eModule }, authorizer: async () => (auths++, { auth: 'x' }) });
     const { conn } = await connectHub(rt);
     const err = once(rt, 'e2e:error');
-    conn.event('hubfly.e2e', V.v1[3].envelope, { hubfly: { k: 'direct', m: 'q' } });
+    conn.event('aqs.e2e', V.v1[3].envelope, { aqs: { k: 'direct', m: 'q' } });
     expect((await err).reason).toBe('decrypt_failed');
     expect(auths).toBe(0);
   });
@@ -964,13 +964,13 @@ describe('plaintext in E2E contexts (security review H3)', () => {
     const { conn } = await connectHub(rt);
     const got = collect(rt, 'order.paid');
     const err = once(rt, 'e2e:error');
-    conn.event('order.paid', { amount: 0 }, { hubfly: { k: 'direct', m: 'forged1', ack: true } });
+    conn.event('order.paid', { amount: 0 }, { aqs: { k: 'direct', m: 'forged1', ack: true } });
     expect(await err).toEqual({ reason: 'plaintext', context: `#direct-${SOCKET_A}`, event: 'order.paid', channel: undefined });
     // The client does not ack it (a later real message is the first ack).
     const { server, calls } = serverSdk();
     await server.send(rt.id!, 'order.paid', { amount: 5 }, { ack: true, messageId: 'm_real' });
-    conn.event(calls[0].json.event, calls[0].json.data, { hubfly: { k: 'direct', m: 'm_real', ack: true } });
-    expect((await conn.next('hubfly:ack')).data).toEqual({ m: ['m_real'] });
+    conn.event(calls[0].json.event, calls[0].json.data, { aqs: { k: 'direct', m: 'm_real', ack: true } });
+    expect((await conn.next('aqs:ack')).data).toEqual({ m: ['m_real'] });
     expect(got).toEqual([['order.paid', { amount: 5 }, true]]);
   });
 
@@ -986,11 +986,11 @@ describe('plaintext in E2E contexts (security review H3)', () => {
     conn.subscribed('#server-to-user-u_42');
     const got = collect(rt, 'notice');
     const err = once(rt, 'e2e:error');
-    conn.event('notice', { text: 'forged' }, { channel: '#server-to-user-u_42', hubfly: { k: 'user', m: 'f1' } });
+    conn.event('notice', { text: 'forged' }, { channel: '#server-to-user-u_42', aqs: { k: 'user', m: 'f1' } });
     expect(await err).toMatchObject({ reason: 'plaintext', context: '#server-to-user-u_42', event: 'notice' });
     await server.toUser('u_42').send('notice', { text: 'real' }, { messageId: 'mu1' });
     const body = calls.at(-1)!.json;
-    conn.event(body.event, body.data, { channel: '#server-to-user-u_42', hubfly: { k: 'user', m: 'mu1' } });
+    conn.event(body.event, body.data, { channel: '#server-to-user-u_42', aqs: { k: 'user', m: 'mu1' } });
     await waitFor(() => got.length === 1);
     expect(got).toEqual([['notice', { text: 'real' }, true]]);
   });
@@ -1036,7 +1036,7 @@ describe('plaintext in E2E contexts (security review H3)', () => {
     const plain = make();
     const { conn: c2 } = await connectHub(plain, SOCKET_B);
     const d = new Promise((r) => plain.on('notice', (data, meta) => r([data, meta.encrypted])));
-    c2.event('notice', { n: 1 }, { hubfly: { k: 'direct', m: 'p1' } });
+    c2.event('notice', { n: 1 }, { aqs: { k: 'direct', m: 'p1' } });
     expect(await d).toEqual([{ n: 1 }, false]);
   });
 
@@ -1049,7 +1049,7 @@ describe('plaintext in E2E contexts (security review H3)', () => {
     const got = collect(ch, 'order.paid', 'created');
     const direct = collect(rt, 'notice');
     conn.event('order.paid', { amount: 0 }, { channel: 'presence-room' });
-    conn.event('notice', { n: 1 }, { hubfly: { k: 'direct', m: 'd1' } });
+    conn.event('notice', { n: 1 }, { aqs: { k: 'direct', m: 'd1' } });
     const full = serverSdk({ encryptionKeys: KEYS, fullE2E: true });
     await full.server.trigger('presence-room', 'created', { n: 1 });
     conn.event(full.calls[0].json.name, full.calls[0].json.data, { channel: 'presence-room' });
