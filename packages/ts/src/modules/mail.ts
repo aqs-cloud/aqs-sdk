@@ -1,9 +1,9 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type { ApiResponse } from '../types.js';
 import type { MailboxRole } from './mailbox.js';
 
-// HubFly Mail mailbox administration on the Dashboard API:
-// /api/v1/projects/{projectId}/mail/… with the normal HubFly API token.
+// AQS Mail mailbox administration on the Dashboard API:
+// /api/v1/projects/{projectId}/mail/… with the normal AQS API token.
 // Reading mail happens on the Mail node with a Mailbox API key; see
 // MailboxClient in ./mailbox.ts.
 
@@ -212,7 +212,7 @@ function mailPath(projectId: string, ...rest: string[]): string {
 
 /** Mailboxes of a Mail project: `client.mail.mailboxes`. */
 export class MailMailboxesSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** Mailboxes with their usage, the setup state and the storage pool (project:read). */
   public async list(projectId: string): Promise<ApiResponse<MailMailboxesOverview>> {
@@ -247,7 +247,7 @@ export class MailMailboxesSubModule {
 
 /** People who use the mail client: `client.mail.people`. */
 export class MailPeopleSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** People with their mailbox and send-as grants. */
   public async list(projectId: string): Promise<ApiResponse<MailPersonView[]>> {
@@ -292,7 +292,7 @@ export class MailPeopleSubModule {
 
 /** Sender identities: `client.mail.identities`. */
 export class MailIdentitiesSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async list(projectId: string): Promise<ApiResponse<MailIdentityView[]>> {
     return this.client.request<MailIdentityView[]>(mailPath(projectId, 'identities'));
@@ -318,7 +318,7 @@ export class MailIdentitiesSubModule {
 
 /** Mailbox API keys (`hfmb_…`): `client.mail.mailboxKeys`. */
 export class MailMailboxKeysSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** Keys without their secrets. */
   public async list(projectId: string): Promise<ApiResponse<MailApiKeyView[]>> {
@@ -342,7 +342,7 @@ export class MailMailboxKeysSubModule {
 }
 
 /**
- * HubFly Mail mailbox administration: `client.mail`. Methods need the
+ * AQS Mail mailbox administration: `client.mail`. Methods need the
  * project's mail admin permission unless noted.
  */
 export class MailModule {
@@ -351,7 +351,7 @@ export class MailModule {
   public readonly identities: MailIdentitiesSubModule;
   public readonly mailboxKeys: MailMailboxKeysSubModule;
 
-  constructor(private readonly client: HubflyClient) {
+  constructor(private readonly client: AqsClient) {
     this.mailboxes = new MailMailboxesSubModule(client);
     this.people = new MailPeopleSubModule(client);
     this.identities = new MailIdentitiesSubModule(client);
@@ -385,12 +385,12 @@ export class MailModule {
     return this.client.request<MailStorageView>(mailPath(projectId, 'storage'), { query: { refresh: params.refresh } });
   }
 
-  /** Whether HubFly AI is available in the project's inboxes (project:read). */
+  /** Whether AQS AI is available in the project's inboxes (project:read). */
   public async getAiSettings(projectId: string): Promise<ApiResponse<MailAiSettings>> {
     return this.client.request<MailAiSettings>(mailPath(projectId, 'ai'));
   }
 
-  /** Turns HubFly AI in the inboxes on or off (off by default). */
+  /** Turns AQS AI in the inboxes on or off (off by default). */
   public async updateAiSettings(projectId: string, params: { enabled: boolean; features?: MailAiFeature[] }): Promise<ApiResponse<MailAiSettings>> {
     return this.client.request<MailAiSettings>(mailPath(projectId, 'ai', 'update'), { method: 'PUT', body: params });
   }

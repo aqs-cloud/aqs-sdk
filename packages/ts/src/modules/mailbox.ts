@@ -1,4 +1,4 @@
-// HubFly Mail mailbox client API: the regional Mail node's `/client/v1`.
+// AQS Mail mailbox client API: the regional Mail node's `/client/v1`.
 //
 // Customers call it directly with a Mailbox API key (`hfmb_…`) created in the
 // Dashboard (`client.mail.mailboxKeys.create()`). A key carries scopes
@@ -730,11 +730,11 @@ export class MailboxBlockedApi {
 }
 
 /**
- * Client of a HubFly Mail node's mailbox API, authenticated with a Mailbox
+ * Client of a AQS Mail node's mailbox API, authenticated with a Mailbox
  * API key. Every non-2xx answer throws a {@link MailboxApiError}.
  *
  * ```ts
- * const mailbox = new MailboxClient({ apiKey: process.env.HUBFLY_MAILBOX_KEY! });
+ * const mailbox = new MailboxClient({ apiKey: process.env.AQS_MAILBOX_KEY! });
  * for await (const thread of mailbox.threads.iterate({ unread: true })) console.log(thread.subject);
  * ```
  */
@@ -841,7 +841,7 @@ export class MailboxClient {
       if ((err as { name?: string })?.name === 'AbortError') {
         throw new MailboxApiError(`Request timed out after ${this.timeout}ms`, 408, 'timeout');
       }
-      throw new MailboxApiError((err as Error)?.message || 'Network error connecting to the HubFly Mail node', 0, 'network_error');
+      throw new MailboxApiError((err as Error)?.message || 'Network error connecting to the AQS Mail node', 0, 'network_error');
     }
     clearTimeout(timer);
     if (!response.ok) throw await errorFromResponse(response);

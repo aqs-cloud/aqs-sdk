@@ -1,5 +1,5 @@
-import { HubflyApiError } from '../client.js';
-import type { HubflyClient } from '../client.js';
+import { AqsApiError } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type { ApiResponse } from '../types.js';
 import { MANAGED_OPERATIONS } from './managed-types.js';
 import type { ManagedOperationId, ManagedOperationTypes } from './managed-types.js';
@@ -7,7 +7,7 @@ import type { ManagedOperationId, ManagedOperationTypes } from './managed-types.
 // Shared by the managed modules: the typed operation caller, error codes and
 // the end-to-end connection id rules.
 
-/** Error codes of the Managed Services API worth branching on (`HubflyApiError.code`). */
+/** Error codes of the Managed Services API worth branching on (`AqsApiError.code`). */
 export const ManagedErrorCodes = {
   /** 409: the route belongs to the other service (database route on a realtime server or the reverse). */
   FEATURE_UNSUPPORTED: 'MANAGED_FEATURE_UNSUPPORTED',
@@ -21,7 +21,7 @@ export const ManagedErrorCodes = {
   RATE_LIMITED: 'MANAGED_RATE_LIMITED',
   /** 409: the running realtime engine version does not support this feature yet. */
   REALTIME_ENGINE_UNSUPPORTED: 'MANAGED_REALTIME_ENGINE_UNSUPPORTED',
-  /** 403: the app requires end-to-end encryption, so HubFly cannot send plaintext. */
+  /** 403: the app requires end-to-end encryption, so AQS cannot send plaintext. */
   REALTIME_E2E_REQUIRED: 'MANAGED_REALTIME_E2E_REQUIRED',
   /** 413: the payload is larger than the app allows. */
   REALTIME_PAYLOAD_TOO_LARGE: 'MANAGED_REALTIME_PAYLOAD_TOO_LARGE',
@@ -47,9 +47,9 @@ export const ManagedErrorCodes = {
 
 export type ManagedErrorCode = (typeof ManagedErrorCodes)[keyof typeof ManagedErrorCodes];
 
-/** True when `error` is a HubflyApiError, optionally with the given `code`. */
-export function isManagedApiError(error: unknown, code?: string): error is HubflyApiError {
-  return error instanceof HubflyApiError && (code === undefined || error.code === code);
+/** True when `error` is a AqsApiError, optionally with the given `code`. */
+export function isManagedApiError(error: unknown, code?: string): error is AqsApiError {
+  return error instanceof AqsApiError && (code === undefined || error.code === code);
 }
 
 type CallInput<K extends ManagedOperationId> = {
@@ -63,7 +63,7 @@ type CallInput<K extends ManagedOperationId> = {
  * @internal Used by the managed modules; prefer their methods.
  */
 export async function callManaged<K extends ManagedOperationId>(
-  client: HubflyClient,
+  client: AqsClient,
   id: K,
   params: ManagedOperationTypes[K]['params'],
   input: CallInput<K> = {},
@@ -85,12 +85,12 @@ export async function callManaged<K extends ManagedOperationId>(
 }
 
 
-/** Event name of the HubFly v1 end-to-end envelope (E2E.md). */
-export const REALTIME_E2E_EVENT = 'hubfly.e2e';
+/** Event name of the AQS v1 end-to-end envelope (E2E.md). */
+export const REALTIME_E2E_EVENT = 'aqs.e2e';
 
 /**
  * The socket id of a connection id. End-to-end connection ids are
- * `<socket_id>~<base64url(key)>`; the key part must never reach HubFly, so
+ * `<socket_id>~<base64url(key)>`; the key part must never reach AQS, so
  * every realtime method drops it with this function before the request is
  * built. Plain socket ids are returned unchanged.
  */
@@ -108,11 +108,11 @@ export function isE2EConnectionId(connectionId: string): boolean {
  * The error the SDK raises before sending plaintext to an end-to-end
  * connection id. It never contains the id (the id holds a key).
  */
-export function e2eConnectionIdError(): HubflyApiError {
+export function e2eConnectionIdError(): AqsApiError {
   const message =
-    "End-to-end connection ids carry a client key after '~' that HubFly never uses, so HubFly cannot send plaintext to them. " +
-    'Send end-to-end encrypted direct messages from your own server (@hubfly/realtime/server), or use the socket id alone to send plaintext.';
-  return new HubflyApiError(message, 400, {
+    "End-to-end connection ids carry a client key after '~' that AQS never uses, so AQS cannot send plaintext to them. " +
+    'Send end-to-end encrypted direct messages from your own server (@aqs/realtime/server), or use the socket id alone to send plaintext.';
+  return new AqsApiError(message, 400, {
     ok: false,
     error: { code: ManagedErrorCodes.REALTIME_E2E_CONNECTION_ID, message },
   });
