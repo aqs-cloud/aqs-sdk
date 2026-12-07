@@ -1,5 +1,5 @@
 /**
- * Wire types shared by the tracker scripts and the npm entries (hubfly-analytics/docs/COLLECT.md
+ * Wire types shared by the tracker scripts and the npm entries (aqs-analytics/docs/COLLECT.md
  * §5 and §7). Types only: nothing here reaches the built scripts.
  */
 
@@ -24,7 +24,7 @@ export interface TrackerConfig {
   lh?: boolean;
   /** Persistent identity mode. */
   p?: boolean;
-  /** Persistent ids only after `hubfly('consent', true)`. */
+  /** Persistent ids only after `aqs('consent', true)`. */
   c?: boolean;
   /** Web Vitals and error modules are included. */
   v?: boolean;
@@ -73,7 +73,7 @@ export interface Batch {
   e: TrackerEvent[];
 }
 
-/** `window.hubfly.x`: what `core.js` hands to the modules (`0` when the tracker is off). */
+/** `window.aqs.x`: what `core.js` hands to the modules (`0` when the tracker is off). */
 export interface TrackerExt {
   /** Queues an event; `ts`, `u` and `pid` default to now and the current page. */
   send(e: TrackerEvent): void;
@@ -87,8 +87,8 @@ export interface TrackerExt {
   R?: 1;
 }
 
-/** `window.hubfly`: the command function, or the stub that queues calls until `core.js` runs. */
-export interface HubflyFn {
+/** `window.aqs`: the command function, or the stub that queues calls until `core.js` runs. */
+export interface AqsFn {
   (command: string, ...args: unknown[]): void;
   q?: IArguments[] | unknown[][];
   x?: TrackerExt | 0;

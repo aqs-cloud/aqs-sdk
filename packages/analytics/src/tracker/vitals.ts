@@ -1,7 +1,7 @@
 /**
  * `vitals.js`: the Web Vitals module, appended to the per-site script after `core.js` when the
  * site has `web_vitals` on (COLLECT.md §4, §7). Reports LCP, INP, CLS, FCP and TTFB once per page
- * load through `window.hubfly.x`, measured like the `web-vitals` library: values relative to
+ * load through `window.aqs.x`, measured like the `web-vitals` library: values relative to
  * prerender activation, LCP and FCP only while the page was never hidden, CLS as the largest
  * session window (1 s gap, 5 s cap), INP as the ~98th percentile of interaction durations.
  * LCP is final at the first input or page hide; CLS and INP at page hide.
@@ -12,7 +12,7 @@ declare const window: any;
 
 (() => {
   const w = window;
-  const x: TrackerExt = w.hubfly && w.hubfly.x;
+  const x: TrackerExt = w.aqs && w.aqs.x;
   const P = w.PerformanceObserver;
   if (!x || x.V || !P) return;
   x.V = 1;

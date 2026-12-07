@@ -1,7 +1,7 @@
 /**
  * `errors.js`: the JS errors module, appended to the per-site script after `core.js` when the
  * site has `errors` on (COLLECT.md §4, §7). Reports uncaught `error` and `unhandledrejection`
- * events through `window.hubfly.x`: at most 10 per pageview, each distinct message/location once
+ * events through `window.aqs.x`: at most 10 per pageview, each distinct message/location once
  * per pageview, nothing from browser extensions. Chrome's "Uncaught " message prefix is removed so
  * the collector fingerprints the same error alike in every browser.
  */
@@ -11,7 +11,7 @@ declare const window: any;
 
 (() => {
   const w = window;
-  const x: TrackerExt = w.hubfly && w.hubfly.x;
+  const x: TrackerExt = w.aqs && w.aqs.x;
   if (!x || x.R) return;
   x.R = 1;
   let pid = '';

@@ -1,5 +1,5 @@
 /**
- * `core.js`: the HubFly Analytics browser tracker (hubfly-analytics/docs/COLLECT.md §5 and §7).
+ * `core.js`: the AQS Analytics browser tracker (aqs-analytics/docs/COLLECT.md §5 and §7).
  *
  * Pageviews (SPA through pushState/replaceState/popstate, hash routes with `h`), engagement time
  * and scroll depth on page hide, outbound links, downloads, form submits, 404s, custom events,
@@ -8,7 +8,7 @@
  * for size: every browser global is read off `window`, which also lets the tests run it against
  * a fake window.
  */
-import type { HubflyFn, TrackerConfig, TrackerEvent, TrackerExt } from './types';
+import type { AqsFn, TrackerConfig, TrackerEvent, TrackerExt } from './types';
 
 declare const window: any;
 
@@ -17,7 +17,7 @@ declare const window: any;
   const d = w.document;
   const n = w.navigator;
   const l = w.location;
-  const H: HubflyFn | undefined = w.hubfly;
+  const H: AqsFn | undefined = w.aqs;
   // Loaded twice (HubProxy injection plus a manual tag or inject()): the first copy wins.
   if (H && H.x != null) return;
 
@@ -35,8 +35,8 @@ declare const window: any;
   const ep = c.e || (m && m[1] + '/e');
 
   let cmd = (a: string, b?: any, x?: any) => {};
-  const hub: HubflyFn = (...a: any[]) => cmd(a[0], a[1], a[2]);
-  w.hubfly = hub;
+  const hub: AqsFn = (...a: any[]) => cmd(a[0], a[1], a[2]);
+  w.aqs = hub;
   hub.x = 0;
   if (
     !c.s ||
