@@ -1,13 +1,13 @@
-import { HubflyClient, HubflyApiError } from '../src/index.js';
+import { AqsClient, AqsApiError } from '../src/index.js';
 
 async function main() {
   // Initialize client with token
-  const client = new HubflyClient({
-    token: process.env.HUBFLY_TOKEN || 'demo_token_123',
-    baseUrl: 'https://api.hubfly.space',
+  const client = new AqsClient({
+    token: process.env.AQS_TOKEN || 'demo_token_123',
+    baseUrl: 'https://api.aqscloud.online',
   });
 
-  console.log('Initializing Hubfly Client...');
+  console.log('Initializing AQS Client...');
 
   try {
     // 1. Fetch System Health
@@ -31,7 +31,7 @@ async function main() {
       console.log('Deployed Container:', newContainer.data);
     }
   } catch (error) {
-    if (error instanceof HubflyApiError) {
+    if (error instanceof AqsApiError) {
       console.error(`API Error [HTTP ${error.statusCode}]:`, error.message);
     } else {
       console.error('Unexpected Error:', error);

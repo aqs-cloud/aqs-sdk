@@ -1,17 +1,17 @@
-# @hubfly/sdk
+# @aqs/sdk
 
-Official TypeScript & JavaScript client SDK for **Hubfly Cloud Platform API** (`https://api.hubfly.space`). Fully-typed, zero-dependency, isomorphic SDK supporting Node.js, Bun, Deno, and modern browsers.
+Official TypeScript & JavaScript client SDK for **AQS Cloud Platform API** (`https://api.aqscloud.online`). Fully-typed, zero-dependency, isomorphic SDK supporting Node.js, Bun, Deno, and modern browsers.
 
 ---
 
 ## Installation
 
 ```bash
-npm install @hubfly/sdk
+npm install @aqs/sdk
 # or
-bun add @hubfly/sdk
+bun add @aqs/sdk
 # or
-yarn add @hubfly/sdk
+yarn add @aqs/sdk
 ```
 
 ---
@@ -20,11 +20,11 @@ yarn add @hubfly/sdk
 
 ### Initializing Client
 ```typescript
-import { HubflyClient } from '@hubfly/sdk';
+import { AqsClient } from '@aqs/sdk';
 
-const hubfly = new HubflyClient({
-  token: 'YOUR_API_BEARER_TOKEN', // Defaults to process.env.HUBFLY_TOKEN if omitted
-  baseUrl: 'https://api.hubfly.space', // Default
+const aqs = new AqsClient({
+  token: 'YOUR_API_BEARER_TOKEN', // Defaults to process.env.AQS_TOKEN if omitted
+  baseUrl: 'https://api.aqscloud.online', // Default
 });
 ```
 
@@ -35,10 +35,10 @@ const hubfly = new HubflyClient({
 ### 1. Projects & Workloads
 ```typescript
 // List projects
-const projects = await hubfly.projects.list();
+const projects = await aqs.projects.list();
 
 // Create new project
-const newProject = await hubfly.projects.create({
+const newProject = await aqs.projects.create({
   name: 'my-production-app',
   region: 'us-east',
 });
@@ -47,43 +47,43 @@ const newProject = await hubfly.projects.create({
 ### 2. Container Deployments
 ```typescript
 // List containers in a project
-const containers = await hubfly.projects.containers.list('proj_123');
+const containers = await aqs.projects.containers.list('proj_123');
 
 // Deploy a container
-const container = await hubfly.projects.containers.create({
+const container = await aqs.projects.containers.create({
   projectId: 'proj_123',
   name: 'frontend-service',
   image: 'nginx:alpine',
   ports: [{ container: 80, protocol: 'tcp' }],
   environment: [
     { key: 'ENV', value: 'production' },
-    { key: 'API_URL', value: 'https://api.hubfly.space' },
+    { key: 'API_URL', value: 'https://api.aqscloud.online' },
   ],
 });
 
 // Restart container
-await hubfly.projects.containers.restart('proj_123', 'cont_456');
+await aqs.projects.containers.restart('proj_123', 'cont_456');
 ```
 
 ### 3. Custom Domains & DNS
 ```typescript
 // Register a custom domain
-const domain = await hubfly.domains.create({
+const domain = await aqs.domains.create({
   domainName: 'myapp.mydomain.com',
 });
 
 // Trigger DNS verification
-const check = await hubfly.domains.verify(domain.data.id);
+const check = await aqs.domains.verify(domain.data.id);
 ```
 
 ### 4. Handling API Errors
 ```typescript
-import { HubflyClient, HubflyApiError } from '@hubfly/sdk';
+import { AqsClient, AqsApiError } from '@aqs/sdk';
 
 try {
-  await hubfly.auth.getProfile();
+  await aqs.auth.getProfile();
 } catch (err) {
-  if (err instanceof HubflyApiError) {
+  if (err instanceof AqsApiError) {
     console.error(`HTTP ${err.statusCode}: ${err.message}`);
     // err.code (e.g. "MANAGED_PRICE_CHANGED"), err.details, err.requestId, err.errorId (5xx)
   }
@@ -92,14 +92,14 @@ try {
 
 ### 5. Managed Services: databases and realtime servers
 
-`hubfly.managed` covers the Managed Services API of the Dashboard:
+`aqs.managed` covers the Managed Services API of the Dashboard:
 
 | Module | Covers |
 | :--- | :--- |
-| `hubfly.managed` | `catalog`, `clientIp`, `pricing`, `estimatePrice`, `workspace`, `listOperations` |
-| `hubfly.managed.instances` | Both services: `list`, `get`, `create`, `update`, `delete`, `start`, `stop`, `restart`, `resize`, `upgrade`, operations (`waitForOperation`), `metrics`, `logs`, `audit`, network, alerts, deletion protection |
-| `hubfly.managed.databases` | PostgreSQL, MySQL and libSQL: credentials, bindings, databases, users, extensions, exports/imports, config, insights, sessions, SQL, schema, table rows, tokens, shell |
-| `hubfly.managed.realtime` | HubFly Realtime: apps, keys, webhooks (+ deliveries), `publish`, `send`, channels, connections, terminate, history, insights, usage, inspector token/recent, bindings, connection details |
+| `aqs.managed` | `catalog`, `clientIp`, `pricing`, `estimatePrice`, `workspace`, `listOperations` |
+| `aqs.managed.instances` | Both services: `list`, `get`, `create`, `update`, `delete`, `start`, `stop`, `restart`, `resize`, `upgrade`, operations (`waitForOperation`), `metrics`, `logs`, `audit`, network, alerts, deletion protection |
+| `aqs.managed.databases` | PostgreSQL, MySQL and libSQL: credentials, bindings, databases, users, extensions, exports/imports, config, insights, sessions, SQL, schema, table rows, tokens, shell |
+| `aqs.managed.realtime` | AQS Realtime: apps, keys, webhooks (+ deliveries), `publish`, `send`, channels, connections, terminate, history, insights, usage, inspector token/recent, bindings, connection details |
 
 All request and response types (`ManagedInstance`, `ManagedRealtimeApp`, `ManagedRealtimeKey`, …) are
 generated from the Dashboard's `openapi.json`. Each method's JSDoc names the permission it needs:
@@ -111,15 +111,15 @@ returns them (marked **Returns a secret** in the JSDoc): realtime `createApp`, `
 `downloadExport` and `uploadImport`.
 
 ```typescript
-import { HubflyClient, ManagedErrorCodes, isManagedApiError } from '@hubfly/sdk';
+import { AqsClient, ManagedErrorCodes, isManagedApiError } from '@aqs/sdk';
 
-const hubfly = new HubflyClient();
+const aqs = new AqsClient();
 const projectId = 'proj_123';
 
 // Create a realtime server: quote the price from the catalog, create, wait.
-const { data: catalog } = await hubfly.managed.catalog();
+const { data: catalog } = await aqs.managed.catalog();
 const size = catalog.realtime.sizes[0];
-const { data: created } = await hubfly.managed.instances.create(projectId, {
+const { data: created } = await aqs.managed.instances.create(projectId, {
   name: 'chat',
   service: 'realtime',
   size: { cpu: size.cpu, memoryMib: size.memoryMib },
@@ -128,20 +128,20 @@ const { data: created } = await hubfly.managed.instances.create(projectId, {
   initialApp: { name: 'production' },
 });
 const instanceId = created.instance.id;
-const op = await hubfly.managed.instances.waitForOperation(projectId, instanceId, created.operationId);
+const op = await aqs.managed.instances.waitForOperation(projectId, instanceId, created.operationId);
 if (op.status !== 'succeeded') throw new Error(op.error?.message ?? op.status);
 
 // The first app's secret is not in the create response: reveal it (realtime:admin).
 const appId = created.initialApp!.appId;
-const { data: key } = await hubfly.managed.realtime.revealKey(projectId, instanceId, appId, created.initialApp!.keyId);
+const { data: key } = await aqs.managed.realtime.revealKey(projectId, instanceId, appId, created.initialApp!.keyId);
 
 // Publish to channels; send to connections or a user (realtime:publish).
-await hubfly.managed.realtime.publish(projectId, instanceId, appId, {
+await aqs.managed.realtime.publish(projectId, instanceId, appId, {
   event: 'order.created',
   data: { id: 42 }, // any JSON value, or a string sent as is
   channels: ['private-orders'],
 });
-const { data: sent } = await hubfly.managed.realtime.send(projectId, instanceId, appId, {
+const { data: sent } = await aqs.managed.realtime.send(projectId, instanceId, appId, {
   event: 'ping',
   data: 'hi',
   userId: 'user_1',
@@ -150,12 +150,12 @@ console.log(sent.counts); // { delivered, buffered, queued, offline }
 
 // Inspect: channel lists need realtime:read; connections, channel inspect and the inspector
 // need realtime:publish. Lists page with nextCursor; the iterators follow it.
-for await (const channel of hubfly.managed.realtime.iterateChannels(projectId, instanceId, appId)) {
+for await (const channel of aqs.managed.realtime.iterateChannels(projectId, instanceId, appId)) {
   console.log(channel.name, channel.subscriptionCount);
 }
 
 try {
-  await hubfly.managed.realtime.getHistory(projectId, instanceId, appId, { channel: 'private-orders', since: 0 });
+  await aqs.managed.realtime.getHistory(projectId, instanceId, appId, { channel: 'private-orders', since: 0 });
 } catch (err) {
   if (isManagedApiError(err, ManagedErrorCodes.REALTIME_ENGINE_UNSUPPORTED)) {
     // 409: this server's engine version does not have the feature yet
@@ -170,21 +170,21 @@ Errors worth branching on are in `ManagedErrorCodes`: `MANAGED_REALTIME_ENGINE_U
 `MANAGED_PRICE_CHANGED`, `MANAGED_INSTANCE_NOT_RUNNING` and more.
 
 **End-to-end connection ids.** E2E connection ids look like `<socket_id>~<key>`. The key must never
-reach HubFly, and the Dashboard API is HubFly. `send`, `terminateConnection`, `listConnections` and
+reach AQS, and the Dashboard API is AQS. `send`, `terminateConnection`, `listConnections` and
 `publish` (`excludeSocketId`) accept these ids and remove the key on your machine before the request is
 built (`toSocketId()` does the same). The Dashboard cannot encrypt for you, so `send` refuses plaintext
 to an E2E connection id locally with `MANAGED_REALTIME_E2E_CONNECTION_ID`. Send sealed messages from
-your own server with [`@hubfly/realtime/server`](../realtime/README.md) instead.
+your own server with [`@aqs/realtime/server`](../realtime/README.md) instead.
 
 **Inspector socket.** `openInspector()` mints an inspector token (`realtime:publish`, at most 120 s),
-connects to the server's `/hubfly/v1/inspect` socket with the token's origin, and sends the token as
+connects to the server's `/aqs/v1/inspect` socket with the token's origin, and sends the token as
 the first frame (never in the URL). When the socket is refused (4403 origin, 4429 too many sessions)
 or the engine has no inspector socket, poll
 `getInspectorRecent()` instead. Tested against an in-process fake only; not yet against a live
 instance.
 
 ```typescript
-const session = await hubfly.managed.realtime.openInspector(projectId, instanceId, {
+const session = await aqs.managed.realtime.openInspector(projectId, instanceId, {
   filter: { families: ['msg', 'err'], channelPrefix: 'orders' },
   onEvent: (event) => console.log(event.seq, event.kind, event),
 });
@@ -198,12 +198,12 @@ to use another implementation. Refusals reject with `RealtimeInspectorError` (`c
 The types and the operation table are regenerated with `make generate-managed`, and
 `make verify-spec-managed` checks them against the spec (see the root README).
 
-### 6. Mailboxes (HubFly Mail)
+### 6. Mailboxes (AQS Mail)
 
-HubFly Mail keeps mail in mailboxes that share the Mail project's storage pool (1 GB by default).
+AQS Mail keeps mail in mailboxes that share the Mail project's storage pool (1 GB by default).
 There are two clients:
 
-- `hubfly.mail` (Dashboard API, your HubFly token) administers mailboxes, address delivery, people,
+- `aqs.mail` (Dashboard API, your AQS token) administers mailboxes, address delivery, people,
   sender identities, branding, storage, AI settings and Mailbox API keys.
 - `MailboxClient` (the Mail node, `https://mail.hubmail.space/client/v1`) reads and sends mail with a
   Mailbox API key (`hfmb_…`). Its responses keep the node's snake_case field names.
@@ -212,11 +212,11 @@ There are two clients:
 mailbox (`read`, `full`, `owner`). The secret is shown once.
 
 ```typescript
-const { data: overview } = await hubfly.mail.mailboxes.list(projectId);
+const { data: overview } = await aqs.mail.mailboxes.list(projectId);
 const support = overview.mailboxes.find((m) => m.name === 'Support')!;
-const { data: identities } = await hubfly.mail.identities.list(projectId);
+const { data: identities } = await aqs.mail.identities.list(projectId);
 
-const { data: created } = await hubfly.mail.mailboxKeys.create(projectId, {
+const { data: created } = await aqs.mail.mailboxKeys.create(projectId, {
   name: 'helpdesk-bot',
   scopes: ['read', 'organize', 'send'],
   mailboxRoles: { [support.id]: 'full' },
@@ -228,9 +228,9 @@ const { data: created } = await hubfly.mail.mailboxKeys.create(projectId, {
 **2. Read the inbox.**
 
 ```typescript
-import { MailboxClient } from '@hubfly/sdk';
+import { MailboxClient } from '@aqs/sdk';
 
-const mailbox = new MailboxClient({ apiKey: process.env.HUBFLY_MAILBOX_KEY! });
+const mailbox = new MailboxClient({ apiKey: process.env.AQS_MAILBOX_KEY! });
 
 const me = await mailbox.me(); // granted mailboxes, folders, identities, storage, state
 const page = await mailbox.threads.list({ mailboxId: support.id, unread: true, limit: 25 });
@@ -273,7 +273,7 @@ retried by the sender's server until there is room). Deleting messages and empty
 always works.
 
 ```typescript
-import { MailboxErrorCodes, isMailboxApiError } from '@hubfly/sdk';
+import { MailboxErrorCodes, isMailboxApiError } from '@aqs/sdk';
 
 try {
   await mailbox.send(reply);
@@ -300,54 +300,54 @@ dispatch). Raw messages and attachments download as `MailboxFile` (`data: ArrayB
 
 ### 7. Web Analytics
 
-`hubfly.analytics` manages cookieless Web Analytics. A site belongs to a Cell, Box or standalone
+`aqs.analytics` manages cookieless Web Analytics. A site belongs to a Cell, Box or standalone
 Analytics project and lives in its region. Browsers send events with the
-[`@hubfly/analytics`](../analytics) tracker (or the snippet each site returns); this module manages
-sites and reads reports. Reading needs `project:read`; changes need `project:edit`, sites on HubFly
+[`@aqs/analytics`](../analytics) tracker (or the snippet each site returns); this module manages
+sites and reads reports. Reading needs `project:read`; changes need `project:edit`, sites on AQS
 domains also `network:manage`, and the monthly event cap `billing:manage`.
 
 ```typescript
-import { AnalyticsErrorCodes, HubflyApiError } from '@hubfly/sdk';
+import { AnalyticsErrorCodes, AqsApiError } from '@aqs/sdk';
 
 // A website hosted elsewhere: its domain must be a verified custom domain.
-const check = await hubfly.analytics.verifyDomain(projectId, 'example.com');
+const check = await aqs.analytics.verifyDomain(projectId, 'example.com');
 if (check.data.status === 'pending') console.log(`TXT ${check.data.txtHost} = ${check.data.txtValue}`);
 
 try {
-  const { data: site } = await hubfly.analytics.sites.create(projectId, {
+  const { data: site } = await aqs.analytics.sites.create(projectId, {
     source: 'external', domain: 'example.com', retentionDays: 90,
   });
   console.log(site.install.snippet); // <script …> for every page's <head>
 } catch (err) {
-  if (err instanceof HubflyApiError && err.code === AnalyticsErrorCodes.UNAVAILABLE) {
+  if (err instanceof AqsApiError && err.code === AnalyticsErrorCodes.UNAVAILABLE) {
     console.log((err.details as { reason: string }).reason); // disabled, billing_not_live, …
   }
 }
 
-// A domain the project serves on HubFly: HubFly injects the script.
-const { data: routes } = await hubfly.analytics.routes(projectId);
+// A domain the project serves on AQS: AQS injects the script.
+const { data: routes } = await aqs.analytics.routes(projectId);
 const route = routes.find((r) => r.hostname === 'app.example.com')!;
-await hubfly.analytics.sites.create(projectId, {
-  source: 'hubfly_route', domain: route.hostname, routeType: route.routeType, routeId: route.routeId,
+await aqs.analytics.sites.create(projectId, {
+  source: 'aqs_route', domain: route.hostname, routeType: route.routeType, routeId: route.routeId,
 });
 ```
 
 Reports go through one typed `query`; the result type follows `type`:
 
 ```typescript
-const { data: totals } = await hubfly.analytics.sites.query(projectId, siteId, {
+const { data: totals } = await aqs.analytics.sites.query(projectId, siteId, {
   type: 'aggregate', range: { period: '30d' }, compare: 'previous_period',
   metrics: ['visitors', 'pageviews', 'bounce_rate', 'visit_duration'],
 });
 console.log(totals.results.visitors.value, totals.results.visitors.change); // change in %
 
-const { data: pages } = await hubfly.analytics.sites.query(projectId, siteId, {
+const { data: pages } = await aqs.analytics.sites.query(projectId, siteId, {
   type: 'breakdown', dim: 'page', limit: 10, range: { from: '2026-10-01', to: '2026-10-28' },
   filters: [{ dim: 'country', op: 'is', values: ['DE'] }],
 });
 for (const row of pages.results) console.log(row.value, row.values.visitors);
 
-const { data: live } = await hubfly.analytics.sites.realtime(projectId, siteId);
+const { data: live } = await aqs.analytics.sites.realtime(projectId, siteId);
 console.log(`${live.visitors} visitors right now`);
 ```
 
@@ -357,23 +357,23 @@ Other report types: `timeseries` (`interval`), `goals`, `funnel` (`funnel` or a 
 retention.
 
 ```typescript
-await hubfly.analytics.goals.create(projectId, siteId, { name: 'Signup', kind: 'event', match: 'Signup' });
-await hubfly.analytics.funnels.create(projectId, siteId, {
+await aqs.analytics.goals.create(projectId, siteId, { name: 'Signup', kind: 'event', match: 'Signup' });
+await aqs.analytics.funnels.create(projectId, siteId, {
   name: 'Checkout',
   steps: [
     { kind: 'pageview', match: '/cart', label: 'Cart' },
     { kind: 'event', match: 'Purchase', label: 'Paid' },
   ],
 });
-const { data: link } = await hubfly.analytics.shares.create(projectId, siteId, { password: 'board-only' });
-const { data: key } = await hubfly.analytics.keys.create(projectId, siteId, 'backend'); // key.key is shown once
-const { data: csv } = await hubfly.analytics.sites.export(projectId, siteId, {
+const { data: link } = await aqs.analytics.shares.create(projectId, siteId, { password: 'board-only' });
+const { data: key } = await aqs.analytics.keys.create(projectId, siteId, 'backend'); // key.key is shown once
+const { data: csv } = await aqs.analytics.sites.export(projectId, siteId, {
   from: '2026-10-01', to: '2026-10-07', kind: 'sessions', format: 'csv',
 }); // csv.content, csv.truncated beyond 8 MB
-await hubfly.analytics.setEventCap(projectId, 5_000_000); // null removes it
+await aqs.analytics.setEventCap(projectId, 5_000_000); // null removes it
 ```
 
-`hubfly.analytics.shared` reads a shared dashboard by its slug without signing in
+`aqs.analytics.shared` reads a shared dashboard by its slug without signing in
 (`unlock(slug, password)` returns a 24-hour token for protected links). The types and the operation
 table (`ANALYTICS_OPERATIONS`) are generated with `make generate-managed`; `make verify-spec-analytics`
 checks them.
@@ -385,11 +385,11 @@ per region and type, created on demand; create resources with the usual product 
 child's id.
 
 ```typescript
-const project = await hubfly.globalProjects.create({ name: 'shop' });
-const child = await hubfly.globalProjects.ensureChild(project.data.id, { type: 'cell', regionId: 'eu1' });
-await hubfly.projects.containers.create({ projectId: child.data.projectId, name: 'web', image: 'nginx:alpine' });
+const project = await aqs.globalProjects.create({ name: 'shop' });
+const child = await aqs.globalProjects.ensureChild(project.data.id, { type: 'cell', regionId: 'eu1' });
+await aqs.projects.containers.create({ projectId: child.data.projectId, name: 'web', image: 'nginx:alpine' });
 
-const bill = await hubfly.globalProjects.billing(project.data.id); // live cost by region and resource
+const bill = await aqs.globalProjects.billing(project.data.id); // live cost by region and resource
 ```
 
 `list`, `get`, `update` (name, Monthly Cap `budget`, `groupId`), `delete` (409
@@ -400,4 +400,4 @@ machine tokens get 403 `GLOBAL_PROJECT_SCOPED_TOKEN`.
 
 ## License
 
-MIT License. Copyright (c) Hubfly Cloud Platform.
+MIT License. Copyright (c) AQS Cloud Platform.

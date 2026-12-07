@@ -1,5 +1,5 @@
 /**
- * The shared vectors (byte copies of hubfly-stream/testdata/tokens/playback.json and
+ * The shared vectors (byte copies of aqs-stream/testdata/tokens/playback.json and
  * testdata/webhooks/signature.json): every case verifies at its `now`, signing vectors also sign
  * to the exact token.
  */

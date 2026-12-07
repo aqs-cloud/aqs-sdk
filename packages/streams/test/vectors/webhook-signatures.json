@@ -1,5 +1,5 @@
 {
-  "description": "Webhook signatures: HubFly-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret as UTF-8, \"<t>.<raw body>\")>. Valid when any v1 equals the expected lowercase hex (constant-time) and |now - t| <= tolerance_seconds.",
+  "description": "Webhook signatures: AQS-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret as UTF-8, \"<t>.<raw body>\")>. Valid when any v1 equals the expected lowercase hex (constant-time) and |now - t| <= tolerance_seconds.",
   "cases": [
     {
       "name": "valid",
