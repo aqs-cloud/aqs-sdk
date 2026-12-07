@@ -40,7 +40,7 @@ describe('identity', () => {
     expect(() => canonical({ x: 1.5 })).toThrow();
   });
 
-  test('the embedded root is the development root of hubfly-vpn', async () => {
+  test('the embedded root is the development root of aqs-vpn', async () => {
     expect(EMBEDDED_ROOT.dev).toBe(true);
     expect(await hybridKid(EMBEDDED_ROOT)).toBe(EMBEDDED_ROOT.kid);
     expect(trustRoot()).toBe(EMBEDDED_ROOT);

@@ -15,8 +15,8 @@ test.skipIf(!built || !node)('ESM entries load in Node and expose the API', () =
       '--no-warnings',
       '--input-type=module',
       '-e',
-      `import { connect, VERSION, VpnError, cryptoBackends } from '@hubfly/vpn';
-import { createSocket, createAgent, VpnNodeSocket } from '@hubfly/vpn/node';
+      `import { connect, VERSION, VpnError, cryptoBackends } from '@aqs/vpn';
+import { createSocket, createAgent, VpnNodeSocket } from '@aqs/vpn/node';
 const b = await cryptoBackends();
 console.log(JSON.stringify({ VERSION, connect: typeof connect, err: new VpnError('closed', 'x').code, agent: typeof createAgent, sock: typeof createSocket, cls: typeof VpnNodeSocket, sha: b.sha }));`,
     ],

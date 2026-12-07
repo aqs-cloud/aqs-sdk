@@ -9,7 +9,7 @@ async function run(mode: c.BackendMode) {
   c.setCryptoBackend(mode);
   const seed32 = new Uint8Array(32).fill(1);
   const seed64 = new Uint8Array(64).fill(2);
-  const msg = new TextEncoder().encode('hubfly');
+  const msg = new TextEncoder().encode('aqs');
   const ek = await c.mlkemPublic(seed64);
   const { ct, ss } = await c.mlkemEncaps(ek);
   const dsaPub = await c.mldsaPublic(seed32);
