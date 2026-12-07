@@ -1,8 +1,8 @@
-package hubfly
+package aqs
 
 import "context"
 
-// ManagedStreamsService manages HubFly Managed Streams servers through the
+// ManagedStreamsService manages AQS Managed Streams servers through the
 // Dashboard API: client.Managed.Streams.
 //
 // Create, resize, stop, start and delete stream servers with the shared
@@ -354,7 +354,7 @@ func (s *ManagedStreamsService) DeleteGraphic(ctx context.Context, projectID, in
 
 // ---- Storage links ----
 
-// ListStorageLinks: HubFly Storage buckets linked for recordings and playlists; S3 secrets are never returned (stream:read).
+// ListStorageLinks: AQS Storage buckets linked for recordings and playlists; S3 secrets are never returned (stream:read).
 func (s *ManagedStreamsService) ListStorageLinks(ctx context.Context, projectID, instanceID string) (*Response[ListManagedStreamStorageLinksResponse], error) {
 	return listManagedStreamStorageLinks(ctx, s.client, projectID, instanceID)
 }
@@ -403,7 +403,7 @@ func (s *ManagedStreamsService) ListBindings(ctx context.Context, projectID, ins
 	return listManagedStreamBindings(ctx, s.client, projectID, instanceID)
 }
 
-// CreateBinding: writes HUBFLY_STREAM_URL and the playback key variables into a container (stream:admin).
+// CreateBinding: writes AQS_STREAM_URL and the playback key variables into a container (stream:admin).
 func (s *ManagedStreamsService) CreateBinding(ctx context.Context, projectID, instanceID string, body CreateManagedStreamBindingBody) (*Response[CreateManagedStreamBindingResponse], error) {
 	return createManagedStreamBinding(ctx, s.client, projectID, instanceID, body)
 }

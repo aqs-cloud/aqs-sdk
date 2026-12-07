@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 import (
 	"bufio"
@@ -119,7 +119,7 @@ const testInspectorToken = "eyJhbGciOiJFZERTQSJ9.eyJhdWQiOiJpbnNwZWN0In0.c2ln"
 
 func inspectorClient(t *testing.T, f *fakeInspector) (*Client, *fakeManagedAPI) {
 	t.Helper()
-	wsURL := "ws" + strings.TrimPrefix(f.server.URL, "http") + "/hubfly/v1/inspect"
+	wsURL := "ws" + strings.TrimPrefix(f.server.URL, "http") + "/aqs/v1/inspect"
 	api, client := newFakeManagedAPI(t, func(recordedRequest) (int, string) {
 		return 200, `{"ok":true,"data":{"token":"` + testInspectorToken + `","url":"` + wsURL + `","expiresAt":"x","origin":"https://api.example.test","apps":["1000001"],"payloadPreview":false},"meta":{}}`
 	})
@@ -163,7 +163,7 @@ func TestInspectorSession(t *testing.T) {
 	if origins[0] != "https://api.example.test" {
 		t.Errorf("Origin = %q", origins[0])
 	}
-	if strings.Contains(uris[0], testInspectorToken) || uris[0] != "/hubfly/v1/inspect" {
+	if strings.Contains(uris[0], testInspectorToken) || uris[0] != "/aqs/v1/inspect" {
 		t.Errorf("URI = %q", uris[0])
 	}
 	waitUntil(t, func() bool { _, _, frames := f.snapshot(); return len(frames) >= 2 })

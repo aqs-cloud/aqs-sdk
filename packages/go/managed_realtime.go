@@ -1,15 +1,15 @@
-package hubfly
+package aqs
 
 import (
 	"context"
 	"strings"
 )
 
-// RealtimeE2EEvent is the event name of the HubFly v1 end-to-end envelope (E2E.md).
-const RealtimeE2EEvent = "hubfly.e2e"
+// RealtimeE2EEvent is the event name of the AQS v1 end-to-end envelope (E2E.md).
+const RealtimeE2EEvent = "aqs.e2e"
 
 // ToSocketID returns the socket id of a connection id. End-to-end connection
-// ids are <socket_id>~<base64url(key)>; the key part must never reach HubFly,
+// ids are <socket_id>~<base64url(key)>; the key part must never reach AQS,
 // so every realtime method drops it with this function before the request is
 // built. Plain socket ids are returned unchanged.
 func ToSocketID(connectionID string) string {
@@ -30,12 +30,12 @@ func e2eConnectionIDError() *APIError {
 	return &APIError{
 		StatusCode: 400,
 		Code:       ErrCodeManagedRealtimeE2EConnectionID,
-		Message: "End-to-end connection ids carry a client key after '~' that HubFly never uses, so HubFly cannot send plaintext to them. " +
+		Message: "End-to-end connection ids carry a client key after '~' that AQS never uses, so AQS cannot send plaintext to them. " +
 			"Send end-to-end encrypted direct messages from your own server (github.com/aqs-cloud/aqs-sdk/go/realtime), or use the socket id alone to send plaintext.",
 	}
 }
 
-// ManagedRealtimeService manages HubFly Realtime servers through the
+// ManagedRealtimeService manages AQS Realtime servers through the
 // Dashboard API: client.Managed.Realtime.
 //
 // Permission levels: realtime:read (metadata), realtime:publish (events,
@@ -45,7 +45,7 @@ func e2eConnectionIDError() *APIError {
 // answer 409 MANAGED_REALTIME_ENGINE_UNSUPPORTED.
 //
 // End-to-end connection ids (<socket_id>~<key>) are accepted wherever a socket
-// id is: the key part is removed on this machine before any request (HubFly
+// id is: the key part is removed on this machine before any request (AQS
 // must never see it), and a plaintext Send to such an id is refused locally
 // with MANAGED_REALTIME_E2E_CONNECTION_ID.
 type ManagedRealtimeService struct{ client *Client }
@@ -190,7 +190,7 @@ func (s *ManagedRealtimeService) Publish(ctx context.Context, projectID, instanc
 // (realtime:publish). Each target gets a status (delivered, buffered, queued
 // or offline) and Counts sums them. End-to-end connection ids lose their key
 // here; plaintext to them is refused before any request (send sealed
-// hubfly.e2e envelopes from your own server instead).
+// aqs.e2e envelopes from your own server instead).
 func (s *ManagedRealtimeService) Send(ctx context.Context, projectID, instanceID, appID string, body PostManagedRealtimeSendBody) (*Response[PostManagedRealtimeSendResponse], error) {
 	if body.SocketIDs != nil {
 		ids := make([]string, 0, len(body.SocketIDs))
