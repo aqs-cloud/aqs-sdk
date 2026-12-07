@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  HubflyApiError,
-  HubflyClient,
+  AqsApiError,
+  AqsClient,
   MANAGED_OPERATIONS,
   ManagedErrorCodes,
   isManagedApiError,
@@ -35,7 +35,7 @@ function fakeClient(responder: Responder = () => ({ body: { ok: true, data: {}, 
     const { status = 200, body } = responder(recorded);
     return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  const client = new HubflyClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl });
+  const client = new AqsClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl });
   return { client, requests };
 }
 
@@ -44,7 +44,7 @@ const I = 'inst_1';
 const A = '1000001';
 
 /** One call per operation: the operationId it must hit and how to make it. */
-function calls(client: HubflyClient): Array<[ManagedOperationId, () => Promise<unknown>]> {
+function calls(client: AqsClient): Array<[ManagedOperationId, () => Promise<unknown>]> {
   const m = client.managed;
   const ins = m.instances;
   const db = m.databases;
@@ -219,7 +219,7 @@ describe('end-to-end connection ids', () => {
   it('strips the key from every request', async () => {
     const { client, requests } = fakeClient();
     const rt = client.managed.realtime;
-    await rt.send(P, I, A, { event: 'hubfly.e2e', data: '{"v":1}', socketIds: [E2E_ID, '1234567890.1234567890', '2234567890.1234567890'] });
+    await rt.send(P, I, A, { event: 'aqs.e2e', data: '{"v":1}', socketIds: [E2E_ID, '1234567890.1234567890', '2234567890.1234567890'] });
     await rt.terminateConnection(P, I, A, { socketId: E2E_ID });
     await rt.listConnections(P, I, { connectionId: E2E_ID });
     await rt.publish(P, I, A, { event: 'x', data: 'y', channels: ['c'], excludeSocketId: E2E_ID });
@@ -237,10 +237,10 @@ describe('end-to-end connection ids', () => {
     const { client, requests } = fakeClient();
     const attempt = client.managed.realtime.send(P, I, A, { event: 'chat.message', data: { text: 'hi' }, socketIds: [E2E_ID] });
     const error = await attempt.catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(HubflyApiError);
-    expect((error as HubflyApiError).statusCode).toBe(400);
-    expect((error as HubflyApiError).code).toBe(ManagedErrorCodes.REALTIME_E2E_CONNECTION_ID);
-    expect((error as HubflyApiError).message).not.toContain(KEY);
+    expect(error).toBeInstanceOf(AqsApiError);
+    expect((error as AqsApiError).statusCode).toBe(400);
+    expect((error as AqsApiError).code).toBe(ManagedErrorCodes.REALTIME_E2E_CONNECTION_ID);
+    expect((error as AqsApiError).message).not.toContain(KEY);
     expect(requests).toHaveLength(0);
   });
 
@@ -266,7 +266,7 @@ describe('errors', () => {
       }));
       const error = await client.managed.realtime.getInsights(P, I).catch((e: unknown) => e);
       expect(isManagedApiError(error, code)).toBe(true);
-      const apiError = error as HubflyApiError;
+      const apiError = error as AqsApiError;
       expect(apiError.statusCode).toBe(status);
       expect(apiError.code).toBe(code);
       expect(apiError.message).toBe(`message for ${code}`);
@@ -277,10 +277,10 @@ describe('errors', () => {
 
   it('keeps errorId of 5xx errors and accepts string errors', async () => {
     const { client } = fakeClient(() => ({ status: 500, body: { ok: false, error: { code: 'INTERNAL_SERVER_ERROR', message: 'Unexpected server error', errorId: 'err_1' }, meta: { requestId: 'r', timestamp: 't' } } }));
-    const error = (await client.managed.catalog().catch((e: unknown) => e)) as HubflyApiError;
+    const error = (await client.managed.catalog().catch((e: unknown) => e)) as AqsApiError;
     expect(error.errorId).toBe('err_1');
     const legacy = fakeClient(() => ({ status: 401, body: { ok: false, error: 'Unauthorized' } }));
-    const legacyError = (await legacy.client.managed.catalog().catch((e: unknown) => e)) as HubflyApiError;
+    const legacyError = (await legacy.client.managed.catalog().catch((e: unknown) => e)) as AqsApiError;
     expect(legacyError.message).toBe('Unauthorized');
     expect(legacyError.code).toBeUndefined();
     expect(isManagedApiError(legacyError)).toBe(true);
@@ -306,7 +306,7 @@ describe('helpers', () => {
     const { client } = fakeClient(() => ({ body: { ok: true, data: { id: 'op_1', status: 'running', steps: [] }, meta: {} } }));
     const error = (await client.managed.instances
       .waitForOperation(P, I, 'op_1', { intervalMs: 5, timeoutMs: 1 })
-      .catch((e: unknown) => e)) as HubflyApiError;
+      .catch((e: unknown) => e)) as AqsApiError;
     expect(error.statusCode).toBe(408);
   });
 
@@ -326,7 +326,7 @@ describe('helpers', () => {
 
 // The operation table is generated from the Dashboard's openapi.json; when the
 // spec is next to this repo, check that the table still matches it.
-const specPath = process.env.OPENAPI_PATH ?? path.resolve(import.meta.dir, '../../../../hubfly-dashboard/openapi.json');
+const specPath = process.env.OPENAPI_PATH ?? path.resolve(import.meta.dir, '../../../../aqscloud-dashboard/openapi.json');
 describe.skipIf(!fs.existsSync(specPath))('spec', () => {
   it('MANAGED_OPERATIONS matches openapi.json', () => {
     const spec = JSON.parse(fs.readFileSync(specPath, 'utf8')) as { paths: Record<string, Record<string, { operationId: string }>> };

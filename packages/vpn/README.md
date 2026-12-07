@@ -1,7 +1,7 @@
-# @hubfly/vpn
+# @aqs/vpn
 
 End-to-end encrypted, post-quantum streams from your code to services behind the nodes of a
-[Hubfly space VPN](https://hubfly.space) network: `fetch` to an internal API, a socket to a database
+[AQS space VPN](https://aqscloud.online) network: `fetch` to an internal API, a socket to a database
 that listens only on localhost. It runs on Node 20+, Bun, Deno, Vercel (Node and Edge) and Cloudflare
 Workers.
 
@@ -13,34 +13,34 @@ the name itself and dials exactly the address it checked: the SDK reaches what a
 nothing else.
 
 ```ts
-import { connect } from "@hubfly/vpn";
-const vpn = await connect({ key: process.env.HUBFLY_VPN_KEY });
+import { connect } from "@aqs/vpn";
+const vpn = await connect({ key: process.env.AQS_VPN_KEY });
 const res = await vpn.fetch("http://billing-api:8080/invoices");
 ```
 
-`HUBFLY_VPN_HUB` (shown next to the key in the Dashboard) tells the SDK which hub to use; without it
-the SDK asks `https://vpn.hubfly.space/v1/locate` for the hub of the key. Set `HUBFLY_VPN_HUB` as the
+`AQS_VPN_HUB` (shown next to the key in the Dashboard) tells the SDK which hub to use; without it
+the SDK asks `https://vpn.aqscloud.online/v1/locate` for the hub of the key. Set `AQS_VPN_HUB` as the
 Dashboard shows it.
 
 ## Status
 
-Hubfly space VPN is an invite-only beta, live since 2026-12-04. There is no public signup yet.
+AQS space VPN is an invite-only beta, live since 2026-12-04. There is no public signup yet.
 
-`@hubfly/vpn` is **not on npm yet**. A build that embeds the production root key exists but is not
-published. Until it is, ask Hubfly space for the package file. A build from this repository embeds the
+`@aqs/vpn` is **not on npm yet**. A build that embeds the production root key exists but is not
+published. Until it is, ask AQS space for the package file. A build from this repository embeds the
 development root, so it cannot join production networks (`vpn.status().devRoot` is `true`).
 
 ## Get a key
 
 In the Dashboard, open a VPN network, choose **Add node**, then **Code (SDK)**. It creates an SDK key
-and shows the snippet with `HUBFLY_VPN_KEY` and `HUBFLY_VPN_HUB`. The secret is shown once. With the
-CLI: `hubfly vpn keys create <network> --kind sdk`. A link must allow the key's node (or one of its
+and shows the snippet with `AQS_VPN_KEY` and `AQS_VPN_HUB`. The secret is shown once. With the
+CLI: `aqs vpn keys create <network> --kind sdk`. A link must allow the key's node (or one of its
 tags) before the code can reach anything.
 
 ## Install
 
 ```sh
-npm install @hubfly/vpn   # once published; until then, install the package file you were given
+npm install @aqs/vpn   # once published; until then, install the package file you were given
 ```
 
 ESM only, with types. Dependencies: `@noble/post-quantum`, `@noble/curves`, `@noble/hashes`,
@@ -51,8 +51,8 @@ ESM only, with types. Dependencies: `@noble/post-quantum`, `@noble/curves`, `@no
 
 ```ts
 const vpn = await connect({
-  key,            // hfvk_… (default: HUBFLY_VPN_KEY)
-  hub,            // https://… (default: HUBFLY_VPN_HUB, then the locator)
+  key,            // hfvk_… (default: AQS_VPN_KEY)
+  hub,            // https://… (default: AQS_VPN_HUB, then the locator)
   name,           // node name to ask for, made unique by the hub
   identity,       // a stored identity (permanent SDK node), instead of a key
   signal,         // AbortSignal for connect
@@ -106,16 +106,16 @@ protocol's reset code in `detail` (`StreamResetError.resetCode`):
 | `trust` | a certificate, map or signature did not verify under the built-in root |
 | `carrier`, `hub`, `protocol`, `aborted`, `closed` | transport, hub API, protocol, cancellation |
 
-## Databases: `@hubfly/vpn/node`
+## Databases: `@aqs/vpn/node`
 
 Drivers that take a socket get a `node:net`-compatible Duplex. **pg**:
 
 ```ts
 import pg from "pg";
-import { connect } from "@hubfly/vpn";
-import { createSocket } from "@hubfly/vpn/node";
+import { connect } from "@aqs/vpn";
+import { createSocket } from "@aqs/vpn/node";
 
-const vpn = await connect({ key: process.env.HUBFLY_VPN_KEY });
+const vpn = await connect({ key: process.env.AQS_VPN_KEY });
 const client = new pg.Client({
   host: "db-server",        // the node; the link can allow its localhost port
   port: 5432,
@@ -129,7 +129,7 @@ const { rows } = await client.query("select now()");
 ```
 
 mysql2 takes the same `stream` option. `connectSocket(vpn, host, port)` gives a connected socket,
-and `createAgent(vpn)` an `http.Agent` for `node:http`, axios or got. `@hubfly/vpn/node` is the only
+and `createAgent(vpn)` an `http.Agent` for `node:http`, axios or got. `@aqs/vpn/node` is the only
 module that imports `node:` builtins; the main entry has none.
 
 ## Permanent SDK nodes
@@ -158,7 +158,7 @@ The identity holds private keys: store it like a password.
   feature-detected per primitive: where the runtime has ML-KEM-1024, ML-DSA-65, X25519, Ed25519 or
   ChaCha20-Poly1305 the SDK uses it, otherwise the `@noble` code runs, with the same bytes. If your
   Workers runtime offers these algorithms behind a compatibility flag, turning it on moves the work
-  to native code. `@hubfly/vpn/node` needs `nodejs_compat`.
+  to native code. `@aqs/vpn/node` needs `nodejs_compat`.
 - `vpn.status().crypto` shows which backend each primitive uses.
 
 Timers are unref'd, so an idle client never keeps a process alive; call `vpn.close()` when done.
@@ -167,18 +167,18 @@ Timers are unref'd, so an idle client never keeps a process alive; call `vpn.clo
 
 - Maps, certificates and the hub's key are trusted only when their signatures (Ed25519 **and**
   ML-DSA-65) verify under the root key built into this package; TLS to the hub is not what makes them
-  trusted. This repository embeds the development root of `hubfly-vpn`; the release build embeds the
+  trusted. This repository embeds the development root of `aqs-vpn`; the release build embeds the
   production root and refuses any root override.
 - Stream keys come from HFPQ (hybrid: breaking it needs breaking both X25519 and ML-KEM-1024), live in
   memory only, and a session is replaced before it is one hour old. HFPQ is under outside review.
-- See `hubfly-vpn/docs/PROTOCOL.md` (sections 7, 9.5 and 12) and `docs/SECURITY.md`.
+- See `aqs-vpn/docs/PROTOCOL.md` (sections 7, 9.5 and 12) and `docs/SECURITY.md`.
 
 ## Development
 
 ```sh
 bun run typecheck && bun test     # unit, vectors (both crypto backends), end to end with a fake hub
 bun run build                     # dist/
-bun run vectors:sync              # copy hubfly-vpn/testdata/vectors (vectors:check compares)
+bun run vectors:sync              # copy aqs-vpn/testdata/vectors (vectors:check compares)
 make test-vpn                     # from aqs-sdk/
 ```
 

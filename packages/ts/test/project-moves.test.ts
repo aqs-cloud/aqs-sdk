@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { HubflyApiError, HubflyClient, transferBundleConfirmText } from '../src/index.js';
+import { AqsApiError, AqsClient, transferBundleConfirmText } from '../src/index.js';
 
 interface Recorded {
   method: string;
@@ -14,7 +14,7 @@ function fakeClient(status = 200, payload: unknown = { ok: true, data: {}, meta:
     requests.push({ method: init?.method ?? 'GET', url: new URL(String(input)), body: raw ? JSON.parse(raw) : undefined });
     return new Response(JSON.stringify(payload), { status, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  return { client: new HubflyClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl }), requests };
+  return { client: new AqsClient({ token: 't', baseUrl: 'https://api.example.test', fetch: fetchImpl }), requests };
 }
 
 const P = 'proj_1';
@@ -24,7 +24,7 @@ const OFFER = `/api/v1/project-transfers/${T}`;
 describe('client.projects.transfers', () => {
   // The Dashboard derives the HTTP method from the handler name: get, list
   // and preview are GET; create, cancel, accept and decline are POST.
-  const cases: Array<[string, (c: HubflyClient) => Promise<unknown>, string, string, Record<string, string | string[]>, unknown]> = [
+  const cases: Array<[string, (c: AqsClient) => Promise<unknown>, string, string, Record<string, string | string[]>, unknown]> = [
     ['get', (c) => c.projects.transfers.get(P), 'GET', `/api/v1/projects/${P}/transfer`, {}, undefined],
     ['preview', (c) => c.projects.transfers.preview(P), 'GET', `/api/v1/projects/${P}/transfer/preview`, {}, undefined],
     ['createOtp', (c) => c.projects.transfers.createOtp(P, { recipientEmail: 'bob@example.test' }), 'POST', `/api/v1/projects/${P}/transfer/otp/create`, {}, { recipientEmail: 'bob@example.test' }],
@@ -105,15 +105,15 @@ describe('client.projects.transfers', () => {
       meta: { requestId: 'r', timestamp: 't' },
     });
     const err = await client.projects.transfers.createOtp(P, { recipientEmail: 'bob@example.test' }).catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(HubflyApiError);
-    expect((err as HubflyApiError).statusCode).toBe(403);
-    expect((err as HubflyApiError).code).toBe('MOVE_SESSION_REQUIRED');
+    expect(err).toBeInstanceOf(AqsApiError);
+    expect((err as AqsApiError).statusCode).toBe(403);
+    expect((err as AqsApiError).code).toBe('MOVE_SESSION_REQUIRED');
   });
 
   it('carries preflight blockers in the error details', async () => {
     const blockers = [{ code: 'TRANSFER_WORK_IN_PROGRESS', severity: 'blocker', message: 'A build is running.' }];
     const { client } = fakeClient(409, { ok: false, error: { code: 'TRANSFER_BLOCKED', message: 'Blocked', details: { blockers } }, meta: { requestId: 'r', timestamp: 't' } });
-    const err = (await client.projects.transfers.create(P, { recipientEmail: 'bob@example.test', confirmName: 'web', otp: '1' }).catch((e: unknown) => e)) as HubflyApiError;
+    const err = (await client.projects.transfers.create(P, { recipientEmail: 'bob@example.test', confirmName: 'web', otp: '1' }).catch((e: unknown) => e)) as AqsApiError;
     expect(err.code).toBe('TRANSFER_BLOCKED');
     expect(err.details).toEqual({ blockers });
   });

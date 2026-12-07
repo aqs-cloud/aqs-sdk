@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
-import { HubflyClient } from '../src/index.js';
+import { AqsClient } from '../src/index.js';
 
 // State-changing endpoints are POST on the engine (a GET mutation is a CSRF
 // hole); these calls must not fall back to the client's GET default.
 describe('mutating endpoints use POST', () => {
   const calls: Array<{ method: string; path: string }> = [];
-  const client = new HubflyClient({
+  const client = new AqsClient({
     token: 'test-token',
     baseUrl: 'http://localhost:8787',
     fetch: (async (input: RequestInfo | URL, init?: RequestInit) => {
