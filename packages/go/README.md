@@ -1,6 +1,6 @@
-# Hubfly Go SDK (`aqs-sdk/go`)
+# AQS Go SDK (`aqs-sdk/go`)
 
-Official Go client library for **Hubfly Cloud Platform API** (`https://api.hubfly.space`). Provides idiomatic, strongly-typed interfaces with full `context.Context` support for managing projects, containers, volumes, GPU instances, custom domains, and organizations.
+Official Go client library for **AQS Cloud Platform API** (`https://api.aqscloud.online`). Provides idiomatic, strongly-typed interfaces with full `context.Context` support for managing projects, containers, volumes, GPU instances, custom domains, and organizations.
 
 ---
 
@@ -26,9 +26,9 @@ import (
 )
 
 func main() {
-	// Initialize Client (uses HUBFLY_TOKEN env variable if set)
-	client := hubfly.NewClient(
-		hubfly.WithToken("YOUR_API_BEARER_TOKEN"),
+	// Initialize Client (uses AQS_TOKEN env variable if set)
+	client := aqs.NewClient(
+		aqs.WithToken("YOUR_API_BEARER_TOKEN"),
 	)
 
 	ctx := context.Background()
@@ -51,14 +51,14 @@ func main() {
 
 ### 1. Provisioning a Container Deployment
 ```go
-container, err := client.Containers.Create(ctx, hubfly.CreateContainerParams{
+container, err := client.Containers.Create(ctx, aqs.CreateContainerParams{
     ProjectID: "proj_9921",
     Name:      "api-service",
     Image:     "golang:1.22-alpine",
-    Ports: []hubfly.PortMapping{
+    Ports: []aqs.PortMapping{
         {Container: 8080, Protocol: "tcp"},
     },
-    Environment: []hubfly.EnvVar{
+    Environment: []aqs.EnvVar{
         {Key: "ENV", Value: "production"},
     },
 })
@@ -71,7 +71,7 @@ fmt.Printf("Deployed Container ID: %s\n", container.Data.ID)
 
 ### 2. Custom Domain Registration & Verification
 ```go
-domain, err := client.Domains.Create(ctx, hubfly.CreateDomainParams{
+domain, err := client.Domains.Create(ctx, aqs.CreateDomainParams{
     DomainName: "api.mycompany.com",
 })
 if err != nil {
@@ -86,7 +86,7 @@ verifyResult, err := client.Domains.Verify(ctx, domain.Data.ID)
 ```go
 _, err := client.Projects.Get(ctx, "invalid_id")
 if err != nil {
-    if apiErr, ok := err.(*hubfly.APIError); ok {
+    if apiErr, ok := err.(*aqs.APIError); ok {
         fmt.Printf("API Error HTTP %d: %s\n", apiErr.StatusCode, apiErr.Message)
         // apiErr.Code (e.g. "MANAGED_PRICE_CHANGED"), apiErr.Details, apiErr.RequestID, apiErr.ErrorID (5xx)
     } else {
@@ -97,7 +97,7 @@ if err != nil {
 
 ### 4. Managed Services: databases and realtime servers
 
-`client.Managed` mirrors the TypeScript `hubfly.managed` module: `Managed` (`Catalog`, `ClientIP`,
+`client.Managed` mirrors the TypeScript `aqs.managed` module: `Managed` (`Catalog`, `ClientIP`,
 `Pricing`, `EstimatePrice`, `Workspace`, `ListOperations`), `Managed.Instances` (lifecycle of both
 services, `WaitForOperation`, metrics, logs, audit, network, alerts), `Managed.Databases` (PostgreSQL,
 MySQL, libSQL) and `Managed.Realtime` (apps, keys, webhooks, `Publish`, `Send`, channels, connections,
@@ -107,7 +107,7 @@ permission it needs and says when it returns a secret.
 
 Conventions of the generated types: JSON numbers are `float64` (the spec has no integer type);
 nullable fields are pointers; optional numbers and booleans in request bodies and queries are pointers
-(`nil` leaves them out, so `false` and `0` can be sent: `hubfly.Ptr(false)`, `hubfly.Float(0)`);
+(`nil` leaves them out, so `false` and `0` can be sent: `aqs.Ptr(false)`, `aqs.Float(0)`);
 optional strings are left out when empty; empty, non-nil slices are sent as `[]`.
 
 ```go
@@ -121,13 +121,13 @@ if err != nil {
     log.Fatal(err)
 }
 size := catalog.Data.Realtime.Sizes[0]
-created, err := client.Managed.Instances.Create(ctx, projectID, hubfly.CreateManagedInstanceBody{
+created, err := client.Managed.Instances.Create(ctx, projectID, aqs.CreateManagedInstanceBody{
     Name:              "chat",
     Service:           "realtime",
-    Size:              &hubfly.ManagedInstanceSizeInput{CPU: size.CPU, MemoryMib: size.MemoryMib},
+    Size:              &aqs.ManagedInstanceSizeInput{CPU: size.CPU, MemoryMib: size.MemoryMib},
     QuotedHourlyTotal: size.Price.Hourly.Total, // 409 MANAGED_PRICE_CHANGED if it moved
     IdempotencyKey:    "create-chat-1",        // reuse it when retrying
-    InitialApp:        &hubfly.ManagedRealtimeInitialAppInput{Name: "production"},
+    InitialApp:        &aqs.ManagedRealtimeInitialAppInput{Name: "production"},
 })
 if err != nil {
     log.Fatal(err)
@@ -140,10 +140,10 @@ if err != nil || op.Status != "succeeded" {
 appID := created.Data.InitialApp.AppID
 
 // Publish (Data is the event's data string, usually JSON) and send (realtime:publish).
-_, err = rt.Publish(ctx, projectID, instanceID, appID, hubfly.PostManagedRealtimePublishBody{
+_, err = rt.Publish(ctx, projectID, instanceID, appID, aqs.PostManagedRealtimePublishBody{
     Event: "order.created", Data: `{"id":42}`, Channels: []string{"private-orders"},
 })
-sent, err := rt.Send(ctx, projectID, instanceID, appID, hubfly.PostManagedRealtimeSendBody{
+sent, err := rt.Send(ctx, projectID, instanceID, appID, aqs.PostManagedRealtimeSendBody{
     Event: "ping", Data: "hi", UserID: "user_1",
 })
 if err == nil {
@@ -151,10 +151,10 @@ if err == nil {
 }
 
 // History (realtime:publish); feature gaps of the engine version answer 409.
-_, err = rt.GetHistory(ctx, projectID, instanceID, appID, hubfly.GetManagedRealtimeHistoryQuery{
-    Channel: "private-orders", Since: hubfly.Float(0),
+_, err = rt.GetHistory(ctx, projectID, instanceID, appID, aqs.GetManagedRealtimeHistoryQuery{
+    Channel: "private-orders", Since: aqs.Float(0),
 })
-if hubfly.IsAPIErrorCode(err, hubfly.ErrCodeManagedRealtimeEngineUnsupported) {
+if aqs.IsAPIErrorCode(err, aqs.ErrCodeManagedRealtimeEngineUnsupported) {
     // this server's engine version does not have the feature yet
 }
 ```
@@ -162,18 +162,18 @@ if hubfly.IsAPIErrorCode(err, hubfly.ErrCodeManagedRealtimeEngineUnsupported) {
 Error codes worth branching on are the `ErrCodeManaged*` constants (`IsAPIErrorCode(err, code)`).
 
 **Inspector socket.** `Managed.Realtime.OpenInspector` mints an inspector token (realtime:publish) and
-connects to the server's `/hubfly/v1/inspect` socket (built-in WebSocket client, no dependencies),
+connects to the server's `/aqs/v1/inspect` socket (built-in WebSocket client, no dependencies),
 sending the token as the first frame. When the socket is refused (4403 origin, 4429 too many
 sessions) or the engine has no inspector socket, poll
 `GetInspectorRecent` instead. Tested against an in-process fake only; not yet against a live
 instance.
 
 ```go
-session, err := client.Managed.Realtime.OpenInspector(ctx, projectID, instanceID, &hubfly.InspectorOptions{
-    Filter:  &hubfly.InspectorFilter{Families: []string{"msg", "err"}},
-    OnEvent: func(e hubfly.InspectorEvent) { fmt.Println(e.Seq, e.Kind, e.Fields) },
+session, err := client.Managed.Realtime.OpenInspector(ctx, projectID, instanceID, &aqs.InspectorOptions{
+    Filter:  &aqs.InspectorFilter{Families: []string{"msg", "err"}},
+    OnEvent: func(e aqs.InspectorEvent) { fmt.Println(e.Seq, e.Kind, e.Fields) },
 })
-var refused *hubfly.InspectorCloseError // 4401 token, 4403 origin, 4408 no auth, 4429 too many sessions
+var refused *aqs.InspectorCloseError // 4401 token, 4403 origin, 4408 no auth, 4429 too many sessions
 if errors.As(err, &refused) {
     log.Fatal(refused.Message)
 }
@@ -181,16 +181,16 @@ defer session.Close()
 <-session.Done() // session.CloseInfo() says why it ended
 ```
 
-**End-to-end connection ids** (`<socket_id>~<key>`): the key must never reach HubFly. `Send`,
+**End-to-end connection ids** (`<socket_id>~<key>`): the key must never reach AQS. `Send`,
 `TerminateConnection`, `ListConnections` and `Publish` (`ExcludeSocketID`) remove it before the request
-is built (`hubfly.ToSocketID` does the same), and `Send` refuses plaintext to such an id locally with
+is built (`aqs.ToSocketID` does the same), and `Send` refuses plaintext to such an id locally with
 `MANAGED_REALTIME_E2E_CONNECTION_ID`. Send sealed messages from your own server with
 [`github.com/aqs-cloud/aqs-sdk/go/realtime`](realtime/README.md).
 
-### 5. Mailboxes (HubFly Mail)
+### 5. Mailboxes (AQS Mail)
 
-HubFly Mail keeps mail in mailboxes that share the Mail project's storage pool (1 GB by default).
-`client.Mail` (Dashboard API, your HubFly token) administers mailboxes, address delivery, people,
+AQS Mail keeps mail in mailboxes that share the Mail project's storage pool (1 GB by default).
+`client.Mail` (Dashboard API, your AQS token) administers mailboxes, address delivery, people,
 sender identities, branding, storage, AI settings and Mailbox API keys. The
 [`mailbox`](mailbox) package talks to the Mail node (`https://mail.hubmail.space/client/v1`) with a
 Mailbox API key (`hfmb_…`) to read and send mail.
@@ -199,7 +199,7 @@ Mailbox API key (`hfmb_…`) to read and send mail.
 `read`, `full` and `owner`. The secret is returned once.
 
 ```go
-key, err := client.Mail.MailboxKeys.Create(ctx, projectID, hubfly.CreateMailMailboxKeyParams{
+key, err := client.Mail.MailboxKeys.Create(ctx, projectID, aqs.CreateMailMailboxKeyParams{
     Name:         "helpdesk-bot",
     Scopes:       []string{"read", "organize", "send"},
     MailboxRoles: map[string]string{supportMailboxID: "full"},
@@ -213,7 +213,7 @@ key, err := client.Mail.MailboxKeys.Create(ctx, projectID, hubfly.CreateMailMail
 ```go
 import "github.com/aqs-cloud/aqs-sdk/go/mailbox"
 
-mb := mailbox.NewClient(os.Getenv("HUBFLY_MAILBOX_KEY"))
+mb := mailbox.NewClient(os.Getenv("AQS_MAILBOX_KEY"))
 
 page, err := mb.ListThreads(ctx, mailbox.ListQuery{MailboxID: supportMailboxID, Unread: true, Limit: 25})
 thread, err := mb.Thread(ctx, page.Threads[0].ID) // messages with sanitised bodies, notes, presence
@@ -268,18 +268,18 @@ Other codes: `send_limit_reached` (429), `attachment_too_large` (413), `sender_n
 ### 6. Web Analytics
 
 `client.Analytics` manages cookieless Web Analytics: sites, reports, exports, usage, goals, funnels,
-segments, shared dashboard links and ingest keys. Browsers send events with the `@hubfly/analytics`
+segments, shared dashboard links and ingest keys. Browsers send events with the `@aqs/analytics`
 tracker or the snippet each site returns. Reading needs `project:read`; changes need
-`project:edit`, sites on HubFly domains also `network:manage`, the event cap `billing:manage`.
+`project:edit`, sites on AQS domains also `network:manage`, the event cap `billing:manage`.
 
 ```go
-site, err := client.Analytics.Sites.Create(ctx, projectID, hubfly.CreateProjectAnalyticsSiteBody{
+site, err := client.Analytics.Sites.Create(ctx, projectID, aqs.CreateProjectAnalyticsSiteBody{
     Source:        "external",
     Domain:        "example.com",
-    RetentionDays: hubfly.Float(90),
+    RetentionDays: aqs.Float(90),
 })
 switch {
-case hubfly.IsAPIErrorCode(err, hubfly.ErrCodeAnalyticsDomainUnverified):
+case aqs.IsAPIErrorCode(err, aqs.ErrCodeAnalyticsDomainUnverified):
     check, _ := client.Analytics.VerifyDomain(ctx, projectID, "example.com")
     fmt.Println("add TXT", *check.Data.TxtHost, *check.Data.TxtValue)
 case err != nil:
@@ -295,12 +295,12 @@ typed accessor of the type you asked for (`AggregateResults`, `TimeseriesResults
 funnel and journeys fields are plain fields.
 
 ```go
-resp, err := client.Analytics.Sites.Query(ctx, projectID, siteID, hubfly.AnalyticsQuery{
+resp, err := client.Analytics.Sites.Query(ctx, projectID, siteID, aqs.AnalyticsQuery{
     Type:    "breakdown",
     Dim:     "page",
-    Limit:   hubfly.Float(10),
-    Range:   &hubfly.AnalyticsRangeInput{Period: "30d"},
-    Filters: []hubfly.AnalyticsFilterInput{{Dim: "country", Op: "is", Values: []string{"DE"}}},
+    Limit:   aqs.Float(10),
+    Range:   &aqs.AnalyticsRangeInput{Period: "30d"},
+    Filters: []aqs.AnalyticsFilterInput{{Dim: "country", Op: "is", Values: []string{"DE"}}},
 })
 if err != nil {
     log.Fatal(err)
@@ -324,9 +324,9 @@ A global project (`gpj_…`) spans every region and owns hidden regional child p
 created on demand with `EnsureChild`; create resources with the usual services and the child's id.
 
 ```go
-project, err := client.GlobalProjects.Create(ctx, hubfly.CreateGlobalProjectParams{Name: "shop"})
+project, err := client.GlobalProjects.Create(ctx, aqs.CreateGlobalProjectParams{Name: "shop"})
 child, err := client.GlobalProjects.EnsureChild(ctx, project.Data.ID,
-	hubfly.EnsureGlobalProjectChildParams{Type: "cell", RegionID: "eu1"})
+	aqs.EnsureGlobalProjectChildParams{Type: "cell", RegionID: "eu1"})
 // child.Data.ProjectID is the regional project to deploy Cells into.
 bill, err := client.GlobalProjects.Billing(ctx, project.Data.ID) // live cost by region and resource
 ```
@@ -338,4 +338,4 @@ and `Live` are also available.
 
 ## License
 
-MIT License. Copyright (c) Hubfly Cloud Platform.
+MIT License. Copyright (c) AQS Cloud Platform.

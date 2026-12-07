@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 import (
 	"context"
@@ -254,7 +254,7 @@ func TestAnalyticsErrors(t *testing.T) {
 func TestAnalyticsOperationsMatchSpec(t *testing.T) {
 	specPath := os.Getenv("OPENAPI_PATH")
 	if specPath == "" {
-		specPath = filepath.Join("..", "..", "..", "hubfly-dashboard", "openapi.json")
+		specPath = filepath.Join("..", "..", "..", "aqscloud-dashboard", "openapi.json")
 	}
 	raw, err := os.ReadFile(specPath)
 	if err != nil {

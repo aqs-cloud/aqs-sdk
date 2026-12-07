@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 // Web Analytics of the Dashboard API: sites, reports, goals, funnels,
 // segments, shared dashboards and ingest keys.
@@ -6,9 +6,9 @@ package hubfly
 // Every request and response type comes from analytics_types.go, which
 // scripts/generate-managed.ts generates from the Dashboard's openapi.json.
 // Reading sites, reports, exports and usage needs project:read; every change
-// needs project:edit, and sites on HubFly domains (Source "hubfly_route") also
+// needs project:edit, and sites on AQS domains (Source "aqs_route") also
 // need network:manage. The monthly event cap needs billing:manage. Browsers
-// send events with the @hubfly/analytics tracker, not this package.
+// send events with the @aqs/analytics tracker, not this package.
 
 import (
 	"context"
@@ -103,8 +103,8 @@ func (s *AnalyticsService) Usage(ctx context.Context, projectID string) (*Respon
 	return getProjectAnalyticsUsage(ctx, s.client, projectID)
 }
 
-// Routes lists the domains the project serves through HubFly that a
-// hubfly_route site can track (project:read).
+// Routes lists the domains the project serves through AQS that a
+// aqs_route site can track (project:read).
 func (s *AnalyticsService) Routes(ctx context.Context, projectID string) (*Response[ListProjectAnalyticsRoutesResponse], error) {
 	return listProjectAnalyticsRoutes(ctx, s.client, projectID)
 }
@@ -130,7 +130,7 @@ func (s *AnalyticsSitesService) List(ctx context.Context, projectID string) ([]A
 
 // Create creates a site (project:edit). Source "external" tracks any website
 // whose Domain/Domains are verified custom domains of the caller;
-// "hubfly_route" tracks a domain the project serves (RouteType and RouteID
+// "aqs_route" tracks a domain the project serves (RouteType and RouteID
 // from Routes, needs network:manage) and can inject the script. The response
 // carries Install.Snippet.
 func (s *AnalyticsSitesService) Create(ctx context.Context, projectID string, body CreateProjectAnalyticsSiteBody) (*Response[CreateProjectAnalyticsSiteResponse], error) {
@@ -196,7 +196,7 @@ func (s *AnalyticsSitesService) Realtime(ctx context.Context, projectID, siteID 
 func decodeAnalyticsResults[T any](r AnalyticsQueryResult, want string) (T, error) {
 	var out T
 	if r.Type != want {
-		return out, fmt.Errorf("hubfly: %s report has no %s results", r.Type, want)
+		return out, fmt.Errorf("aqs: %s report has no %s results", r.Type, want)
 	}
 	if len(r.Results) == 0 {
 		return out, nil
@@ -328,7 +328,7 @@ func (s *AnalyticsSharesService) Revoke(ctx context.Context, projectID, siteID, 
 }
 
 // AnalyticsKeysService manages ingest keys (hfak_…) for the server-side
-// events API: client.Analytics.Keys. HubFly keeps only a hash: the key is
+// events API: client.Analytics.Keys. AQS keeps only a hash: the key is
 // returned once, by Create.
 type AnalyticsKeysService struct{ client *Client }
 
