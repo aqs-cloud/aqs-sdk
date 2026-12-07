@@ -1,7 +1,7 @@
 {
-  "name": "@hubfly/streams",
+  "name": "@aqs/streams",
   "version": "0.1.0",
-  "description": "JavaScript SDK for HubFly Managed Streams: browser player, WHIP publishing, playback tokens and webhook verification.",
+  "description": "JavaScript SDK for AQS Managed Streams: browser player, WHIP publishing, playback tokens and webhook verification.",
   "homepage": "https://github.com/aqs-cloud/aqs-sdk/tree/main/packages/streams#readme",
   "repository": {
     "type": "git",
@@ -11,7 +11,7 @@
   "bugs": {
     "url": "https://github.com/aqs-cloud/aqs-sdk/issues"
   },
-  "author": "Hubfly Cloud Platform",
+  "author": "AQS Cloud Platform",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -73,7 +73,7 @@
     "node": ">=18"
   },
   "keywords": [
-    "hubfly",
+    "aqs",
     "live",
     "streaming",
     "webrtc",

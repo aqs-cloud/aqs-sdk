@@ -21,7 +21,7 @@ player imports it only when LL-HLS needs it.
 - `test/player.test.ts`: the player state machine against the fakes in
   `test/fakes.ts` (DOM, `RTCPeerConnection`, `fetch`, a manual clock): WHEP,
   fallbacks, the lazy `hls.js` load, offline slates, refused tokens,
-  reconnects and `<hubfly-player>`.
+  reconnects and `<aqs-player>`.
 - `test/publish.test.ts`: WHIP offer, codec order, bitrate, errors and stop.
 - `test/size.test.ts`: the player stays within 12 KB and the publisher within
   6 KB, minified and gzipped.
@@ -31,7 +31,7 @@ player imports it only when LL-HLS needs it.
 ## Test vectors
 
 `test/vectors/playback.json` and `test/vectors/webhook-signatures.json` are
-byte copies of `hubfly-stream/testdata/tokens/playback.json` and
+byte copies of `aqs-stream/testdata/tokens/playback.json` and
 `testdata/webhooks/signature.json`. Never edit them by hand: regenerate in
-hubfly-stream and copy. `make -C hubfly-stream vectors-sync-check` compares
+aqs-stream and copy. `make -C aqs-stream vectors-sync-check` compares
 every copy.

@@ -1,7 +1,7 @@
 /**
- * Shared types and URL helpers of `@hubfly/streams`. The browser player lives in
- * `@hubfly/streams/player`, WHIP publishing in `@hubfly/streams/publish`, and token
- * signing and webhook verification (server only) in `@hubfly/streams/server`.
+ * Shared types and URL helpers of `@aqs/streams`. The browser player lives in
+ * `@aqs/streams/player`, WHIP publishing in `@aqs/streams/publish`, and token
+ * signing and webhook verification (server only) in `@aqs/streams/server`.
  */
 
 export const VERSION = '0.1.0';
@@ -48,7 +48,7 @@ export interface ChannelStatus {
 }
 
 /**
- * The playback URLs of a channel from the server host (`acme-tv.live.hubfly.app`, a verified
+ * The playback URLs of a channel from the server host (`acme-tv.live.aqs.app`, a verified
  * custom playback domain, or a full origin such as `https://dev.localhost:18443`) and the
  * channel id. Outputs that are disabled on the channel answer 404.
  */

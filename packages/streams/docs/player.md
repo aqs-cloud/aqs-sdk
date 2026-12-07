@@ -18,7 +18,7 @@
   a refusal and does not fall back.
 - **LL-HLS** plays natively where the browser can (Safari, iOS). Elsewhere the
   player imports `hls.js` at that moment: install it next to
-  `@hubfly/streams`, or pass `loadHls: () => import('https://esm.sh/hls.js@1')`.
+  `@aqs/streams`, or pass `loadHls: () => import('https://esm.sh/hls.js@1')`.
   Without either, the player shows `error` with `reason="unsupported"`.
 - After two LL-HLS failures in a row, the player uses plain HLS.
 - **Audio-only channels** (`audio-only`) play the Icecast-compatible output in
@@ -53,9 +53,9 @@ a `div.hfp-status` (a dot and a text label) and a `button.hfp-play`. The video
 keeps a 16:9 box; size the host element to change it.
 
 ```css
-hubfly-player { max-width: 960px; }
-hubfly-player .hfp-status { font-family: inherit; }
-hubfly-player[state="offline"] .hfp-status { background: rgb(11 13 16 / 0.6); }
+aqs-player { max-width: 960px; }
+aqs-player .hfp-status { font-family: inherit; }
+aqs-player[state="offline"] .hfp-status { background: rgb(11 13 16 / 0.6); }
 ```
 
 ## Accessibility
