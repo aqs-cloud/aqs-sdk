@@ -1,8 +1,8 @@
-package hubfly
+package aqs
 
 import "time"
 
-// Meta holds metadata included in Hubfly API responses
+// Meta holds metadata included in AQS API responses
 type Meta struct {
 	RequestID string `json:"requestId"`
 	Timestamp string `json:"timestamp"`
@@ -15,7 +15,7 @@ type Response[T any] struct {
 	Meta Meta `json:"meta"`
 }
 
-// ErrorResponse holds error payload from Hubfly API
+// ErrorResponse holds error payload from AQS API
 type ErrorResponse struct {
 	OK    bool   `json:"ok"`
 	Error string `json:"error"`
@@ -533,7 +533,7 @@ type HibernationPreview struct {
 // ==========================================
 // Project Moves (transfers, region migration, history)
 // ==========================================
-// Shapes of hubfly-dashboard/shared/project-moves.ts. Region migration types
+// Shapes of aqscloud-dashboard/shared/project-moves.ts. Region migration types
 // join this section.
 
 // ProjectJobStep is one step of a project job.

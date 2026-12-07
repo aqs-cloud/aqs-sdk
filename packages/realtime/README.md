@@ -1,15 +1,15 @@
-# HubFly Realtime
+# AQS Realtime
 
 Add live chat, notifications, and presence to your app with managed WebSockets.
 Includes a JavaScript client, server helpers, and optional end-to-end encryption.
 
 ```sh
-npm install @hubfly/realtime
+npm install @aqs/realtime
 ```
 
 ## Get started
 
-In the [HubFly Dashboard](https://dashboard.hubfly.space), create a Realtime
+In the [AQS Dashboard](https://dashboard.aqscloud.online), create a Realtime
 server, then create an app. Copy its URL, app ID, key, and secret.
 
 ### 1. Listen in the browser
@@ -17,10 +17,10 @@ server, then create an app. Copy its URL, app ID, key, and secret.
 Replace the URL and public app key with the values from your Realtime app.
 
 ```js
-import { Realtime } from '@hubfly/realtime';
+import { Realtime } from '@aqs/realtime';
 
 const realtime = new Realtime({
-  url: 'https://your-server.rt.hubfly.app',
+  url: 'https://your-server.rt.aqs.cloud',
   key: 'your-app-key',
 });
 
@@ -47,16 +47,16 @@ Save these values in a backend `.env` file. Dashboard app bindings and
 AI Builder can set the environment variables for you.
 
 ```dotenv
-HUBFLY_REALTIME_URL=https://your-server.rt.hubfly.app
-HUBFLY_REALTIME_APP_ID=your-app-id
-HUBFLY_REALTIME_KEY=your-app-key
-HUBFLY_REALTIME_SECRET=your-app-secret
+AQS_REALTIME_URL=https://your-server.rt.aqs.cloud
+AQS_REALTIME_APP_ID=your-app-id
+AQS_REALTIME_KEY=your-app-key
+AQS_REALTIME_SECRET=your-app-secret
 ```
 
 Save this as `publish.mjs`:
 
 ```js
-import { RealtimeServer } from '@hubfly/realtime/server';
+import { RealtimeServer } from '@aqs/realtime/server';
 
 const realtime = RealtimeServer.fromEnv();
 
@@ -96,5 +96,5 @@ realtime.on('error', (error) => console.error(error));
 | Look up options, methods, recovery, and errors | [API reference](https://github.com/aqs-cloud/aqs-sdk/blob/main/packages/realtime/docs/api.md) |
 | Build the SDK or run its tests | [Contributing](https://github.com/aqs-cloud/aqs-sdk/blob/main/packages/realtime/docs/development.md) |
 
-The package exports `@hubfly/realtime` for clients, `/server` for backends, and
+The package exports `@aqs/realtime` for clients, `/server` for backends, and
 `/e2e` for encryption helpers. TypeScript declarations are included.

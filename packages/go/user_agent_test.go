@@ -1,4 +1,4 @@
-package hubfly_test
+package aqs_test
 
 import (
 	"context"
@@ -18,12 +18,12 @@ func TestRequestSendsUserAgent(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := hubfly.NewClient(hubfly.WithToken("t"), hubfly.WithBaseURL(server.URL))
-	if _, err := hubfly.Request[map[string]any](context.Background(), client, http.MethodGet, "/api/v1/projects", nil); err != nil {
+	client := aqs.NewClient(aqs.WithToken("t"), aqs.WithBaseURL(server.URL))
+	if _, err := aqs.Request[map[string]any](context.Background(), client, http.MethodGet, "/api/v1/projects", nil); err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
-	want := "hubfly-sdk-go/" + hubfly.Version
-	if got != want || hubfly.UserAgent != want {
+	want := "aqs-sdk-go/" + aqs.Version
+	if got != want || aqs.UserAgent != want {
 		t.Fatalf("User-Agent = %q, want %q", got, want)
 	}
 }
