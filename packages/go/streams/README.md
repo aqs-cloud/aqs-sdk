@@ -1,6 +1,6 @@
-# HubFly Streams for Go
+# AQS Streams for Go
 
-Sign playback tokens and verify webhooks for HubFly Managed Streams. Standard
+Sign playback tokens and verify webhooks for AQS Managed Streams. Standard
 library only.
 
 ```sh
@@ -11,12 +11,12 @@ go get github.com/aqs-cloud/aqs-sdk/go/streams
 
 Channels in **Token** mode play only with a token signed by one of the
 server's playback keys. A Dashboard binding writes the key into your
-container as `HUBFLY_STREAM_PLAYBACK_KEY_ID` and `HUBFLY_STREAM_PLAYBACK_KEY_SECRET`.
+container as `AQS_STREAM_PLAYBACK_KEY_ID` and `AQS_STREAM_PLAYBACK_KEY_SECRET`.
 
 ```go
 key := streams.PlaybackKey{
-	ID:     os.Getenv("HUBFLY_STREAM_PLAYBACK_KEY_ID"),
-	Secret: os.Getenv("HUBFLY_STREAM_PLAYBACK_KEY_SECRET"),
+	ID:     os.Getenv("AQS_STREAM_PLAYBACK_KEY_ID"),
+	Secret: os.Getenv("AQS_STREAM_PLAYBACK_KEY_SECRET"),
 }
 
 http.HandleFunc("/api/stream-token", func(w http.ResponseWriter, r *http.Request) {
@@ -34,7 +34,7 @@ http.HandleFunc("/api/stream-token", func(w http.ResponseWriter, r *http.Request
 })
 ```
 
-Pass the token to `<hubfly-player token="…">` (`@hubfly/streams/player`) or
+Pass the token to `<aqs-player token="…">` (`@aqs/streams/player`) or
 append it as `?token=` to HLS and audio URLs. `Channel: "*"` covers every
 channel of the server; `IP` binds the token to an IPv4 address or CIDR. Tokens
 live at most 31 days (`MaxTokenLifetime`); a zero `Expires` means one hour.
@@ -46,7 +46,7 @@ refusal is `ErrPlaybackTokenRefused`.
 ## Webhooks
 
 ```go
-http.Handle("/hubfly/stream", streams.WebhookHandler(os.Getenv("HUBFLY_STREAM_WEBHOOK_SECRET"), streams.WebhookOptions{},
+http.Handle("/aqs/stream", streams.WebhookHandler(os.Getenv("AQS_STREAM_WEBHOOK_SECRET"), streams.WebhookOptions{},
 	func(r *http.Request, event streams.WebhookEvent) error {
 		switch event.Type {
 		case "channel.live", "channel.offline":
@@ -56,7 +56,7 @@ http.Handle("/hubfly/stream", streams.WebhookHandler(os.Getenv("HUBFLY_STREAM_WE
 	}))
 ```
 
-The handler reads at most 1 MB, verifies `HubFly-Signature` over the raw body
+The handler reads at most 1 MB, verifies `AQS-Signature` over the raw body
 (any `v1` may match; the timestamp must be within 5 minutes), and answers 204,
 400 or 500. To verify yourself, call
 `streams.VerifyWebhook(secret, rawBody, r.Header.Get(streams.SignatureHeader), streams.WebhookOptions{})`;
@@ -71,5 +71,5 @@ go vet ./... && go test ./...
 ```
 
 `testdata/playback.json` and `testdata/webhook-signatures.json` are byte copies
-of the shared vectors in `hubfly-stream/testdata`
-(`make -C hubfly-stream vectors-sync-check` compares them).
+of the shared vectors in `aqs-stream/testdata`
+(`make -C aqs-stream vectors-sync-check` compares them).

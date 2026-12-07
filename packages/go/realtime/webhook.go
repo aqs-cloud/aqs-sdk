@@ -11,19 +11,19 @@ import (
 )
 
 // WebhookError is a webhook that failed verification. Reason is one of missing_signature,
-// missing_hubfly_signature, bad_signature, timestamp_out_of_tolerance, unknown_key, bad_body.
+// missing_aqs_signature, bad_signature, timestamp_out_of_tolerance, unknown_key, bad_body.
 type WebhookError struct {
 	Reason string
 }
 
-func (e *WebhookError) Error() string { return "hubfly realtime webhook: " + e.Reason }
+func (e *WebhookError) Error() string { return "aqs realtime webhook: " + e.Reason }
 
 // WebhookFutureSkew is how far in the future a webhook signature timestamp may be.
 const WebhookFutureSkew = 60 * time.Second
 
 // WebhookOptions configure webhook verification.
 type WebhookOptions struct {
-	// Tolerance is the max age of the X-HubFly-Signature timestamp (default 5 minutes). The
+	// Tolerance is the max age of the X-AQS-Signature timestamp (default 5 minutes). The
 	// timestamp may be at most WebhookFutureSkew in the future.
 	Tolerance time.Duration
 	// AllowPusherSignature accepts requests that carry only X-Pusher-Signature (no replay
@@ -73,10 +73,10 @@ func (c *Client) VerifyWebhook(r *http.Request, opts *WebhookOptions) (*WebhookP
 	return c.VerifyWebhookBody(r.Header, body, opts)
 }
 
-// VerifyWebhookBody verifies a webhook and returns its payload. It requires X-HubFly-Signature
+// VerifyWebhookBody verifies a webhook and returns its payload. It requires X-AQS-Signature
 // (t=<unix>,v1=<hex> over "<t>.<body>", t within the tolerance) and also checks
 // X-Pusher-Signature (hex HMAC of the body) when present. Comparisons are constant-time.
-// Receivers should dedupe on X-HubFly-Delivery-Id.
+// Receivers should dedupe on X-AQS-Delivery-Id.
 func (c *Client) VerifyWebhookBody(header http.Header, body []byte, opts *WebhookOptions) (*WebhookPayload, error) {
 	if opts == nil {
 		opts = &WebhookOptions{}
@@ -89,14 +89,14 @@ func (c *Client) VerifyWebhookBody(header http.Header, body []byte, opts *Webhoo
 		}
 		secret = s
 	}
-	hub := header.Get("X-HubFly-Signature")
+	hub := header.Get("X-AQS-Signature")
 	pusher := strings.TrimSpace(header.Get("X-Pusher-Signature"))
 	if hub == "" {
 		if pusher == "" {
 			return nil, &WebhookError{"missing_signature"}
 		}
 		if !opts.AllowPusherSignature {
-			return nil, &WebhookError{"missing_hubfly_signature"}
+			return nil, &WebhookError{"missing_aqs_signature"}
 		}
 	} else {
 		var t string

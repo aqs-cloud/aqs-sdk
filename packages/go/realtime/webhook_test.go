@@ -16,8 +16,8 @@ func webhookHeaders(body string, ts int64, key, secret string) http.Header {
 	h.Set("Content-Type", "application/json")
 	h.Set("X-Pusher-Key", key)
 	h.Set("X-Pusher-Signature", refHMAC(secret, body))
-	h.Set("X-HubFly-Signature", "t="+strconv.FormatInt(ts, 10)+",v1="+refHMAC(secret, strconv.FormatInt(ts, 10)+"."+body))
-	h.Set("X-HubFly-Delivery-Id", "wd_1")
+	h.Set("X-AQS-Signature", "t="+strconv.FormatInt(ts, 10)+",v1="+refHMAC(secret, strconv.FormatInt(ts, 10)+"."+body))
+	h.Set("X-AQS-Delivery-Id", "wd_1")
 	return h
 }
 
@@ -57,8 +57,8 @@ func TestVerifyWebhook(t *testing.T) {
 	check("tolerance", webhookHeaders(body, now-1000, testKey, testSecret), body, &WebhookOptions{Tolerance: 2000 * time.Second}, "ok")
 	check("wrong secret", webhookHeaders(body, now, testKey, "other"), body, nil, "bad_signature")
 	pusherOnly := webhookHeaders(body, now, testKey, testSecret)
-	pusherOnly.Del("X-HubFly-Signature")
-	check("pusher only", pusherOnly, body, nil, "missing_hubfly_signature")
+	pusherOnly.Del("X-AQS-Signature")
+	check("pusher only", pusherOnly, body, nil, "missing_aqs_signature")
 	check("pusher only allowed", pusherOnly, body, &WebhookOptions{AllowPusherSignature: true}, "ok")
 	check("unsigned", http.Header{}, body, nil, "missing_signature")
 	badPusher := webhookHeaders(body, now, testKey, testSecret)
@@ -69,6 +69,6 @@ func TestVerifyWebhook(t *testing.T) {
 	check("extra key", rotated, body, &WebhookOptions{ExtraKeys: map[string]string{"rotatedkey0000000000": "rotated-secret"}}, "ok")
 	check("bad body", webhookHeaders("nope", now, testKey, testSecret), "nope", nil, "bad_body")
 	multi := webhookHeaders(body, now, testKey, testSecret)
-	multi.Set("X-HubFly-Signature", "t="+strconv.FormatInt(now, 10)+",v1="+strings.Repeat("0", 64)+",v1="+refHMAC(testSecret, strconv.FormatInt(now, 10)+"."+body))
+	multi.Set("X-AQS-Signature", "t="+strconv.FormatInt(now, 10)+",v1="+strings.Repeat("0", 64)+",v1="+refHMAC(testSecret, strconv.FormatInt(now, 10)+"."+body))
 	check("multiple v1", multi, body, nil, "ok")
 }
