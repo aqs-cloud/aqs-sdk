@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ANALYTICS_OPERATIONS, AnalyticsErrorCodes, HubflyApiError, HubflyClient } from '../src/index.js';
+import { ANALYTICS_OPERATIONS, AnalyticsErrorCodes, AqsApiError, AqsClient } from '../src/index.js';
 import type { AnalyticsOperationId } from '../src/index.js';
 
 interface Recorded {
@@ -30,7 +30,7 @@ function fakeClient(responder: Responder = () => ok({ sites: [] }), token: strin
     const { status = 200, body } = responder(recorded);
     return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  const client = new HubflyClient({ token: token ?? undefined, baseUrl: 'https://api.example.test', fetch: fetchImpl });
+  const client = new AqsClient({ token: token ?? undefined, baseUrl: 'https://api.example.test', fetch: fetchImpl });
   return { client, requests };
 }
 
@@ -38,7 +38,7 @@ const P = 'proj_1';
 const S = 'site_1';
 
 /** One call per operation: the operationId it must hit and how to make it. */
-function calls(client: HubflyClient): Array<[AnalyticsOperationId, () => Promise<unknown>]> {
+function calls(client: AqsClient): Array<[AnalyticsOperationId, () => Promise<unknown>]> {
   const a = client.analytics;
   return [
     ['getAnalyticsRegions', () => a.regions()],
@@ -164,16 +164,16 @@ describe('analytics module', () => {
       },
     }));
     const error = await client.analytics.sites.create(P, { source: 'external', domain: 'example.com' }).catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(HubflyApiError);
-    expect((error as HubflyApiError).statusCode).toBe(409);
-    expect((error as HubflyApiError).code).toBe('ANALYTICS_UNAVAILABLE');
-    expect((error as HubflyApiError).details).toEqual({ reason: 'disabled' });
+    expect(error).toBeInstanceOf(AqsApiError);
+    expect((error as AqsApiError).statusCode).toBe(409);
+    expect((error as AqsApiError).code).toBe('ANALYTICS_UNAVAILABLE');
+    expect((error as AqsApiError).details).toEqual({ reason: 'disabled' });
   });
 });
 
 // The operation table is generated from the Dashboard's openapi.json; when the
 // spec is next to this repo, check that the table still matches it.
-const specPath = process.env.OPENAPI_PATH ?? path.resolve(import.meta.dir, '../../../../hubfly-dashboard/openapi.json');
+const specPath = process.env.OPENAPI_PATH ?? path.resolve(import.meta.dir, '../../../../aqscloud-dashboard/openapi.json');
 const specHasAnalytics = fs.existsSync(specPath) && fs.readFileSync(specPath, 'utf8').includes('/analytics/sites/');
 describe.skipIf(!specHasAnalytics)('spec', () => {
   it('ANALYTICS_OPERATIONS matches openapi.json', () => {

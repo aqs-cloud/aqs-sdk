@@ -1,8 +1,8 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type { ApiResponse, Template } from '../types.js';
 
 export class TemplatesModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /**
    * List available application templates

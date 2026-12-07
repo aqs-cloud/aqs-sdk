@@ -1,5 +1,5 @@
 /**
- * Hubfly API Standard Meta object included in all responses
+ * AQS API Standard Meta object included in all responses
  */
 export interface ApiMeta {
   requestId: string;
@@ -7,7 +7,7 @@ export interface ApiMeta {
 }
 
 /**
- * Standard Hubfly API Successful Response Wrapper
+ * Standard AQS API Successful Response Wrapper
  */
 export interface ApiResponse<T> {
   ok: true;
@@ -16,7 +16,7 @@ export interface ApiResponse<T> {
 }
 
 /**
- * Hubfly API Error Payload
+ * AQS API Error Payload
  */
 export interface ApiErrorPayload {
   message: string;
@@ -27,7 +27,7 @@ export interface ApiErrorPayload {
 }
 
 /**
- * Standard Hubfly API Error Response Wrapper
+ * Standard AQS API Error Response Wrapper
  */
 export interface ApiErrorResponse {
   ok: false;
@@ -36,15 +36,15 @@ export interface ApiErrorResponse {
 }
 
 /**
- * Options for initializing HubflyClient
+ * Options for initializing AqsClient
  */
-export interface HubflyClientOptions {
+export interface AqsClientOptions {
   /**
-   * API Token / Bearer Token. Can also be set via HUBFLY_TOKEN env variable.
+   * API Token / Bearer Token. Can also be set via AQS_TOKEN env variable.
    */
   token?: string;
   /**
-   * Base URL for Hubfly API. Defaults to "https://api.hubfly.space"
+   * Base URL for AQS API. Defaults to "https://api.aqscloud.online"
    */
   baseUrl?: string;
   /**
@@ -566,7 +566,7 @@ export interface HibernationPreview {
 // ==========================================
 // Project Moves (transfers, region migration, history)
 // ==========================================
-// Shapes of hubfly-dashboard/shared/project-moves.ts. Region migration types
+// Shapes of aqscloud-dashboard/shared/project-moves.ts. Region migration types
 // join this section.
 
 export type ProjectJobKind =
