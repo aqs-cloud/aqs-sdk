@@ -38,11 +38,11 @@ function resolveOpenApiSpecPath(): string {
   if (process.env.OPENAPI_PATH) {
     return process.env.OPENAPI_PATH;
   }
-  const defaultPath = path.resolve(import.meta.dirname, '../../hubfly-dashboard/openapi.json');
+  const defaultPath = path.resolve(import.meta.dirname, '../../aqscloud-dashboard/openapi.json');
   if (fs.existsSync(defaultPath)) {
     return defaultPath;
   }
-  const cwdPath = path.resolve(process.cwd(), '../hubfly-dashboard/openapi.json');
+  const cwdPath = path.resolve(process.cwd(), '../aqscloud-dashboard/openapi.json');
   if (fs.existsSync(cwdPath)) {
     return cwdPath;
   }
@@ -210,7 +210,7 @@ function runVerification(): DiffReport {
 
 function printReport(report: DiffReport) {
   console.log('\n=============================================================');
-  console.log('         HUBFLY SDK & OPENAPI SPEC VERIFICATION PIPELINE       ');
+  console.log('         AQS SDK & OPENAPI SPEC VERIFICATION PIPELINE       ');
   console.log('=============================================================\n');
   console.log(`Timestamp:               ${report.timestamp}`);
   console.log(`Scope:                    ${report.scope === 'managed' ? 'Managed Services (/managed paths)' : report.scope === 'analytics' ? 'Web Analytics (/analytics paths)' : 'all operations'}`);
@@ -262,7 +262,7 @@ function printReport(report: DiffReport) {
   const hasDiffs = report.missingTsOperations.length > 0 || report.missingGoOperations.length > 0 || typeProblem;
 
   // A scope with no operations means the spec predates it (for example the
-  // primary hubfly-dashboard tree before Web Analytics); coverage would be a
+  // primary aqscloud-dashboard tree before Web Analytics); coverage would be a
   // vacuous 100%. Point OPENAPI_PATH at the tree that has the routes.
   const emptyScope = report.scope !== 'all' && report.totalOpenApiOperations === 0;
 

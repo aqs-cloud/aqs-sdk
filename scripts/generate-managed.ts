@@ -1,7 +1,7 @@
 /**
  * Generates the Managed Services (Databases + Realtime) and Web Analytics
  * types and operation tables of the TypeScript and Go SDKs from the
- * Dashboard's generated OpenAPI document (`hubfly-dashboard/openapi.json`,
+ * Dashboard's generated OpenAPI document (`aqscloud-dashboard/openapi.json`,
  * written by `make generate` there).
  *
  *   bun run scripts/generate-managed.ts          # (re)write the generated files
@@ -71,9 +71,9 @@ export function isAnalyticsPath(routePath: string): boolean {
 
 export function resolveOpenApiSpecPath(): string {
   if (process.env.OPENAPI_PATH) return process.env.OPENAPI_PATH;
-  const defaultPath = path.resolve(import.meta.dirname, '../../hubfly-dashboard/openapi.json');
+  const defaultPath = path.resolve(import.meta.dirname, '../../aqscloud-dashboard/openapi.json');
   if (fs.existsSync(defaultPath)) return defaultPath;
-  const cwdPath = path.resolve(process.cwd(), '../hubfly-dashboard/openapi.json');
+  const cwdPath = path.resolve(process.cwd(), '../aqscloud-dashboard/openapi.json');
   if (fs.existsSync(cwdPath)) return cwdPath;
   throw new Error(`OpenAPI spec not found at ${defaultPath} or ${cwdPath}. Set OPENAPI_PATH.`);
 }
@@ -702,7 +702,7 @@ export function renderTypeScript(ops: ManagedOperation[], model: Model, scope: G
   const out: string[] = [];
   const table = `${scope.tsPrefix.toUpperCase()}_OPERATIONS`;
   out.push(`// ${GENERATED_MARKER}`);
-  out.push(`// Source: hubfly-dashboard/openapi.json (${scope.title} API). Run \`make generate-managed\`.`);
+  out.push(`// Source: aqscloud-dashboard/openapi.json (${scope.title} API). Run \`make generate-managed\`.`);
   out.push('');
   const decls = [...model.decls.values()].sort((a, b) => a.name.localeCompare(b.name));
   for (const decl of decls) {
@@ -885,9 +885,9 @@ function goQueryType(param: QueryParam): string {
 export function renderGo(ops: ManagedOperation[], model: Model, scope: GeneratedScope = MANAGED_SCOPE): string {
   const out: string[] = [];
   out.push(`// ${GENERATED_MARKER}`);
-  out.push(`// Source: hubfly-dashboard/openapi.json (${scope.title} API). Run \`make generate-managed\`.`);
+  out.push(`// Source: aqscloud-dashboard/openapi.json (${scope.title} API). Run \`make generate-managed\`.`);
   out.push('');
-  out.push('package hubfly');
+  out.push('package aqs');
   out.push('');
   out.push('import (');
   out.push('\t"context"');
