@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 type ProjectMigrationMode string
 
