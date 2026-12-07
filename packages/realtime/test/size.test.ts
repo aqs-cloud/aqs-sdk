@@ -1,6 +1,6 @@
 /**
  * Size budget of the client core: the `.` entry, minified and gzipped, must stay within 8 KB,
- * and must not contain E2E code (it is loaded from `@hubfly/realtime/e2e` only when enabled).
+ * and must not contain E2E code (it is loaded from `@aqs/realtime/e2e` only when enabled).
  */
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
@@ -20,11 +20,11 @@ async function bundle(entry: string, external: string[] = []) {
 
 describe('bundle size', () => {
   test(`client core is <= ${LIMIT} bytes min+gzip and E2E-free`, async () => {
-    const core = await bundle('src/index.ts', ['@hubfly/realtime/e2e']);
+    const core = await bundle('src/index.ts', ['@aqs/realtime/e2e']);
     console.log(`client core: ${core.min} B minified, ${core.gzip} B min+gzip (limit ${LIMIT})`);
     expect(core.gzip).toBeLessThanOrEqual(LIMIT);
     // E2E arrives through a lazy import of the package's own ./e2e entry ...
-    expect(core.code).toContain('import("@hubfly/realtime/e2e")');
+    expect(core.code).toContain('import("@aqs/realtime/e2e")');
     // ... so no cipher, hash or envelope code is in the core (literals survive minification).
     for (const marker of E2E_MARKERS) {
       expect({ marker, found: core.code.includes(marker) }).toEqual({ marker, found: false });

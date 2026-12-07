@@ -12,7 +12,7 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@hubfly/realtime/e2e": ["./src/e2e/index.ts"]
+      "@aqs/realtime/e2e": ["./src/e2e/index.ts"]
     }
   },
   "include": ["src/**/*"]

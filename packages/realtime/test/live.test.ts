@@ -1,26 +1,26 @@
 /**
- * Live tests against a running HubFly Realtime instance or `rt-devserver`
- * (hubfly-realtime/cmd/rt-devserver). Skipped unless these are set:
+ * Live tests against a running AQS Realtime instance or `rt-devserver`
+ * (aqs-realtime/cmd/rt-devserver). Skipped unless these are set:
  *
- *   HUBFLY_REALTIME_TEST_URL      http://127.0.0.1:6001 (or https://<host>)
- *   HUBFLY_REALTIME_TEST_APP_ID   an app with client events on, history kept (memory or durable),
+ *   AQS_REALTIME_TEST_URL      http://127.0.0.1:6001 (or https://<host>)
+ *   AQS_REALTIME_TEST_APP_ID   an app with client events on, history kept (memory or durable),
  *                                 the offline queue on and a detach TTL of at least 10 s
- *   HUBFLY_REALTIME_TEST_KEY      and the `optional` (or `off`) encryption policy
- *   HUBFLY_REALTIME_TEST_SECRET
+ *   AQS_REALTIME_TEST_KEY      and the `optional` (or `off`) encryption policy
+ *   AQS_REALTIME_TEST_SECRET
  *
  * Optional, for the `required` encryption policy block (same instance):
  *
- *   HUBFLY_REALTIME_TEST_REQUIRED_APP_ID / _KEY / _SECRET   an app with `encryption: required`
+ *   AQS_REALTIME_TEST_REQUIRED_APP_ID / _KEY / _SECRET   an app with `encryption: required`
  *                                                          and client events on
  *
- * Optional: HUBFLY_REALTIME_TEST_RESTART, a shell command that restarts the instance (SIGTERM,
+ * Optional: AQS_REALTIME_TEST_RESTART, a shell command that restarts the instance (SIGTERM,
  * same address and data directory) and returns once it is ready, for the planned-restart test.
  *
  * The apps must allow connections without an Origin header (empty `allowed_origins`). E2E
  * master keys are generated here; the instance never sees them. Run:
  *
- *   HUBFLY_REALTIME_TEST_URL=http://127.0.0.1:6001 HUBFLY_REALTIME_TEST_APP_ID=1000001 \
- *   HUBFLY_REALTIME_TEST_KEY=… HUBFLY_REALTIME_TEST_SECRET=… bun test test/live.test.ts
+ *   AQS_REALTIME_TEST_URL=http://127.0.0.1:6001 AQS_REALTIME_TEST_APP_ID=1000001 \
+ *   AQS_REALTIME_TEST_KEY=… AQS_REALTIME_TEST_SECRET=… bun test test/live.test.ts
  *
  * Webhooks are not covered: the instance only delivers them to public https URLs.
  */
@@ -32,12 +32,12 @@ import { RealtimeApiError, RealtimeServer, type RealtimeServerOptions, type Real
 import { once, sleep } from './fake-server';
 
 const env = process.env;
-const URL_ = env.HUBFLY_REALTIME_TEST_URL ?? '';
-const MAIN = { appId: env.HUBFLY_REALTIME_TEST_APP_ID ?? '', key: env.HUBFLY_REALTIME_TEST_KEY ?? '', secret: env.HUBFLY_REALTIME_TEST_SECRET ?? '' };
+const URL_ = env.AQS_REALTIME_TEST_URL ?? '';
+const MAIN = { appId: env.AQS_REALTIME_TEST_APP_ID ?? '', key: env.AQS_REALTIME_TEST_KEY ?? '', secret: env.AQS_REALTIME_TEST_SECRET ?? '' };
 const REQUIRED = {
-  appId: env.HUBFLY_REALTIME_TEST_REQUIRED_APP_ID ?? '',
-  key: env.HUBFLY_REALTIME_TEST_REQUIRED_KEY ?? '',
-  secret: env.HUBFLY_REALTIME_TEST_REQUIRED_SECRET ?? '',
+  appId: env.AQS_REALTIME_TEST_REQUIRED_APP_ID ?? '',
+  key: env.AQS_REALTIME_TEST_REQUIRED_KEY ?? '',
+  secret: env.AQS_REALTIME_TEST_REQUIRED_SECRET ?? '',
 };
 const enabled = !!(URL_ && MAIN.appId && MAIN.key && MAIN.secret);
 // Live round trips wait for throttled engine events (subscription counts: at most 1/s).
@@ -100,7 +100,7 @@ async function subscribers(s: RealtimeServer, name: string, n: number) {
 
 /**
  * A WebSocket proxy that serves only the Pusher path (`/app/{key}`) and answers 404 for
- * `/hubfly/v1/…`, like an older server or a proxy that does not know the HubFly path.
+ * `/aqs/v1/…`, like an older server or a proxy that does not know the AQS path.
  */
 function pusherOnlyProxy(target: string): { url: string; paths: string[] } {
   type D = { path: string; up?: WebSocket; queue: string[] };
@@ -163,17 +163,17 @@ afterAll(() => {
 });
 
 describe.skipIf(!enabled)('live: connection', () => {
-  test('connect resolves with the socket id over the HubFly socket; status endpoints see it', async () => {
+  test('connect resolves with the socket id over the AQS socket; status endpoints see it', async () => {
     const rt = client({ e2e: false });
     const connected = once(rt, 'connected', 5000);
     const { id, socketId } = await rt.connect();
     expect(id).toMatch(/^[1-9]\d{9}\.[1-9]\d{9}$/);
     expect(id).toBe(socketId);
-    expect(rt.hubfly).toBe(true);
+    expect(rt.aqs).toBe(true);
     expect(rt.state).toBe('connected');
     expect(await connected).toEqual({ id, resumed: false });
     const s = server();
-    expect(await s.connectionStatus(id)).toMatchObject({ socket_id: id, online: true, state: 'connected', protocol: 'hubfly' });
+    expect(await s.connectionStatus(id)).toMatchObject({ socket_id: id, online: true, state: 'connected', protocol: 'aqs' });
     expect(await s.isOnline('1000000001.1000000001')).toBe(false);
   });
 
@@ -192,7 +192,7 @@ describe.skipIf(!enabled)('live: connection', () => {
     // The engine only saw the envelope; the client acknowledged after its handler ran.
     await until(async () => (await s.messageReceipt(sent.message_id))?.targets[0].status === 'acked', 'the ack');
     const receipt = await s.messageReceipt(sent.message_id);
-    expect(receipt).toMatchObject({ message_id: sent.message_id, event: 'hubfly.e2e', targets: [{ socket_id: socketId, status: 'acked' }] });
+    expect(receipt).toMatchObject({ message_id: sent.message_id, event: 'aqs.e2e', targets: [{ socket_id: socketId, status: 'acked' }] });
   });
 
   test('acks are sent after async handlers settle', async () => {
@@ -227,7 +227,7 @@ describe.skipIf(!enabled)('live: connection', () => {
     expect(gotB[0].meta).toMatchObject({ kind: 'direct', encrypted: true });
   });
 
-  test('a server "disconnect" (4200) resumes the session: same id, hubfly:resumed, channel replay without gaps', async () => {
+  test('a server "disconnect" (4200) resumes the session: same id, aqs:resumed, channel replay without gaps', async () => {
     const rt = client({ e2e: false });
     const { id: first } = await rt.connect();
     const name = `live-reconnect-${run}`;
@@ -283,12 +283,12 @@ describe.skipIf(!enabled)('live: connection', () => {
     expect((await s.messageReceipt(dm.message_id))!.targets[0].status).toBe('buffered');
     await sleep(300);
     expect(rt.state).toBe('reconnecting');
-    // The network comes back: the client resumes the HubFly session (not the Pusher fallback).
+    // The network comes back: the client resumes the AQS session (not the Pusher fallback).
     const connected = once(rt, 'connected', 10_000);
     const resumed = once(rt, 'resumed', 10_000);
     gate.open = true;
     expect(await connected).toEqual({ id, resumed: true });
-    expect(rt.hubfly).toBe(true);
+    expect(rt.aqs).toBe(true);
     expect(await resumed).toMatchObject({ messages: { replayed: 2, dropped: 0 }, channels: { [name]: { status: 'recovered' } } });
     await until(() => direct.length === 1 && notes.length === 1 && ticks.length === 1, 'the buffered messages');
     expect(direct[0]).toMatchObject({ data: { n: 1 }, meta: { kind: 'direct', encrypted: true, id: dm.message_id } });
@@ -296,9 +296,9 @@ describe.skipIf(!enabled)('live: connection', () => {
     expect(ticks[0].data).toEqual({ n: 3 });
     await until(async () => (await s.messageReceipt(dm.message_id))!.targets[0].status === 'acked', 'the direct ack');
     await until(async () => (await s.messageReceipt(note.message_id))!.targets[0].status === 'acked', 'the user ack');
-    // Every attempt went to the HubFly path (no Pusher fallback while the session was resumable).
+    // Every attempt went to the AQS path (no Pusher fallback while the session was resumable).
     expect(gate.urls.length).toBeGreaterThan(2);
-    expect(gate.urls.every((u) => new URL(u).pathname.startsWith('/hubfly/v1/app/'))).toBe(true);
+    expect(gate.urls.every((u) => new URL(u).pathname.startsWith('/aqs/v1/app/'))).toBe(true);
     // The sign-in survived: user messages still arrive without a new sign-in.
     await s.toUser(user.id).send('note', { n: 4 });
     await until(() => notes.length === 2, 'a live user message');
@@ -380,12 +380,12 @@ describe.skipIf(!enabled)('live: connection', () => {
     await until(() => got.length === 1, 'the live message');
   });
 
-  test('falls back to the Pusher socket when the HubFly path is unavailable', async () => {
+  test('falls back to the Pusher socket when the AQS path is unavailable', async () => {
     const proxy = pusherOnlyProxy(URL_);
     const rt = client({ url: proxy.url, e2e: false });
     const { id } = await rt.connect();
-    expect(rt.hubfly).toBe(false);
-    expect(proxy.paths.some((p) => p.startsWith('/hubfly/v1/app/'))).toBe(true);
+    expect(rt.aqs).toBe(false);
+    expect(proxy.paths.some((p) => p.startsWith('/aqs/v1/app/'))).toBe(true);
     expect(proxy.paths.at(-1)).toBe(`/app/${MAIN.key}`);
     const s = server();
     expect((await s.connectionStatus(id)).protocol).toBe('pusher');
@@ -395,7 +395,7 @@ describe.skipIf(!enabled)('live: connection', () => {
     const direct = collect(rt, 'hello');
     await s.send(id, 'hello', 'there', { ack: true });
     await until(() => events.length === 1 && direct.length === 1, 'channel and direct messages');
-    // The Pusher socket carries no HubFly metadata (ids, kinds, offsets).
+    // The Pusher socket carries no AQS metadata (ids, kinds, offsets).
     expect(events[0].data).toEqual({ ok: 1 });
     expect(events[0].meta.id).toBeUndefined();
     expect(direct[0].data).toBe('there');
@@ -405,7 +405,7 @@ describe.skipIf(!enabled)('live: connection', () => {
   test('transport: "pusher" works with E2E direct messages and encrypted channels', async () => {
     const rt = client({ transport: 'pusher' });
     const { id } = await rt.connect();
-    expect(rt.hubfly).toBe(false);
+    expect(rt.aqs).toBe(false);
     expect(id).toContain('~');
     const s = server();
     const direct = collect(rt, 'secret');
@@ -529,7 +529,7 @@ describe.skipIf(!enabled)('live: channels', () => {
     expect(echo.length).toBe(0); // not echoed to the sender
     // The engine stored and relayed only the envelope (history keeps client events).
     const raw = await server().history(name, { raw: true });
-    expect(raw.messages.at(-1)).toMatchObject({ event: 'client-hubfly.e2e', user_id: 'u_b' });
+    expect(raw.messages.at(-1)).toMatchObject({ event: 'client-aqs.e2e', user_id: 'u_b' });
     expect((await server().history(name)).messages.at(-1)).toMatchObject({ event: 'client-typing', data: { on: true }, encrypted: true });
 
     const left = once(ca, 'pusher:member_removed', 5000);
@@ -618,7 +618,7 @@ describe.skipIf(!enabled)('live: channels', () => {
     await until(() => got.length === 1, 'the sealed publish');
     expect(got[0]).toMatchObject({ data: { id: 7 }, meta: { encrypted: true } });
     const raw = await s.history(name, { raw: true });
-    expect(raw.messages.at(-1)!.event).toBe('hubfly.e2e');
+    expect(raw.messages.at(-1)!.event).toBe('aqs.e2e');
     expect((await s.history(name)).messages.at(-1)).toMatchObject({ event: 'order.updated', data: { id: 7 }, encrypted: true });
   });
 });
@@ -644,7 +644,7 @@ describe.skipIf(!enabled)('live: users', () => {
     expect(res.results).toEqual([{ id: `u_${run}`, user_id: `u_${run}`, status: 'delivered', connections: 2, message_id: res.message_id }]);
     await until(() => got1.length === 1 && errors2.length === 1, 'the user message');
     expect(got1[0]).toMatchObject({ data: { text: 'Hi' }, meta: { kind: 'user', encrypted: true, id: res.message_id, channel: `#server-to-user-u_${run}` } });
-    expect(errors2[0].data).toEqual({ reason: 'e2e_disabled', context: `#server-to-user-u_${run}`, event: 'hubfly.e2e', channel: `#server-to-user-u_${run}` });
+    expect(errors2[0].data).toEqual({ reason: 'e2e_disabled', context: `#server-to-user-u_${run}`, event: 'aqs.e2e', channel: `#server-to-user-u_${run}` });
     await until(async () => (await s.messageReceipt(res.message_id))!.targets.some((t) => t.status === 'acked'), 'the ack');
     const receipt = await s.messageReceipt(res.message_id);
     expect(receipt!.targets.find((t) => t.socket_id === a1.socketId)).toMatchObject({ user_id: `u_${run}`, status: 'acked' });
@@ -734,7 +734,7 @@ describe.skipIf(!enabled)('live: users', () => {
       wsPort: Number(u.port || 80),
       forceTLS: false,
       enabledTransports: ['ws'],
-      cluster: 'hubfly',
+      cluster: 'aqs',
       disableStats: true,
       channelAuthorization: {
         customHandler: (p: { socketId: string; channelName: string }, cb: (e: unknown, a: unknown) => void) =>
@@ -870,10 +870,10 @@ describe.skipIf(!requiredEnabled)('live: encryption policy "required"', () => {
   });
 });
 
-// Planned restart (SIGTERM drain) of the server: needs HUBFLY_REALTIME_TEST_RESTART, a command that
+// Planned restart (SIGTERM drain) of the server: needs AQS_REALTIME_TEST_RESTART, a command that
 // restarts the instance on the same address with the same data directory and returns once it is
 // ready (e.g. rt-devserver -data-dir … restarted with SIGTERM). Runs last.
-const RESTART = env.HUBFLY_REALTIME_TEST_RESTART ?? '';
+const RESTART = env.AQS_REALTIME_TEST_RESTART ?? '';
 
 describe.skipIf(!enabled || !RESTART)('live: planned restart', () => {
   test('sessions, sign-ins, receipts and offline queues survive a planned restart', async () => {
@@ -896,12 +896,12 @@ describe.skipIf(!enabled || !RESTART)('live: planned restart', () => {
     const connected = once(rt, 'connected', 20_000);
     const resumed = once(rt, 'resumed', 20_000);
     const proc = Bun.spawn(['sh', '-c', RESTART], { stdout: 'ignore', stderr: 'inherit' });
-    // The draining server asks the client to reconnect (hubfly:reconnect → 4200).
+    // The draining server asks the client to reconnect (aqs:reconnect → 4200).
     expect((await reconnect).code).toBe(4200);
     expect(await proc.exited).toBe(0);
     expect(await connected).toEqual({ id, resumed: true });
     await resumed;
-    expect(rt.hubfly).toBe(true);
+    expect(rt.aqs).toBe(true);
 
     // Receipts and the offline queue were persisted.
     expect((await s.messageReceipt(acked.message_id))!.targets[0].status).toBe('acked');
@@ -962,7 +962,7 @@ describe.skipIf(!enabled)('live: plaintext in E2E contexts (security review H3)'
     expect(laxErrors).toEqual([]);
 
     // The server SDK flags the injected event in history the same way.
-    const h = (await s.history(name)).messages.filter((m) => m.event === 'order.paid' || m.event === 'hubfly.e2e');
+    const h = (await s.history(name)).messages.filter((m) => m.event === 'order.paid' || m.event === 'aqs.e2e');
     expect(h.map((m) => m.e2e_error ?? m.data)).toEqual(['plaintext', { amount: 10 }]);
   });
 });

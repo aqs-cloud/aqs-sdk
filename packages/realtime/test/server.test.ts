@@ -35,7 +35,7 @@ const E2E_ID = V.connection_ids[0].id as string;
 
 function server(extra: Partial<RealtimeServerOptions> = {}, handler?: Parameters<typeof fakeFetch>[0]) {
   const ff = fakeFetch(handler);
-  const rt = new RealtimeServer({ url: 'https://blue-river.rt.hubfly.app', appId: '1000001', key: KEY, secret: SECRET, fetch: ff.fetch, ...extra });
+  const rt = new RealtimeServer({ url: 'https://blue-river.rt.aqs.cloud', appId: '1000001', key: KEY, secret: SECRET, fetch: ff.fetch, ...extra });
   return { rt, calls: ff.calls };
 }
 
@@ -155,11 +155,11 @@ describe('Pusher endpoints', () => {
     await rt.trigger('orders', 'order.updated', { id: 1 });
     await rt.trigger('orders', 'forced', 2, { encrypt: true });
     const sealed = calls[0].json;
-    expect(sealed.name).toBe('hubfly.e2e');
+    expect(sealed.name).toBe('aqs.e2e');
     const msg = decryptV1(deriveKey('private-orders', masters[0].key), sealed.data);
     expect(msg).toMatchObject({ kid: 'k1', e: 'order.updated', d: { id: 1 }, to: 'private-orders' });
     expect(calls[1].json).toMatchObject({ name: 'order.updated', data: '{"id":1}' });
-    expect(calls[2].json.name).toBe('hubfly.e2e');
+    expect(calls[2].json.name).toBe('aqs.e2e');
   });
 
   test('triggerBatch, channel info, users, terminate', async () => {
@@ -186,18 +186,18 @@ describe('Pusher endpoints', () => {
     const { rt } = server();
     expect(await errorOf(() => rt.trigger('bad channel', 'x', 1))).toBeInstanceOf(TypeError);
     expect(await errorOf(() => rt.trigger('ok', 'pusher:internal', 1))).toBeInstanceOf(TypeError);
-    expect(await errorOf(() => rt.trigger('ok', 'hubfly:x', 1))).toBeInstanceOf(TypeError);
+    expect(await errorOf(() => rt.trigger('ok', 'aqs:x', 1))).toBeInstanceOf(TypeError);
     expect(await errorOf(() => rt.channelInfo('#server-to-user-u1'))).toBeInstanceOf(TypeError);
     expect(await errorOf(() => rt.channelInfo('a/b'))).toBeInstanceOf(TypeError);
     expect(await errorOf(() => rt.trigger([], 'x', 1))).toBeInstanceOf(TypeError);
   });
 });
 
-describe('HubFly endpoints', () => {
+describe('AQS endpoints', () => {
   test('publish with idempotency key and positions', async () => {
     const { rt, calls } = server({}, () => ({ body: { message_id: 'mid', channels: { orders: { epoch: 'e7k2m9', offset: 43 } } } }));
     const res = await rt.channel('orders').publish('order.updated', { id: 1 }, { messageId: 'order-1-v2', socketId: SOCKET });
-    expect(calls[0].path).toBe('/apps/1000001/hubfly/v1/publish');
+    expect(calls[0].path).toBe('/apps/1000001/aqs/v1/publish');
     expect(calls[0].json).toEqual({ channels: ['orders'], event: 'order.updated', data: { id: 1 }, message_id: 'order-1-v2', socket_id: SOCKET });
     expect(res).toEqual({ message_id: 'order-1-v2', channels: { orders: { epoch: 'e7k2m9', offset: 43 } } });
     await rt.publish(['a', 'b'], 'x', 1);
@@ -232,7 +232,7 @@ describe('HubFly endpoints', () => {
     const plain = calls.find((c) => c.json.socket_ids.length === 2)!.json;
     expect(plain).toEqual({ socket_ids: plainIds, event: 'order.updated', data: { orderId: 'o_9' }, message_id: 'send-1.0', ack: true });
     const sealed = calls.find((c) => c.json.socket_ids[0] === SOCKET)!.json;
-    expect(sealed.event).toBe('hubfly.e2e');
+    expect(sealed.event).toBe('aqs.e2e');
     expect(sealed.message_id).toBe('send-1.1');
     const msg = decryptV1(fromBase64Url(V.connection_ids[0].key), sealed.data);
     expect(msg).toMatchObject({ kid: 'c', e: 'order.updated', d: { orderId: 'o_9' }, to: `#direct-${SOCKET}`, m: 'send-1.1' });
@@ -266,11 +266,11 @@ describe('HubFly endpoints', () => {
     expect(calls.length).toBe(2);
     for (const c of calls) {
       const user = c.json.user_ids[0];
-      expect(c.json.event).toBe('hubfly.e2e');
+      expect(c.json.event).toBe('aqs.e2e');
       const ctx = `#server-to-user-${user}`;
       const e2e = createClientE2E();
       e2e.keys(ctx, [{ kid: 'k1', key: toBase64(deriveKey(ctx, masters[0].key)) }]);
-      expect(e2e.open(ctx, 'hubfly.e2e', c.json.data)).toEqual(['notice', { text: 'Hi' }]);
+      expect(e2e.open(ctx, 'aqs.e2e', c.json.data)).toEqual(['notice', { text: 'Hi' }]);
     }
     expect(res.results.map((r) => r.id).sort()).toEqual(['u_42', 'u_43']);
     await rt.toUser('u_42').send('plain', 1, { encrypt: false });
@@ -296,12 +296,12 @@ describe('HubFly endpoints', () => {
       return { body: { message_id: 'm_1', created_at: 'now', event: 'x', targets: [] } };
     });
     expect(await rt.isOnline(E2E_ID)).toBe(true);
-    expect(calls[0].path).toBe(`/apps/1000001/hubfly/v1/connections/${SOCKET}`);
+    expect(calls[0].path).toBe(`/apps/1000001/aqs/v1/connections/${SOCKET}`);
     expect(await rt.connectionStatus('1111111111.1111111111')).toEqual({ socket_id: '1111111111.1111111111', online: false });
     expect(await rt.terminate(E2E_ID)).toEqual({ terminated: true });
     expect(calls[2].json).toEqual({ mode: 'terminate' });
     await rt.connection(E2E_ID).terminate({ mode: 'disconnect' });
-    expect(calls[3]).toMatchObject({ method: 'POST', path: `/apps/1000001/hubfly/v1/connections/${SOCKET}/terminate`, json: { mode: 'disconnect' } });
+    expect(calls[3]).toMatchObject({ method: 'POST', path: `/apps/1000001/aqs/v1/connections/${SOCKET}/terminate`, json: { mode: 'disconnect' } });
     expect(String(await errorOf(() => rt.terminate(E2E_ID, { mode: 'close' as 'terminate' })))).toContain('mode');
     expect((await rt.toUser('u_1').status()).connections).toBe(2);
     expect(await rt.userStatus('u_gone')).toEqual({ user_id: 'u_gone', online: false, connections: 0, socket_ids: [] });
@@ -323,7 +323,7 @@ describe('HubFly endpoints', () => {
         gap: false,
         messages: [
           { offset: 1, event: 'order.updated', data: V.pusher[0].envelope, message_id: 'a', published_at: 't' },
-          { offset: 2, event: 'client-hubfly.e2e', data: v1, message_id: 'b', published_at: 't' },
+          { offset: 2, event: 'client-aqs.e2e', data: v1, message_id: 'b', published_at: 't' },
           { offset: 3, event: 'order.updated', data: '{"nonce":"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcY","ciphertext":"AgMEBQYHCAkKCwwNDg8QEQ=="}', message_id: 'c', published_at: 't' },
         ],
       },
@@ -403,13 +403,13 @@ describe('authorization', () => {
     const res = await rt.authorizeChannel(SOCKET, 'private-encrypted-orders');
     expect(res.auth).toBe(`${KEY}:${hmacHex(SECRET, `${SOCKET}:private-encrypted-orders`)}`);
     expect(res.shared_secret).toBe(V.derive[0].key);
-    expect(res.hubfly).toEqual({ keys: [{ kid: 'k1', key: V.derive[0].key }, { kid: 'k0', key: V.derive[1].key }] });
+    expect(res.aqs).toEqual({ keys: [{ kid: 'k1', key: V.derive[0].key }, { kid: 'k0', key: V.derive[1].key }] });
     // Other private/presence channels get keys (so clients accept only envelopes) with fullE2E only.
     const priv = await rt.authorizeChannel(SOCKET, 'private-orders');
     expect(priv.shared_secret).toBeUndefined();
-    expect(priv.hubfly).toBeUndefined();
+    expect(priv.aqs).toBeUndefined();
     const full = await server({ encryptionKeys: KEYS, fullE2E: true }).rt.authorizeChannel(SOCKET, 'private-orders');
-    expect(full.hubfly!.keys[0]).toEqual({ kid: 'k1', key: toBase64(deriveKey('private-orders', masters[0].key)) });
+    expect(full.aqs!.keys[0]).toEqual({ kid: 'k1', key: toBase64(deriveKey('private-orders', masters[0].key)) });
     expect(String(await errorOf(() => server().rt.authorizeChannel(SOCKET, 'private-encrypted-orders')))).toContain('encryptionKeys');
   });
 
@@ -421,7 +421,7 @@ describe('authorization', () => {
     expect(cd.user_info.v).toBe(1);
     expect(res.auth).toBe(`${KEY}:${hmacHex(SECRET, `${SOCKET}:presence-room-1:${res.channel_data}`)}`);
     const e2e = createClientE2E();
-    e2e.keys('presence-room-1', res.hubfly!.keys);
+    e2e.keys('presence-room-1', res.aqs!.keys);
     expect(e2e.info('presence-room-1', 'u_42', cd.user_info)).toEqual({ name: 'Ann' });
     const plain = await server({ encryptionKeys: KEYS }).rt.authorizeChannel(SOCKET, 'presence-room-1', { user_id: 'u_42', user_info: { name: 'Ann' } });
     expect(JSON.parse(plain.channel_data!).user_info).toEqual({ name: 'Ann' });
@@ -439,12 +439,12 @@ describe('authorization', () => {
     const inner = decryptV1(deriveKey('#server-to-user-u_42', masters[0].key), ud.user_info);
     expect(inner).toMatchObject({ e: 'signin.user_info', d: { name: 'Ann' }, to: '#server-to-user-u_42', m: 'u_42' });
     const e2e = createClientE2E();
-    e2e.keys('#server-to-user-u_42', res.hubfly!.keys);
+    e2e.keys('#server-to-user-u_42', res.aqs!.keys);
     expect(e2e.info('#server-to-user-u_42', 'u_42', ud.user_info)).toEqual({ name: 'Ann' });
     expect(() => e2e.info('#server-to-user-u_42', 'u_7', ud.user_info)).toThrow('bad_event');
     // A sealed presence user_info is not accepted as sign-in user_info (and vice versa).
     const pres = await rt.authorizeChannel(SOCKET, 'presence-room-1', { user_id: 'u_42', user_info: { name: 'Ann' } });
-    e2e.keys('presence-room-1', pres.hubfly!.keys);
+    e2e.keys('presence-room-1', pres.aqs!.keys);
     expect(() => e2e.info('presence-room-1', 'u_42', ud.user_info)).toThrow('decrypt_failed');
     // Absent user_info stays absent; without fullE2E it stays plaintext.
     expect((await rt.authenticateUser(SOCKET, { id: 'u_42' })).user_data).toBe('{"id":"u_42"}');
@@ -469,7 +469,7 @@ describe('authorization', () => {
     const res = await rt.authenticateUser(SOCKET, { id: 'u_42', user_info: { name: 'Ann' } });
     expect(res.user_data).toBe('{"id":"u_42","user_info":{"name":"Ann"}}');
     expect(res.auth).toBe(`${KEY}:${hmacHex(SECRET, `${SOCKET}::user::${res.user_data}`)}`);
-    expect(res.hubfly!.keys).toEqual([
+    expect(res.aqs!.keys).toEqual([
       { kid: 'k1', key: V.derive[3].key },
       { kid: 'k0', key: toBase64(deriveKey('#server-to-user-u_42', masters[1].key)) },
     ]);
@@ -498,7 +498,7 @@ describe('authHandler', () => {
     const body = await res.json();
     expect(body.auth).toBe(`${KEY}:${hmacHex(SECRET, `${SOCKET}:private-encrypted-orders`)}`);
     expect(body.shared_secret).toBe(V.derive[0].key);
-    expect(body.hubfly.keys.length).toBe(2);
+    expect(body.aqs.keys.length).toBe(2);
   });
 
   test('presence channel data comes from getUser', async () => {
@@ -546,8 +546,8 @@ describe('verifyWebhook', () => {
     'Content-Type': 'application/json',
     'X-Pusher-Key': key,
     'X-Pusher-Signature': hmacHex(secret, b),
-    'X-HubFly-Signature': `t=${t},v1=${hmacHex(secret, `${t}.${b}`)}`,
-    'X-HubFly-Delivery-Id': 'wd_1',
+    'X-AQS-Signature': `t=${t},v1=${hmacHex(secret, `${t}.${b}`)}`,
+    'X-AQS-Delivery-Id': 'wd_1',
   });
   const rt = () => server({ now: () => NOW * 1000 }).rt;
 
@@ -572,8 +572,8 @@ describe('verifyWebhook', () => {
     expect(await reason({ headers: headers(body, NOW + 61), body })).toBe('timestamp_out_of_tolerance');
     expect(await reason({ headers: headers(body, NOW + 1000), body }, { toleranceSeconds: 2000 })).toBe('timestamp_out_of_tolerance');
     expect(await reason({ headers: headers(body, NOW, 'other-secret'), body })).toBe('bad_signature');
-    const { 'X-HubFly-Signature': _drop, ...pusherOnly } = headers();
-    expect(await reason({ headers: pusherOnly, body })).toBe('missing_hubfly_signature');
+    const { 'X-AQS-Signature': _drop, ...pusherOnly } = headers();
+    expect(await reason({ headers: pusherOnly, body })).toBe('missing_aqs_signature');
     expect((await r.verifyWebhook({ headers: pusherOnly, body }, { allowPusherSignature: true })).events.length).toBe(1);
     expect(await reason({ headers: {}, body })).toBe('missing_signature');
     const wrongPusher = { ...headers(), 'X-Pusher-Signature': hmacHex('x', body) };
@@ -585,7 +585,7 @@ describe('verifyWebhook', () => {
       })).events.length,
     ).toBe(1);
     expect(await reason({ headers: headers('nope'), body: 'nope' })).toBe('bad_body');
-    const multi = { ...headers(), 'X-HubFly-Signature': `t=${NOW},v1=${'0'.repeat(64)},v1=${hmacHex(SECRET, `${NOW}.${body}`)}` };
+    const multi = { ...headers(), 'X-AQS-Signature': `t=${NOW},v1=${'0'.repeat(64)},v1=${hmacHex(SECRET, `${NOW}.${body}`)}` };
     expect((await r.verifyWebhook({ headers: multi, body })).events.length).toBe(1);
   });
 });
@@ -593,7 +593,7 @@ describe('verifyWebhook', () => {
 describe('construction and fromEnv', () => {
   test('url normalization and validation', () => {
     const base = { appId: '1', key: 'k', secret: 's' };
-    expect(new RealtimeServer({ ...base, url: 'wss://a.rt.hubfly.app/' }).url).toBe('https://a.rt.hubfly.app');
+    expect(new RealtimeServer({ ...base, url: 'wss://a.rt.aqs.cloud/' }).url).toBe('https://a.rt.aqs.cloud');
     expect(new RealtimeServer({ ...base, url: 'http://127.0.0.1:6001' }).url).toBe('http://127.0.0.1:6001');
     expect(() => new RealtimeServer({ ...base, url: 'ftp://x' })).toThrow();
     expect(() => new RealtimeServer({ ...base, url: 'nope' })).toThrow();
@@ -605,29 +605,29 @@ describe('construction and fromEnv', () => {
 
   test('canonical names', () => {
     const rt = RealtimeServer.fromEnv({
-      HUBFLY_REALTIME_URL: 'https://blue.rt.hubfly.app',
-      HUBFLY_REALTIME_APP_ID: '1000001',
-      HUBFLY_REALTIME_KEY: KEY,
-      HUBFLY_REALTIME_SECRET: SECRET,
-      HUBFLY_REALTIME_E2E_KEYS: KEYS,
+      AQS_REALTIME_URL: 'https://blue.rt.aqs.cloud',
+      AQS_REALTIME_APP_ID: '1000001',
+      AQS_REALTIME_KEY: KEY,
+      AQS_REALTIME_SECRET: SECRET,
+      AQS_REALTIME_E2E_KEYS: KEYS,
     });
-    expect([rt.url, rt.appId, rt.key, rt.encryption]).toEqual(['https://blue.rt.hubfly.app', '1000001', KEY, true]);
+    expect([rt.url, rt.appId, rt.key, rt.encryption]).toEqual(['https://blue.rt.aqs.cloud', '1000001', KEY, true]);
   });
 
   test('Laravel/Pusher fallbacks and overrides', () => {
     const rt = RealtimeServer.fromEnv(
-      { PUSHER_HOST: 'blue.rt.hubfly.app', PUSHER_PORT: '443', PUSHER_SCHEME: 'https', PUSHER_APP_ID: '7', PUSHER_APP_KEY: 'pk', PUSHER_APP_SECRET: 'ps' },
+      { PUSHER_HOST: 'blue.rt.aqs.cloud', PUSHER_PORT: '443', PUSHER_SCHEME: 'https', PUSHER_APP_ID: '7', PUSHER_APP_KEY: 'pk', PUSHER_APP_SECRET: 'ps' },
       { timeoutMs: 5 },
     );
-    expect([rt.url, rt.appId, rt.key, rt.encryption]).toEqual(['https://blue.rt.hubfly.app', '7', 'pk', false]);
+    expect([rt.url, rt.appId, rt.key, rt.encryption]).toEqual(['https://blue.rt.aqs.cloud', '7', 'pk', false]);
     expect(RealtimeServer.fromEnv({ PUSHER_HOST: '127.0.0.1', PUSHER_PORT: '6001', PUSHER_SCHEME: 'http', PUSHER_APP_ID: '7', PUSHER_APP_KEY: 'k', PUSHER_APP_SECRET: 's' }).url).toBe(
       'http://127.0.0.1:6001',
     );
   });
 
   test('missing variables are listed', () => {
-    expect(() => RealtimeServer.fromEnv({ HUBFLY_REALTIME_URL: 'https://x' })).toThrow(
-      'missing environment variables: HUBFLY_REALTIME_APP_ID, HUBFLY_REALTIME_KEY, HUBFLY_REALTIME_SECRET',
+    expect(() => RealtimeServer.fromEnv({ AQS_REALTIME_URL: 'https://x' })).toThrow(
+      'missing environment variables: AQS_REALTIME_APP_ID, AQS_REALTIME_KEY, AQS_REALTIME_SECRET',
     );
   });
 
@@ -635,10 +635,10 @@ describe('construction and fromEnv', () => {
     const saved = { ...process.env };
     try {
       Object.assign(process.env, {
-        HUBFLY_REALTIME_URL: 'https://env.rt.hubfly.app',
-        HUBFLY_REALTIME_APP_ID: '42',
-        HUBFLY_REALTIME_KEY: 'kk',
-        HUBFLY_REALTIME_SECRET: 'ss',
+        AQS_REALTIME_URL: 'https://env.rt.aqs.cloud',
+        AQS_REALTIME_APP_ID: '42',
+        AQS_REALTIME_KEY: 'kk',
+        AQS_REALTIME_SECRET: 'ss',
       });
       expect(RealtimeServer.fromEnv().appId).toBe('42');
     } finally {
@@ -652,7 +652,7 @@ describe('secret hygiene', () => {
     const { inspect } = await import('node:util');
     const { rt } = server({ encryptionKeys: KEYS });
     const json = JSON.stringify(rt);
-    expect(JSON.parse(json)).toEqual({ url: 'https://blue-river.rt.hubfly.app', appId: '1000001', key: KEY, secret: '[redacted]', encryption: true });
+    expect(JSON.parse(json)).toEqual({ url: 'https://blue-river.rt.aqs.cloud', appId: '1000001', key: KEY, secret: '[redacted]', encryption: true });
     for (const out of [json, inspect(rt), inspect(rt, { showHidden: true, depth: 10 }), inspect({ nested: [rt] }), `${rt}`]) {
       expect(out).not.toContain(SECRET);
       for (const m of masters) expect(out).not.toContain(Buffer.from(m.key).toString('base64'));
@@ -691,8 +691,8 @@ describe('decrypt helper', () => {
     const { rt } = server({ encryptionKeys: KEYS });
     const ctx = 'private-encrypted-orders';
     expect(rt.decrypt(ctx, 'order.updated', V.pusher[0].envelope)).toEqual({ event: 'order.updated', data: V.pusher[0].data, encrypted: true });
-    expect(rt.decrypt(ctx, 'client-hubfly.e2e', V.v1[5].envelope)).toEqual({ event: 'client-typing', data: { typing: true }, encrypted: true });
-    expect(() => rt.decrypt('private-encrypted-other', 'client-hubfly.e2e', V.v1[5].envelope)).toThrow();
+    expect(rt.decrypt(ctx, 'client-aqs.e2e', V.v1[5].envelope)).toEqual({ event: 'client-typing', data: { typing: true }, encrypted: true });
+    expect(() => rt.decrypt('private-encrypted-other', 'client-aqs.e2e', V.v1[5].envelope)).toThrow();
     expect(rt.decrypt('orders', 'x', 1)).toEqual({ event: 'x', data: 1, encrypted: false });
     const env = encryptPusher(deriveKey(ctx, masters[1].key), { old: true });
     expect(rt.decrypt(ctx, 'x', env).data).toEqual({ old: true });
