@@ -1,6 +1,6 @@
 /**
- * `@hubfly/realtime`: the HubFly Realtime client (browsers, React Native, Node, Bun, Deno).
- * Zero runtime dependencies; end-to-end encryption is loaded from `@hubfly/realtime/e2e` only
+ * `@aqs/realtime`: the AQS Realtime client (browsers, React Native, Node, Bun, Deno).
+ * Zero runtime dependencies; end-to-end encryption is loaded from `@aqs/realtime/e2e` only
  * when `e2e` is enabled.
  */
 export { Realtime, VERSION } from './client/realtime';

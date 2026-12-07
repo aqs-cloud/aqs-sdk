@@ -17,19 +17,19 @@ export interface WebSocketLike {
 
 export type WebSocketConstructor = new (url: string) => WebSocketLike;
 
-/** Channel authorization response (pusher-js compatible, plus `hubfly.keys`). */
+/** Channel authorization response (pusher-js compatible, plus `aqs.keys`). */
 export interface ChannelAuth {
   auth: string;
   channel_data?: string;
   shared_secret?: string;
-  hubfly?: { keys?: WireKey[] };
+  aqs?: { keys?: WireKey[] };
 }
 
 /** User authentication response for `pusher:signin`. */
 export interface UserAuth {
   auth: string;
   user_data: string;
-  hubfly?: { keys?: WireKey[] };
+  aqs?: { keys?: WireKey[] };
 }
 
 export interface AuthRequestOptions {
@@ -41,14 +41,14 @@ export interface AuthRequestOptions {
   credentials?: 'omit' | 'same-origin' | 'include';
 }
 
-/** What `import('@hubfly/realtime/e2e')` provides to the client. */
+/** What `import('@aqs/realtime/e2e')` provides to the client. */
 export interface E2EModule {
   createClientE2E(options?: ClientE2EOptions): ClientE2E;
 }
 
 export interface E2EOptions extends ClientE2EOptions {
   /**
-   * The `@hubfly/realtime/e2e` module (or a loader). Default: `import('@hubfly/realtime/e2e')`,
+   * The `@aqs/realtime/e2e` module (or a loader). Default: `import('@aqs/realtime/e2e')`,
    * loaded on the first `connect()`; pass it explicitly where dynamic imports are unavailable.
    */
   module?: E2EModule | (() => Promise<E2EModule>);
@@ -69,14 +69,14 @@ export interface RealtimeOptions {
   userAuthorizer?: (request: { socketId: string }) => Promise<UserAuth>;
   /** Headers, params and credentials for both auth endpoints. */
   auth?: AuthRequestOptions;
-  /** End-to-end encryption (loads `@hubfly/realtime/e2e` lazily). */
+  /** End-to-end encryption (loads `@aqs/realtime/e2e` lazily). */
   e2e?: boolean | E2EOptions;
   /** WebSocket implementation (default: `globalThis.WebSocket`; Node < 22: `ws`). */
   WebSocket?: WebSocketConstructor;
   /** fetch implementation for auth requests (default: `globalThis.fetch`). */
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
-  /** `auto` (default: HubFly socket, falling back to the Pusher socket), `hubfly` or `pusher`. */
-  transport?: 'auto' | 'hubfly' | 'pusher';
+  /** `auto` (default: AQS socket, falling back to the Pusher socket), `aqs` or `pusher`. */
+  transport?: 'auto' | 'aqs' | 'pusher';
   /** Reconnect backoff: full jitter between 0 and min(maxMs, minMs * 2^attempt). Defaults 1000 / 30000. */
   backoff?: { minMs?: number; maxMs?: number };
   /** Ping after this much silence (default: the server's `activity_timeout`, 120 s). */
@@ -91,7 +91,7 @@ export interface RealtimeOptions {
 export interface MessageMeta {
   event: string;
   channel?: string;
-  /** HubFly message id (HubFly socket). */
+  /** AQS message id (AQS socket). */
   id?: string;
   /** Sender of a client event on a presence channel. */
   user_id?: string;

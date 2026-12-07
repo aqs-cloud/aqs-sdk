@@ -1,10 +1,10 @@
 /**
- * `@hubfly/realtime/server`: the server side of HubFly Realtime.
+ * `@aqs/realtime/server`: the server side of AQS Realtime.
  *
  * Runs on Cloudflare Workers, Bun, Deno and Node >= 18 with only `fetch` and WebCrypto
  * (HMAC-SHA256 via `crypto.subtle`; MD5 for `body_md5` is a small pure implementation).
  * Pusher-signed REST (`trigger`, `triggerBatch`, channel info/users, `terminateUserConnections`),
- * the HubFly endpoints (`send`, `toUser`, `channel().publish`, status, `terminate`, `history`,
+ * the AQS endpoints (`send`, `toUser`, `channel().publish`, status, `terminate`, `history`,
  * receipts), channel/user authorization (pusher-js compatible, plus E2E keys), a Fetch-API auth
  * handler and webhook verification.
  */
@@ -39,17 +39,17 @@ export type { MasterKey, WireKey } from '../e2e/index';
 // Types
 
 export interface RealtimeServerOptions {
-  /** The instance URL, `https://<host>` (`HUBFLY_REALTIME_URL`). `wss://` is accepted too. */
+  /** The instance URL, `https://<host>` (`AQS_REALTIME_URL`). `wss://` is accepted too. */
   url: string;
-  /** `HUBFLY_REALTIME_APP_ID` */
+  /** `AQS_REALTIME_APP_ID` */
   appId: string;
-  /** `HUBFLY_REALTIME_KEY` */
+  /** `AQS_REALTIME_KEY` */
   key: string;
-  /** `HUBFLY_REALTIME_SECRET` */
+  /** `AQS_REALTIME_SECRET` */
   secret: string;
   /**
-   * Customer-held master keys (`HUBFLY_REALTIME_E2E_KEYS`: `kid:base64,…`, first is active, a bare
-   * base64 value is kid `k1`). Enables end-to-end encryption; HubFly never sees these keys.
+   * Customer-held master keys (`AQS_REALTIME_E2E_KEYS`: `kid:base64,…`, first is active, a bare
+   * base64 value is kid `k1`). Enables end-to-end encryption; AQS never sees these keys.
    */
   encryptionKeys?: string | ReadonlyArray<MasterKey | WireKey>;
   /**
@@ -71,7 +71,7 @@ export interface RealtimeServerOptions {
   crypto?: Crypto;
   /** Per-request timeout in ms (default 10000). */
   timeoutMs?: number;
-  /** Extra attempts for idempotent HubFly POSTs (`send`, `publish`) on network errors and 502/503/504 (default 1). */
+  /** Extra attempts for idempotent AQS POSTs (`send`, `publish`) on network errors and 502/503/504 (default 1). */
   retries?: number;
   /** Clock in ms, for tests. */
   now?: () => number;
@@ -90,7 +90,7 @@ export interface ChannelAuthResponse {
   /** Pusher's field for `private-encrypted-*` channels: base64 `K(channel, active kid)`. */
   shared_secret?: string;
   /** Every configured kid, active first (pusher-js ignores it). */
-  hubfly?: { keys: WireKey[] };
+  aqs?: { keys: WireKey[] };
 }
 
 export interface UserData {
@@ -102,7 +102,7 @@ export interface UserData {
 export interface UserAuthResponse {
   auth: string;
   user_data: string;
-  hubfly?: { keys: WireKey[] };
+  aqs?: { keys: WireKey[] };
 }
 
 /** What `authHandler`'s `getUser` returns for a signed-in user. */
@@ -193,14 +193,14 @@ export interface SendResult {
 export interface ConnectionStatus {
   socket_id: string;
   online: boolean;
-  /** `connected` (or `detached` while a HubFly session waits to be resumed). */
+  /** `connected` (or `detached` while a AQS session waits to be resumed). */
   state?: string;
   /** The signed-in user, or null. */
   user_id?: string | null;
   connected_at?: string;
   /** When a detached session expires unless it is resumed. */
   expires_at?: string;
-  /** `hubfly` or `pusher`. */
+  /** `aqs` or `pusher`. */
   protocol?: string;
 }
 
@@ -254,7 +254,7 @@ export interface HistoryResult {
 export interface MessageReceipt {
   message_id: string;
   created_at: string;
-  /** The event name the engine saw (`hubfly.e2e` for encrypted messages). */
+  /** The event name the engine saw (`aqs.e2e` for encrypted messages). */
   event: string;
   /** Per connection (`socket_id`, plus `user_id` for user messages; `socket_id` is null for an offline user). */
   targets: Array<{ socket_id?: string | null; user_id?: string; status: string; updated_at: string }>;
@@ -263,7 +263,7 @@ export interface MessageReceipt {
 export interface TerminateOptions {
   /**
    * `terminate` (default) closes with 4009: clients stop and the session ends. `disconnect`
-   * closes with 4200: clients reconnect at once (HubFly sessions resume).
+   * closes with 4200: clients reconnect at once (AQS sessions resume).
    */
   mode?: 'terminate' | 'disconnect';
 }
@@ -289,7 +289,7 @@ export interface WebhookInput {
 }
 
 export interface VerifyWebhookOptions {
-  /** Max age of `X-HubFly-Signature` `t` in seconds (default 300); `t` may be at most 60 s in the future. */
+  /** Max age of `X-AQS-Signature` `t` in seconds (default 300); `t` may be at most 60 s in the future. */
   toleranceSeconds?: number;
   /** Accept requests that carry only `X-Pusher-Signature` (no replay protection). Default false. */
   allowPusherSignature?: boolean;
@@ -307,7 +307,7 @@ export class RealtimeApiError extends Error {
   readonly retryAfter?: number;
   constructor(status: number, body: unknown, retryAfter?: number) {
     const msg = body && typeof body === 'object' && 'error' in body ? String((body as { error: unknown }).error) : `HTTP ${status}`;
-    super(`HubFly Realtime API: ${msg}`);
+    super(`AQS Realtime API: ${msg}`);
     this.name = 'RealtimeApiError';
     this.status = status;
     this.body = body;
@@ -320,13 +320,13 @@ export class RealtimeApiError extends Error {
 export class WebhookError extends Error {
   readonly reason:
     | 'missing_signature'
-    | 'missing_hubfly_signature'
+    | 'missing_aqs_signature'
     | 'bad_signature'
     | 'timestamp_out_of_tolerance'
     | 'unknown_key'
     | 'bad_body';
   constructor(reason: WebhookError['reason']) {
-    super(`HubFly Realtime webhook: ${reason}`);
+    super(`AQS Realtime webhook: ${reason}`);
     this.name = 'WebhookError';
     this.reason = reason;
   }
@@ -341,7 +341,7 @@ const USER_CHANNEL_RE = new RegExp(`^#server-to-user-${NAME}{1,128}$`);
 const USER_ID_RE = new RegExp(`^${NAME}{1,128}$`);
 const MESSAGE_ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 const APP_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
-const RESERVED_EVENT_RE = /^(pusher:|pusher_internal:|hubfly:)/;
+const RESERVED_EVENT_RE = /^(pusher:|pusher_internal:|aqs:)/;
 const USER_PREFIX = '#server-to-user-';
 const WEBHOOK_FUTURE_SKEW_S = 60;
 
@@ -358,21 +358,21 @@ const isEnvelope = (d: unknown) => {
 };
 
 function checkChannel(c: unknown, pathSafe = false): asserts c is string {
-  if (!isChannel(c) || (pathSafe && c.startsWith('#'))) throw new TypeError(`HubFly Realtime: invalid channel name ${JSON.stringify(c)}`);
+  if (!isChannel(c) || (pathSafe && c.startsWith('#'))) throw new TypeError(`AQS Realtime: invalid channel name ${JSON.stringify(c)}`);
 }
 
 function checkEvent(e: unknown): asserts e is string {
   if (typeof e !== 'string' || !e.length || e.length > 200 || RESERVED_EVENT_RE.test(e)) {
-    throw new TypeError(`HubFly Realtime: invalid event name ${JSON.stringify(e)}`);
+    throw new TypeError(`AQS Realtime: invalid event name ${JSON.stringify(e)}`);
   }
 }
 
 function checkUserId(u: unknown): asserts u is string {
-  if (typeof u !== 'string' || !USER_ID_RE.test(u)) throw new TypeError(`HubFly Realtime: invalid user id ${quoteId(u)}`);
+  if (typeof u !== 'string' || !USER_ID_RE.test(u)) throw new TypeError(`AQS Realtime: invalid user id ${quoteId(u)}`);
 }
 
 function checkMessageId(m: string) {
-  if (!MESSAGE_ID_RE.test(m)) throw new TypeError(`HubFly Realtime: invalid message id ${JSON.stringify(m)} (1-64 of [A-Za-z0-9_.:-])`);
+  if (!MESSAGE_ID_RE.test(m)) throw new TypeError(`AQS Realtime: invalid message id ${JSON.stringify(m)} (1-64 of [A-Za-z0-9_.:-])`);
 }
 
 const toList = <T>(v: T | readonly T[]): T[] => (Array.isArray(v) ? [...v] : [v as T]);
@@ -392,7 +392,7 @@ const decodeData = (data: unknown) => {
 function splitId(base: string, i: number, total: number): string {
   if (total === 1) return base;
   const id = `${base}.${i}`;
-  if (id.length > 64) throw new TypeError('HubFly Realtime: messageId too long to split across requests (keep it under 60 characters)');
+  if (id.length > 64) throw new TypeError('AQS Realtime: messageId too long to split across requests (keep it under 60 characters)');
   return id;
 }
 
@@ -454,8 +454,8 @@ export class RealtimeServer {
   private readonly hmacKeys = new Map<string, Promise<CryptoKey>>();
 
   /**
-   * Builds a server from environment variables: `HUBFLY_REALTIME_URL`, `HUBFLY_REALTIME_APP_ID`,
-   * `HUBFLY_REALTIME_KEY`, `HUBFLY_REALTIME_SECRET` and optional `HUBFLY_REALTIME_E2E_KEYS`.
+   * Builds a server from environment variables: `AQS_REALTIME_URL`, `AQS_REALTIME_APP_ID`,
+   * `AQS_REALTIME_KEY`, `AQS_REALTIME_SECRET` and optional `AQS_REALTIME_E2E_KEYS`.
    * Each falls back to the Laravel/Pusher names (`PUSHER_HOST`/`PUSHER_PORT`/`PUSHER_SCHEME`,
    * `PUSHER_APP_ID`, `PUSHER_APP_KEY`, `PUSHER_APP_SECRET`). `env` defaults to `process.env`
    * where it exists; on Workers pass the env bindings object.
@@ -469,24 +469,24 @@ export class RealtimeServer {
       pusherUrl = `${scheme}://${e.PUSHER_HOST}${port}`;
     }
     const opts = {
-      url: e.HUBFLY_REALTIME_URL || pusherUrl,
-      appId: e.HUBFLY_REALTIME_APP_ID || e.PUSHER_APP_ID,
-      key: e.HUBFLY_REALTIME_KEY || e.PUSHER_APP_KEY,
-      secret: e.HUBFLY_REALTIME_SECRET || e.PUSHER_APP_SECRET,
-      encryptionKeys: e.HUBFLY_REALTIME_E2E_KEYS || undefined,
+      url: e.AQS_REALTIME_URL || pusherUrl,
+      appId: e.AQS_REALTIME_APP_ID || e.PUSHER_APP_ID,
+      key: e.AQS_REALTIME_KEY || e.PUSHER_APP_KEY,
+      secret: e.AQS_REALTIME_SECRET || e.PUSHER_APP_SECRET,
+      encryptionKeys: e.AQS_REALTIME_E2E_KEYS || undefined,
       ...overrides,
     };
     const missing = (
       [
-        ['url', 'HUBFLY_REALTIME_URL'],
-        ['appId', 'HUBFLY_REALTIME_APP_ID'],
-        ['key', 'HUBFLY_REALTIME_KEY'],
-        ['secret', 'HUBFLY_REALTIME_SECRET'],
+        ['url', 'AQS_REALTIME_URL'],
+        ['appId', 'AQS_REALTIME_APP_ID'],
+        ['key', 'AQS_REALTIME_KEY'],
+        ['secret', 'AQS_REALTIME_SECRET'],
       ] as const
     )
       .filter(([k]) => !opts[k])
       .map(([, name]) => name);
-    if (missing.length) throw new Error(`HubFly Realtime: missing environment variables: ${missing.join(', ')}`);
+    if (missing.length) throw new Error(`AQS Realtime: missing environment variables: ${missing.join(', ')}`);
     return new RealtimeServer(opts as RealtimeServerOptions);
   }
 
@@ -496,13 +496,13 @@ export class RealtimeServer {
     try {
       url = new URL(String(o.url));
     } catch {
-      throw new TypeError(`HubFly Realtime: invalid url ${JSON.stringify(o.url)}`);
+      throw new TypeError(`AQS Realtime: invalid url ${JSON.stringify(o.url)}`);
     }
     const scheme = { 'https:': 'https:', 'wss:': 'https:', 'http:': 'http:', 'ws:': 'http:' }[url.protocol];
-    if (!scheme) throw new TypeError(`HubFly Realtime: url must be https:// (got ${url.protocol})`);
+    if (!scheme) throw new TypeError(`AQS Realtime: url must be https:// (got ${url.protocol})`);
     this.url = `${scheme}//${url.host}${url.pathname.replace(/\/+$/, '')}`;
-    if (!APP_ID_RE.test(String(o.appId))) throw new TypeError('HubFly Realtime: invalid appId');
-    if (!o.key || !o.secret) throw new TypeError('HubFly Realtime: key and secret are required');
+    if (!APP_ID_RE.test(String(o.appId))) throw new TypeError('AQS Realtime: invalid appId');
+    if (!o.key || !o.secret) throw new TypeError('AQS Realtime: key and secret are required');
     this.appId = String(o.appId);
     this.key = o.key;
     this.secret = o.secret;
@@ -539,7 +539,7 @@ export class RealtimeServer {
   private async hmac(secret: string, message: string | Uint8Array): Promise<string> {
     const subtle = (this.webCrypto ?? (globalThis as { crypto?: Crypto }).crypto)?.subtle;
     if (!subtle) {
-      throw new Error("HubFly Realtime: WebCrypto is not available; on Node 18 pass { crypto: require('node:crypto').webcrypto }");
+      throw new Error("AQS Realtime: WebCrypto is not available; on Node 18 pass { crypto: require('node:crypto').webcrypto }");
     }
     let key = this.hmacKeys.get(secret);
     if (!key) {
@@ -639,7 +639,7 @@ export class RealtimeServer {
   // E2E
 
   private requireKeys(what: string): MasterKey[] {
-    if (!this.masters) throw new Error(`HubFly Realtime: ${what} needs encryptionKeys (HUBFLY_REALTIME_E2E_KEYS)`);
+    if (!this.masters) throw new Error(`AQS Realtime: ${what} needs encryptionKeys (AQS_REALTIME_E2E_KEYS)`);
     return this.masters;
   }
 
@@ -647,7 +647,7 @@ export class RealtimeServer {
   private channelMode(channel: string, encrypt?: boolean): 'pusher' | 'v1' | null {
     if (channel.startsWith('private-encrypted-')) {
       this.requireKeys(`"${channel}"`);
-      if (encrypt === false) throw new Error('HubFly Realtime: private-encrypted channels are always encrypted');
+      if (encrypt === false) throw new Error('AQS Realtime: private-encrypted channels are always encrypted');
       return 'pusher';
     }
     if (encrypt === false) return null;
@@ -662,7 +662,7 @@ export class RealtimeServer {
 
   /**
    * True for contexts whose messages are always encrypted with these keys (and whose auth
-   * responses carry `hubfly.keys`): `private-encrypted-*`, user messages and, with `fullE2E`,
+   * responses carry `aqs.keys`): `private-encrypted-*`, user messages and, with `fullE2E`,
    * private/presence channels. Clients accept only envelopes there.
    */
   private e2eContext(context: string): boolean {
@@ -686,7 +686,7 @@ export class RealtimeServer {
 
   /**
    * Decrypts an event of `context` (channel or `#server-to-user-<id>`): v1 envelopes
-   * (`hubfly.e2e` / `client-hubfly.e2e`, any configured kid) and Pusher envelopes on
+   * (`aqs.e2e` / `client-aqs.e2e`, any configured kid) and Pusher envelopes on
    * `private-encrypted-*`. Other events are returned unchanged (`encrypted: false`), except in
    * E2E contexts (`private-encrypted-*`, `#server-to-user-<id>`, and private/presence channels
    * with `fullE2E`), where a non-envelope event throws `E2EError('plaintext')` unless
@@ -716,18 +716,18 @@ export class RealtimeServer {
 
   /**
    * Signs a channel subscription (pusher-js compatible). Presence channels need `presenceData`.
-   * With encryption keys: `shared_secret` and `hubfly.keys` for `private-encrypted-*`; with
-   * `fullE2E` also `hubfly.keys` for other private/presence channels and sealed presence
+   * With encryption keys: `shared_secret` and `aqs.keys` for `private-encrypted-*`; with
+   * `fullE2E` also `aqs.keys` for other private/presence channels and sealed presence
    * `user_info` (clients then accept only envelopes on them).
    */
   async authorizeChannel(socketId: string, channel: string, presenceData?: PresenceData): Promise<ChannelAuthResponse> {
-    if (!isSocketId(socketId)) throw new TypeError(`HubFly Realtime: invalid socket id ${quoteId(socketId)}`);
+    if (!isSocketId(socketId)) throw new TypeError(`AQS Realtime: invalid socket id ${quoteId(socketId)}`);
     checkChannel(channel);
     let toSign = `${socketId}:${channel}`;
     const out: ChannelAuthResponse = { auth: '' };
     if (channel.startsWith('presence-')) {
       if (!presenceData || presenceData.user_id === undefined || presenceData.user_id === null || presenceData.user_id === '') {
-        throw new TypeError('HubFly Realtime: presence channels need presenceData.user_id');
+        throw new TypeError('AQS Realtime: presence channels need presenceData.user_id');
       }
       let pd = presenceData;
       if (this.fullE2E && this.masters && pd.user_info !== undefined) {
@@ -742,7 +742,7 @@ export class RealtimeServer {
     if (channel.startsWith('private-encrypted-')) {
       out.shared_secret = toBase64(deriveKey(channel, this.requireKeys(`"${channel}"`)[0].key));
     }
-    if (this.e2eContext(channel)) out.hubfly = { keys: deriveWireKeys(channel, this.masters!) };
+    if (this.e2eContext(channel)) out.aqs = { keys: deriveWireKeys(channel, this.masters!) };
     return out;
   }
 
@@ -751,8 +751,8 @@ export class RealtimeServer {
    * With `fullE2E` sign-in `user_info` is sealed with `K(#server-to-user-<id>)`.
    */
   async authenticateUser(socketId: string, user: UserData): Promise<UserAuthResponse> {
-    if (!isSocketId(socketId)) throw new TypeError(`HubFly Realtime: invalid socket id ${quoteId(socketId)}`);
-    if (!user || typeof user !== 'object') throw new TypeError('HubFly Realtime: user data is required');
+    if (!isSocketId(socketId)) throw new TypeError(`AQS Realtime: invalid socket id ${quoteId(socketId)}`);
+    if (!user || typeof user !== 'object') throw new TypeError('AQS Realtime: user data is required');
     checkUserId(user.id);
     let u = user;
     if (this.fullE2E && this.masters && u.user_info !== undefined) {
@@ -766,7 +766,7 @@ export class RealtimeServer {
       auth: `${this.key}:${await this.hmac(this.secret, `${socketId}::user::${userData}`)}`,
       user_data: userData,
     };
-    if (this.masters) out.hubfly = { keys: deriveWireKeys(USER_PREFIX + user.id, this.masters) };
+    if (this.masters) out.aqs = { keys: deriveWireKeys(USER_PREFIX + user.id, this.masters) };
     return out;
   }
 
@@ -826,10 +826,10 @@ export class RealtimeServer {
   // Webhooks
 
   /**
-   * Verifies a webhook request and returns its payload. Requires `X-HubFly-Signature`
+   * Verifies a webhook request and returns its payload. Requires `X-AQS-Signature`
    * (`t=<unix>,v1=<hex>` over `"<t>.<body>"`, `t` within the tolerance) and also checks
    * `X-Pusher-Signature` (hex HMAC of the body) when present. Constant-time comparisons.
-   * Throws `WebhookError`. Receivers should dedupe on `X-HubFly-Delivery-Id`.
+   * Throws `WebhookError`. Receivers should dedupe on `X-AQS-Delivery-Id`.
    */
   async verifyWebhook(input: Request | WebhookInput, options: VerifyWebhookOptions = {}): Promise<WebhookPayload> {
     let headers: WebhookInput['headers'];
@@ -849,15 +849,15 @@ export class RealtimeServer {
       if (!extra) throw new WebhookError('unknown_key');
       secret = extra.secret;
     }
-    const hubfly = headerOf(headers, 'x-hubfly-signature');
+    const aqs = headerOf(headers, 'x-aqs-signature');
     const pusher = headerOf(headers, 'x-pusher-signature');
-    if (!hubfly) {
+    if (!aqs) {
       if (!pusher) throw new WebhookError('missing_signature');
-      if (!options.allowPusherSignature) throw new WebhookError('missing_hubfly_signature');
+      if (!options.allowPusherSignature) throw new WebhookError('missing_aqs_signature');
     } else {
       let t = '';
       const v1: string[] = [];
-      for (const part of hubfly.split(',')) {
+      for (const part of aqs.split(',')) {
         const i = part.indexOf('=');
         const k = part.slice(0, i).trim();
         const v = part.slice(i + 1).trim();
@@ -901,7 +901,7 @@ export class RealtimeServer {
    */
   async trigger(channels: string | string[], event: string, data: unknown, options: TriggerOptions = {}): Promise<TriggerResult> {
     const list = toList(channels);
-    if (!list.length || list.length > 100) throw new TypeError('HubFly Realtime: trigger needs 1-100 channels');
+    if (!list.length || list.length > 100) throw new TypeError('AQS Realtime: trigger needs 1-100 channels');
     list.forEach((c) => checkChannel(c));
     checkEvent(event);
     const modes = list.map((c) => this.channelMode(c, options.encrypt));
@@ -924,7 +924,7 @@ export class RealtimeServer {
 
   /** `POST /apps/<id>/batch_events` (≤ 100 events), encrypting per event like `trigger`. */
   async triggerBatch(batch: BatchEvent[]): Promise<TriggerResult> {
-    if (!batch.length || batch.length > 100) throw new TypeError('HubFly Realtime: triggerBatch needs 1-100 events');
+    if (!batch.length || batch.length > 100) throw new TypeError('AQS Realtime: triggerBatch needs 1-100 events');
     const items = batch.map((e) => {
       checkChannel(e.channel);
       checkEvent(e.name);
@@ -962,15 +962,15 @@ export class RealtimeServer {
   }
 
   // -------------------------------------------------------------------------------------------
-  // HubFly endpoints
+  // AQS endpoints
 
   /**
-   * `POST …/hubfly/v1/publish`: publishes with `message_id` idempotency and returns the channel
+   * `POST …/aqs/v1/publish`: publishes with `message_id` idempotency and returns the channel
    * positions. Encrypted channels are published one request per channel (ids `<id>.<n>`).
    */
   async publish(channels: string | string[], event: string, data: unknown, options: PublishOptions = {}): Promise<PublishResult> {
     const list = [...new Set(toList(channels))];
-    if (!list.length || list.length > 100) throw new TypeError('HubFly Realtime: publish needs 1-100 channels');
+    if (!list.length || list.length > 100) throw new TypeError('AQS Realtime: publish needs 1-100 channels');
     list.forEach((c) => checkChannel(c));
     checkEvent(event);
     const base = options.messageId ?? newMessageId(this.now());
@@ -986,7 +986,7 @@ export class RealtimeServer {
       if (mode) Object.assign(body, this.encryptFor(chs[0], mode, event, data, messageId));
       if (socketId) body.socket_id = socketId;
       for (const c of chs) ids[c] = messageId;
-      return this.request<PublishResult>('POST', '/hubfly/v1/publish', undefined, body, true);
+      return this.request<PublishResult>('POST', '/aqs/v1/publish', undefined, body, true);
     });
     const out: PublishResult = { message_id: base, channels: Object.assign({}, ...results.map((r) => r.channels ?? {})) };
     if (groups.length > 1) out.message_ids = ids;
@@ -994,17 +994,17 @@ export class RealtimeServer {
   }
 
   /**
-   * `POST …/hubfly/v1/send` to connection ids (socket ids or E2E connection ids
+   * `POST …/aqs/v1/send` to connection ids (socket ids or E2E connection ids
    * `<socket_id>~<k>`). E2E ids are encrypted with their own key (v1 envelope, kid `c`), one
    * request per E2E target; plaintext targets go 100 per request. Message ids of split requests
    * are `<messageId>.<n>`.
    */
   async send(ids: string | string[], event: string, data: unknown, options: SendOptions = {}): Promise<SendResult> {
     const targets = [...new Set(toList(ids))].map((id) => ({ id, ...parseConnectionId(id) }));
-    if (!targets.length) throw new TypeError('HubFly Realtime: send needs at least one connection id');
+    if (!targets.length) throw new TypeError('AQS Realtime: send needs at least one connection id');
     checkEvent(event);
     if (options.encrypt === true && targets.some((t) => !t.key)) {
-      throw new TypeError('HubFly Realtime: encrypt: true needs E2E connection ids (<socket_id>~<key>)');
+      throw new TypeError('AQS Realtime: encrypt: true needs E2E connection ids (<socket_id>~<key>)');
     }
     const encrypt = options.encrypt !== false;
     const plain = targets.filter((t) => !(encrypt && t.key));
@@ -1023,12 +1023,12 @@ export class RealtimeServer {
   }
 
   /**
-   * `POST …/hubfly/v1/send` to users (every connection of each user). With encryption keys each
+   * `POST …/aqs/v1/send` to users (every connection of each user). With encryption keys each
    * user gets a v1 envelope under `K(#server-to-user-<id>)` (one request per user).
    */
   async sendToUsers(userIds: string | string[], event: string, data: unknown, options: SendOptions = {}): Promise<SendResult> {
     const users = [...new Set(toList(userIds))];
-    if (!users.length) throw new TypeError('HubFly Realtime: sendToUsers needs at least one user id');
+    if (!users.length) throw new TypeError('AQS Realtime: sendToUsers needs at least one user id');
     users.forEach(checkUserId);
     checkEvent(event);
     const encrypt = options.encrypt === true || (options.encrypt !== false && !!this.masters);
@@ -1061,7 +1061,7 @@ export class RealtimeServer {
       if (options.ack) body.ack = true;
       const res = await this.request<{ results?: Array<Omit<SendTargetResult, 'id' | 'message_id'>> }>(
         'POST',
-        '/hubfly/v1/send',
+        '/aqs/v1/send',
         undefined,
         body,
         true,
@@ -1093,7 +1093,7 @@ export class RealtimeServer {
     };
   }
 
-  /** Helpers for one channel: `publish` (HubFly), `trigger` (Pusher), `history`, `info`, `users`. */
+  /** Helpers for one channel: `publish` (AQS), `trigger` (Pusher), `history`, `info`, `users`. */
   channel(name: string) {
     checkChannel(name);
     return {
@@ -1106,11 +1106,11 @@ export class RealtimeServer {
     };
   }
 
-  /** `GET …/hubfly/v1/connections/<socket_id>`; unknown connections are `{online: false}`. */
+  /** `GET …/aqs/v1/connections/<socket_id>`; unknown connections are `{online: false}`. */
   async connectionStatus(id: string): Promise<ConnectionStatus> {
     const { socketId } = parseConnectionId(id);
     try {
-      return await this.request<ConnectionStatus>('GET', `/hubfly/v1/connections/${socketId}`);
+      return await this.request<ConnectionStatus>('GET', `/aqs/v1/connections/${socketId}`);
     } catch (err) {
       if (err instanceof RealtimeApiError && err.status === 404) return { socket_id: socketId, online: false };
       throw err;
@@ -1121,11 +1121,11 @@ export class RealtimeServer {
     return (await this.connectionStatus(id)).online === true;
   }
 
-  /** `GET …/hubfly/v1/users/<user_id>`. */
+  /** `GET …/aqs/v1/users/<user_id>`. */
   async userStatus(userId: string): Promise<UserStatus> {
     checkUserId(userId);
     try {
-      return await this.request<UserStatus>('GET', `/hubfly/v1/users/${userId}`);
+      return await this.request<UserStatus>('GET', `/aqs/v1/users/${userId}`);
     } catch (err) {
       if (err instanceof RealtimeApiError && err.status === 404) return { user_id: userId, online: false, connections: 0, socket_ids: [] };
       throw err;
@@ -1133,24 +1133,24 @@ export class RealtimeServer {
   }
 
   /**
-   * `POST …/hubfly/v1/connections/<socket_id>/terminate`: `mode: 'terminate'` (default, close
+   * `POST …/aqs/v1/connections/<socket_id>/terminate`: `mode: 'terminate'` (default, close
    * 4009, the client stops) or `'disconnect'` (close 4200, the client reconnects at once).
    */
   async terminate(id: string, options: TerminateOptions = {}): Promise<{ terminated: boolean }> {
     const { socketId } = parseConnectionId(id);
     const mode = options.mode ?? 'terminate';
-    if (mode !== 'terminate' && mode !== 'disconnect') throw new TypeError('HubFly Realtime: mode must be terminate or disconnect');
-    return this.request('POST', `/hubfly/v1/connections/${socketId}/terminate`, undefined, { mode });
+    if (mode !== 'terminate' && mode !== 'disconnect') throw new TypeError('AQS Realtime: mode must be terminate or disconnect');
+    return this.request('POST', `/aqs/v1/connections/${socketId}/terminate`, undefined, { mode });
   }
 
   /**
-   * `GET …/hubfly/v1/history/<channel>`. `data` is decoded the way client handlers receive it:
+   * `GET …/aqs/v1/history/<channel>`. `data` is decoded the way client handlers receive it:
    * JSON text parsed, E2E envelopes opened when keys are configured (`encrypted: true`, or
    * `e2e_error` with the envelope left as stored). `raw: true` returns everything as stored.
    */
   async history(channel: string, options: HistoryOptions = {}): Promise<HistoryResult> {
     checkChannel(channel, true);
-    const res = await this.request<HistoryResult>('GET', `/hubfly/v1/history/${channel}`, {
+    const res = await this.request<HistoryResult>('GET', `/aqs/v1/history/${channel}`, {
       since: options.since,
       epoch: options.epoch,
       limit: options.limit,
@@ -1174,11 +1174,11 @@ export class RealtimeServer {
     return res;
   }
 
-  /** `GET …/hubfly/v1/messages/<message_id>`: per-target delivery receipt (null when unknown). */
+  /** `GET …/aqs/v1/messages/<message_id>`: per-target delivery receipt (null when unknown). */
   async messageReceipt(messageId: string): Promise<MessageReceipt | null> {
     checkMessageId(messageId);
     try {
-      return await this.request<MessageReceipt>('GET', `/hubfly/v1/messages/${messageId}`);
+      return await this.request<MessageReceipt>('GET', `/aqs/v1/messages/${messageId}`);
     } catch (err) {
       if (err instanceof RealtimeApiError && err.status === 404) return null;
       throw err;

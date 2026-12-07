@@ -1,9 +1,9 @@
 /**
- * `@hubfly/realtime/e2e`: end-to-end encryption helpers (docs/E2E.md in hubfly-realtime).
+ * `@aqs/realtime/e2e`: end-to-end encryption helpers (docs/E2E.md in aqs-realtime).
  *
  * - Key derivation: `K(name, kid) = SHA-256(UTF-8(name) || master[kid])` (Pusher's construction).
  * - Pusher envelope `{"nonce","ciphertext"}` for `private-encrypted-*` channels.
- * - HubFly v1 envelope `{"v":1,"kid","nonce","ciphertext"}` whose plaintext is
+ * - AQS v1 envelope `{"v":1,"kid","nonce","ciphertext"}` whose plaintext is
  *   `{"e","d","to","m","t"}`, for direct/user messages, client events on encrypted channels,
  *   full-E2E channels and sealed presence `user_info`.
  * - Connection ids `<socket_id>~<base64url(k)>`.
@@ -32,9 +32,9 @@ export { E2EError, fromBase64, fromBase64Url, toBase64, toBase64Url } from './co
 export type { E2EReason } from './codec';
 
 /** Outer event name of v1 envelopes published by servers. */
-export const E2E_EVENT = 'hubfly.e2e';
+export const E2E_EVENT = 'aqs.e2e';
 /** Outer event name of v1 envelopes sent as client events. */
-export const CLIENT_E2E_EVENT = 'client-hubfly.e2e';
+export const CLIENT_E2E_EVENT = 'client-aqs.e2e';
 /** Inner event name of sealed presence `user_info`. */
 export const USER_INFO_EVENT = 'presence.user_info';
 /** Inner event name of sealed sign-in `user_info` (context `#server-to-user-<id>`). */
@@ -64,7 +64,7 @@ export interface MasterKey {
   key: Uint8Array;
 }
 
-/** A derived key as it travels in auth responses (`hubfly.keys`). */
+/** A derived key as it travels in auth responses (`aqs.keys`). */
 export interface WireKey {
   kid: string;
   /** Standard base64 of the 32-byte derived key. */
@@ -72,7 +72,7 @@ export interface WireKey {
 }
 
 /**
- * Parses `HUBFLY_REALTIME_E2E_KEYS`: comma-separated `kid:base64` entries, the first is active
+ * Parses `AQS_REALTIME_E2E_KEYS`: comma-separated `kid:base64` entries, the first is active
  * (encrypts), the rest only decrypt. A bare base64 value means kid `k1`. Keys must be 32 bytes.
  */
 export function parseKeyList(value: string): MasterKey[] {
@@ -84,21 +84,21 @@ export function parseKeyList(value: string): MasterKey[] {
     const kid = i < 0 ? 'k1' : part.slice(0, i).trim();
     const material = i < 0 ? part : part.slice(i + 1);
     if (!KID_RE.test(kid) || kid === 'c') {
-      throw new Error(`HubFly Realtime: invalid encryption key id "${kid}" (1-32 characters from [A-Za-z0-9_-], not "c")`);
+      throw new Error(`AQS Realtime: invalid encryption key id "${kid}" (1-32 characters from [A-Za-z0-9_-], not "c")`);
     }
-    if (out.some((k) => k.kid === kid)) throw new Error(`HubFly Realtime: duplicate encryption key id "${kid}"`);
+    if (out.some((k) => k.kid === kid)) throw new Error(`AQS Realtime: duplicate encryption key id "${kid}"`);
     let key: Uint8Array;
     try {
       key = decodeKeyMaterial(material);
     } catch {
-      throw new Error(`HubFly Realtime: encryption key "${kid}" is not valid base64`);
+      throw new Error(`AQS Realtime: encryption key "${kid}" is not valid base64`);
     }
     if (key.length !== 32) {
-      throw new Error(`HubFly Realtime: encryption key "${kid}" must be 32 bytes (got ${key.length})`);
+      throw new Error(`AQS Realtime: encryption key "${kid}" must be 32 bytes (got ${key.length})`);
     }
     out.push({ kid, key });
   }
-  if (!out.length) throw new Error('HubFly Realtime: no encryption keys given');
+  if (!out.length) throw new Error('AQS Realtime: no encryption keys given');
   return out;
 }
 
@@ -109,11 +109,11 @@ export function toMasterKeys(input: string | ReadonlyArray<MasterKey | WireKey>)
   for (const k of input) {
     const key = typeof k.key === 'string' ? decodeKeyMaterial(k.key) : k.key;
     if (!KID_RE.test(k.kid) || k.kid === 'c' || key.length !== 32 || out.some((o) => o.kid === k.kid)) {
-      throw new Error(`HubFly Realtime: invalid encryption key "${k.kid}"`);
+      throw new Error(`AQS Realtime: invalid encryption key "${k.kid}"`);
     }
     out.push({ kid: k.kid, key });
   }
-  if (!out.length) throw new Error('HubFly Realtime: no encryption keys given');
+  if (!out.length) throw new Error('AQS Realtime: no encryption keys given');
   return out;
 }
 
@@ -126,7 +126,7 @@ export function deriveKey(name: string, master: Uint8Array): Uint8Array {
   return sha256(buf);
 }
 
-/** Derived keys for `name`, active first, in the wire format of `hubfly.keys`. */
+/** Derived keys for `name`, active first, in the wire format of `aqs.keys`. */
 export function deriveWireKeys(name: string, masters: ReadonlyArray<MasterKey>): WireKey[] {
   return masters.map((m) => ({ kid: m.kid, key: toBase64(deriveKey(name, m.key)) }));
 }
@@ -187,8 +187,8 @@ export function checkEnvelope(
 }
 
 function seal(key: Uint8Array, nonce: Uint8Array, plaintext: string): Uint8Array {
-  if (key.length !== 32) throw new Error('HubFly Realtime: E2E keys are 32 bytes');
-  if (nonce.length !== 24) throw new Error('HubFly Realtime: nonces are 24 bytes');
+  if (key.length !== 32) throw new Error('AQS Realtime: E2E keys are 32 bytes');
+  if (nonce.length !== 24) throw new Error('AQS Realtime: nonces are 24 bytes');
   return xsalsa20poly1305(key, nonce).encrypt(utf8Encode(plaintext));
 }
 
@@ -255,7 +255,7 @@ export function encryptV1(
   message: V1Message,
   nonce: Uint8Array = randomBytes(24),
 ): string {
-  if (!KID_RE.test(kid)) throw new Error(`HubFly Realtime: invalid key id "${kid}"`);
+  if (!KID_RE.test(kid)) throw new Error(`AQS Realtime: invalid key id "${kid}"`);
   const plaintext = JSON.stringify({
     e: message.e,
     d: message.d === undefined ? null : message.d,
@@ -338,8 +338,8 @@ export function isSocketId(s: unknown): s is string {
 
 /** `<socket_id>~<base64url(k)>` (no padding). */
 export function formatConnectionId(socketId: string, key: Uint8Array): string {
-  if (!isSocketId(socketId)) throw new Error(`HubFly Realtime: invalid socket id ${quoteId(socketId)}`);
-  if (key.length !== 32) throw new Error('HubFly Realtime: connection keys are 32 bytes');
+  if (!isSocketId(socketId)) throw new Error(`AQS Realtime: invalid socket id ${quoteId(socketId)}`);
+  if (key.length !== 32) throw new Error('AQS Realtime: connection keys are 32 bytes');
   return socketId + '~' + toBase64Url(key);
 }
 
@@ -347,20 +347,20 @@ export function formatConnectionId(socketId: string, key: Uint8Array): string {
 export function parseConnectionId(id: string): { socketId: string; key?: Uint8Array } {
   const i = typeof id === 'string' ? id.indexOf('~') : -1;
   const socketId = i < 0 ? id : id.slice(0, i);
-  if (!isSocketId(socketId)) throw new Error(`HubFly Realtime: invalid connection id ${quoteId(id)}`);
+  if (!isSocketId(socketId)) throw new Error(`AQS Realtime: invalid connection id ${quoteId(id)}`);
   if (i < 0) return { socketId };
   let key: Uint8Array;
   try {
     key = fromBase64Url(id.slice(i + 1));
   } catch {
-    throw new Error('HubFly Realtime: invalid connection id key');
+    throw new Error('AQS Realtime: invalid connection id key');
   }
-  if (key.length !== 32) throw new Error('HubFly Realtime: invalid connection id key');
+  if (key.length !== 32) throw new Error('AQS Realtime: invalid connection id key');
   return { socketId, key };
 }
 
 // ---------------------------------------------------------------------------------------------
-// Client engine (loaded by the `@hubfly/realtime` core only when `e2e` is enabled)
+// Client engine (loaded by the `@aqs/realtime` core only when `e2e` is enabled)
 
 export interface ClientE2EOptions {
   /** Reject v1 messages older than this (default 24 h). */
@@ -381,7 +381,7 @@ export interface ClientE2EOptions {
 export interface ClientE2E {
   /** Generates a fresh 32-byte client key and returns its base64url form (connection id suffix). */
   newKey(): string;
-  /** Replaces the keys of a context from an auth response (`hubfly.keys`, `shared_secret`). */
+  /** Replaces the keys of a context from an auth response (`aqs.keys`, `shared_secret`). */
   keys(context: string, keys?: ReadonlyArray<WireKey> | null, sharedSecret?: string | null): void;
   /** Drops a context's keys. */
   forget(context: string): void;
