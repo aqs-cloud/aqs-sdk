@@ -18,7 +18,7 @@ type PresenceData struct {
 	UserInfo any    `json:"user_info,omitempty"`
 }
 
-// AuthKeys carries derived E2E keys in auth responses (hubfly.keys; pusher-js ignores it).
+// AuthKeys carries derived E2E keys in auth responses (aqs.keys; pusher-js ignores it).
 type AuthKeys struct {
 	Keys []WireKey `json:"keys"`
 }
@@ -29,7 +29,7 @@ type ChannelAuth struct {
 	ChannelData string `json:"channel_data,omitempty"`
 	// SharedSecret is Pusher's field for private-encrypted-* channels: base64 K(channel, active kid).
 	SharedSecret string    `json:"shared_secret,omitempty"`
-	HubFly       *AuthKeys `json:"hubfly,omitempty"`
+	AQS          *AuthKeys `json:"aqs,omitempty"`
 }
 
 // UserData is the user_data of a sign-in. ID is required.
@@ -42,16 +42,16 @@ type UserData struct {
 type UserAuth struct {
 	Auth     string    `json:"auth"`
 	UserData string    `json:"user_data"`
-	HubFly   *AuthKeys `json:"hubfly,omitempty"`
+	AQS      *AuthKeys `json:"aqs,omitempty"`
 }
 
 // AuthorizeChannel signs a channel subscription. Presence channels need presence. With
-// EncryptionKeys: SharedSecret and HubFly.Keys for private-encrypted-*; with FullE2E also
-// HubFly.Keys for other private/presence channels and sealed presence user_info (clients then
+// EncryptionKeys: SharedSecret and AQS.Keys for private-encrypted-*; with FullE2E also
+// AQS.Keys for other private/presence channels and sealed presence user_info (clients then
 // accept only envelopes on them).
 func (c *Client) AuthorizeChannel(socketID, channel string, presence *PresenceData) (*ChannelAuth, error) {
 	if !IsSocketID(socketID) {
-		return nil, fmt.Errorf("hubfly realtime: invalid socket id %s", quoteID(socketID))
+		return nil, fmt.Errorf("aqs realtime: invalid socket id %s", quoteID(socketID))
 	}
 	if err := checkChannel(channel, false); err != nil {
 		return nil, err
@@ -64,7 +64,7 @@ func (c *Client) AuthorizeChannel(socketID, channel string, presence *PresenceDa
 	toSign := socketID + ":" + channel
 	if strings.HasPrefix(channel, "presence-") {
 		if presence == nil || presence.UserID == "" {
-			return nil, errors.New("hubfly realtime: presence channels need PresenceData.UserID")
+			return nil, errors.New("aqs realtime: presence channels need PresenceData.UserID")
 		}
 		pd := *presence
 		if c.FullE2E && keys != nil && pd.UserInfo != nil {
@@ -84,12 +84,12 @@ func (c *Client) AuthorizeChannel(socketID, channel string, presence *PresenceDa
 	out.Auth = c.Key + ":" + hmacHex(c.Secret, []byte(toSign))
 	if strings.HasPrefix(channel, "private-encrypted-") {
 		if keys == nil {
-			return nil, fmt.Errorf("hubfly realtime: %q needs EncryptionKeys (%s)", channel, EnvE2EKeys)
+			return nil, fmt.Errorf("aqs realtime: %q needs EncryptionKeys (%s)", channel, EnvE2EKeys)
 		}
 		out.SharedSecret = base64.StdEncoding.EncodeToString(DeriveKey(channel, keys[0].Key))
 	}
 	if keys != nil && isE2EContext(channel, c.FullE2E) {
-		out.HubFly = &AuthKeys{Keys: DeriveWireKeys(channel, keys)}
+		out.AQS = &AuthKeys{Keys: DeriveWireKeys(channel, keys)}
 	}
 	return out, nil
 }
@@ -98,7 +98,7 @@ func (c *Client) AuthorizeChannel(socketID, channel string, presence *PresenceDa
 // With FullE2E sign-in user_info is sealed with K(#server-to-user-<id>).
 func (c *Client) AuthenticateUser(socketID string, user UserData) (*UserAuth, error) {
 	if !IsSocketID(socketID) {
-		return nil, fmt.Errorf("hubfly realtime: invalid socket id %s", quoteID(socketID))
+		return nil, fmt.Errorf("aqs realtime: invalid socket id %s", quoteID(socketID))
 	}
 	if err := checkUserID(user.ID); err != nil {
 		return nil, err
@@ -124,7 +124,7 @@ func (c *Client) AuthenticateUser(socketID string, user UserData) (*UserAuth, er
 		UserData: string(ud),
 	}
 	if keys != nil {
-		out.HubFly = &AuthKeys{Keys: DeriveWireKeys(userPrefix+user.ID, keys)}
+		out.AQS = &AuthKeys{Keys: DeriveWireKeys(userPrefix+user.ID, keys)}
 	}
 	return out, nil
 }

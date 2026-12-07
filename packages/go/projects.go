@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 import (
 	"context"
@@ -55,7 +55,7 @@ type HibernationService struct {
 	client *Client
 }
 
-// ProjectTransfersService gives a project to another HubFly account or an
+// ProjectTransfersService gives a project to another AQS account or an
 // organization. The sender previews, gets an emailed code (CreateOTP) and
 // creates the offer; the recipient opens the emailed token (GetOffer),
 // previews a destination and accepts. The owner changes at the next full hour.
@@ -278,7 +278,7 @@ func (s *ProjectTransfersService) CreateOTP(ctx context.Context, projectID, reci
 }
 
 // Create offers the project to an email address. The response is the same
-// whether or not the address has a HubFly account.
+// whether or not the address has a AQS account.
 func (s *ProjectTransfersService) Create(ctx context.Context, projectID string, params CreateProjectTransferParams) (*Response[ProjectTransferView], error) {
 	path := fmt.Sprintf("/api/v1/projects/%s/transfer/create", url.PathEscape(projectID))
 	return Request[ProjectTransferView](ctx, s.client, "POST", path, params)
