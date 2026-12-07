@@ -1,7 +1,7 @@
 /**
  * E2E tests driven by test/fixtures/vectors.json.
  *
- * Origin of the fixture: a byte-for-byte copy of hubfly-realtime/testdata/e2e/vectors.json
+ * Origin of the fixture: a byte-for-byte copy of aqs-realtime/testdata/e2e/vectors.json
  * (generated there by `go run ./scripts/e2evectors`; sha256
  * a34a1e6df343839f1056d34cf69fe3ef8f147ff2684705397b6740318ff43cce at copy time). Do not edit it
  * here; re-copy it when the engine regenerates it. The drift test below compares the two files
@@ -54,7 +54,7 @@ function reason(fn: () => unknown): string {
 
 describe('vectors.json', () => {
   test('fixture matches the engine copy when available', () => {
-    const engine = join(import.meta.dir, '..', '..', '..', '..', 'hubfly-realtime', 'testdata', 'e2e', 'vectors.json');
+    const engine = join(import.meta.dir, '..', '..', '..', '..', 'aqs-realtime', 'testdata', 'e2e', 'vectors.json');
     if (!existsSync(engine)) return; // standalone checkout
     expect(readFileSync(engine, 'utf8')).toBe(raw);
   });

@@ -1,5 +1,5 @@
 /**
- * In-process fake of a HubFly Realtime instance (Bun WebSocket server on 127.0.0.1:0). Tests
+ * In-process fake of a AQS Realtime instance (Bun WebSocket server on 127.0.0.1:0). Tests
  * drive it frame by frame: wait for a connection, read client frames, send server frames.
  */
 import type { Server, ServerWebSocket } from 'bun';
@@ -78,9 +78,9 @@ export class FakeConn {
     this.send({ event, data: typeof data === 'string' ? data : JSON.stringify(data), ...extra });
   }
 
-  establish(socketId: string, hubfly?: Record<string, unknown>, activityTimeout = 120) {
+  establish(socketId: string, aqs?: Record<string, unknown>, activityTimeout = 120) {
     const data: Record<string, unknown> = { socket_id: socketId, activity_timeout: activityTimeout };
-    if (hubfly) data.hubfly = { v: 1, detach_ttl: 60, server_time: Date.now(), ...hubfly };
+    if (aqs) data.aqs = { v: 1, detach_ttl: 60, server_time: Date.now(), ...aqs };
     this.send({ event: 'pusher:connection_established', data: JSON.stringify(data) });
   }
 
@@ -103,13 +103,13 @@ export class FakeServer {
   readonly conns: FakeConn[] = [];
   /** Request paths of every upgrade attempt, including refused ones. */
   readonly attempts: Array<{ path: string; at: number }> = [];
-  hubflyPath = true;
+  aqsPath = true;
   pusherPath = true;
   private waiters: Array<(c: FakeConn) => void> = [];
   private seen = 0;
 
-  constructor(options: { hubflyPath?: boolean } = {}) {
-    this.hubflyPath = options.hubflyPath ?? true;
+  constructor(options: { aqsPath?: boolean } = {}) {
+    this.aqsPath = options.aqsPath ?? true;
     const self = this;
     this.server = Bun.serve<ConnData, never>({
       port: 0,
@@ -117,7 +117,7 @@ export class FakeServer {
       fetch(req, server) {
         const url = new URL(req.url);
         self.attempts.push({ path: url.pathname + url.search, at: Date.now() });
-        if (url.pathname.startsWith('/hubfly/v1/app/') && !self.hubflyPath) return new Response('Not found', { status: 404 });
+        if (url.pathname.startsWith('/aqs/v1/app/') && !self.aqsPath) return new Response('Not found', { status: 404 });
         if (url.pathname.startsWith('/app/') && !self.pusherPath) return new Response('Unavailable', { status: 503 });
         if (server.upgrade(req, { data: { path: url.pathname + url.search } })) return undefined;
         return new Response('Upgrade required', { status: 426 });

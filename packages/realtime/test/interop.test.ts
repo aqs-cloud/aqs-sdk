@@ -126,7 +126,7 @@ describe('pusher-http-node: REST signing', () => {
       // Our client engine reads it with the keys from our auth response.
       const e2e = createClientE2E();
       const auth = await ours.authorizeChannel(SOCKET, 'private-encrypted-orders');
-      e2e.keys('private-encrypted-orders', auth.hubfly!.keys, auth.shared_secret);
+      e2e.keys('private-encrypted-orders', auth.aqs!.keys, auth.shared_secret);
       expect(e2e.open('private-encrypted-orders', 'order.updated', enc.data)).toEqual(['order.updated', { id: 1, note: 'café ✓' }]);
       // A plain trigger's body is what our server sends for the same call.
       expect(JSON.parse(captured[1].body)).toMatchObject({ name: 'plain', channels: ['orders', 'presence-room'], data: 'hello' });
@@ -148,7 +148,7 @@ describe('pusher-http-node: webhooks', () => {
       'content-type': 'application/json',
       'x-pusher-key': KEY,
       'x-pusher-signature': token.sign(body),
-      'x-hubfly-signature': `t=${now},v1=${token.sign(`${now}.${body}`)}`,
+      'x-aqs-signature': `t=${now},v1=${token.sign(`${now}.${body}`)}`,
     };
     expect(pusher.webhook({ headers, rawBody: body }).isValid()).toBe(true);
     expect((await ours.verifyWebhook({ headers, body })).events[0].user_id).toBe('u_1');
