@@ -1,6 +1,6 @@
 /**
  * The npm browser entries: inject() adds the per-site script once, commands go to (or queue on)
- * window.hubfly, and everything is a no-op on the server. React runs against a mocked `react`.
+ * window.aqs, and everything is a no-op on the server. React runs against a mocked `react`.
  */
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 
@@ -37,13 +37,13 @@ describe('inject', () => {
     inject({ site: SITE });
     inject({ site: SITE });
     expect(g.document.appended).toHaveLength(1);
-    expect(g.document.appended[0]).toMatchObject({ tag: 'script', src: `/.hubfly/a/s/${SITE}.js`, defer: true, attrs: { 'data-hfa': '' } });
-    expect(typeof g.window.hubfly).toBe('function');
+    expect(g.document.appended[0]).toMatchObject({ tag: 'script', src: `/.aqs/a/s/${SITE}.js`, defer: true, attrs: { 'data-hfa': '' } });
+    expect(typeof g.window.aqs).toBe('function');
   });
 
   test('external host, src override and an existing tag', async () => {
     const { inject, scriptUrl } = await import('../src/index');
-    expect(scriptUrl({ site: SITE, host: 'https://hfa.eu-north.hubfly.app/' })).toBe(`https://hfa.eu-north.hubfly.app/s/${SITE}.js`);
+    expect(scriptUrl({ site: SITE, host: 'https://hfa.eu-north.aqs.app/' })).toBe(`https://hfa.eu-north.aqs.app/s/${SITE}.js`);
     expect(scriptUrl({ site: '', src: '/js/a.js' })).toBe('/js/a.js');
     expect(() => scriptUrl({ site: 'hfa_WRONG' })).toThrow(TypeError);
 
@@ -79,7 +79,7 @@ describe('inject', () => {
 });
 
 describe('commands', () => {
-  test('queue on the stub before the script loads, in the wire shape of window.hubfly', async () => {
+  test('queue on the stub before the script loads, in the wire shape of window.aqs', async () => {
     const m = await import('../src/index');
     m.track('Signup', { props: { plan: 'pro' }, revenue: { amount: 29, currency: 'USD' } });
     m.pageview({ url: '/step-2' });
@@ -88,7 +88,7 @@ describe('commands', () => {
     m.consent(true);
     m.optOut();
     m.optIn();
-    expect(g.window.hubfly.q.map((a: IArguments) => [...a])).toEqual([
+    expect(g.window.aqs.q.map((a: IArguments) => [...a])).toEqual([
       ['track', 'Signup', { props: { plan: 'pro' }, revenue: { amount: 29, currency: 'USD' } }],
       ['pageview', { url: '/step-2' }],
       ['404'],
@@ -101,7 +101,7 @@ describe('commands', () => {
 
   test('go straight to the loaded tracker', async () => {
     const calls: unknown[][] = [];
-    g.window.hubfly = (...a: unknown[]) => calls.push(a);
+    g.window.aqs = (...a: unknown[]) => calls.push(a);
     const { track } = await import('../src/index');
     track('Later');
     expect(calls).toEqual([['track', 'Later', undefined]]);
@@ -113,8 +113,8 @@ describe('framework entries', () => {
     for (const entry of ['../src/react', '../src/next']) {
       g.document = fakeDocument();
       const { Analytics, track } = await import(entry);
-      expect(Analytics({ site: SITE, host: 'https://hfa.eu-north.hubfly.app' })).toBeNull();
-      expect(g.document.appended[0].src).toBe(`https://hfa.eu-north.hubfly.app/s/${SITE}.js`);
+      expect(Analytics({ site: SITE, host: 'https://hfa.eu-north.aqs.app' })).toBeNull();
+      expect(g.document.appended[0].src).toBe(`https://hfa.eu-north.aqs.app/s/${SITE}.js`);
       expect(typeof track).toBe('function');
     }
   });

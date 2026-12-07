@@ -32,8 +32,8 @@ describe.skipIf(!built)('dist', () => {
     const out = run([
       '--input-type=module',
       '-e',
-      `import * as idx from '@hubfly/analytics'; import * as srv from '@hubfly/analytics/server';
-import * as vue from '@hubfly/analytics/vue'; import * as svelte from '@hubfly/analytics/svelte';${probe}`,
+      `import * as idx from '@aqs/analytics'; import * as srv from '@aqs/analytics/server';
+import * as vue from '@aqs/analytics/vue'; import * as svelte from '@aqs/analytics/svelte';${probe}`,
     ]);
     expect(out).toEqual(expected);
   });
@@ -41,8 +41,8 @@ import * as vue from '@hubfly/analytics/vue'; import * as svelte from '@hubfly/a
   test.skipIf(!node)('CJS entries load in Node', () => {
     const out = run([
       '-e',
-      `const idx = require('@hubfly/analytics'), srv = require('@hubfly/analytics/server'),
-vue = require('@hubfly/analytics/vue'), svelte = require('@hubfly/analytics/svelte');${probe}`,
+      `const idx = require('@aqs/analytics'), srv = require('@aqs/analytics/server'),
+vue = require('@aqs/analytics/vue'), svelte = require('@aqs/analytics/svelte');${probe}`,
     ]);
     expect(out).toEqual(expected);
   });

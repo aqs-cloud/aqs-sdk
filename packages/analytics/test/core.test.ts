@@ -39,7 +39,7 @@ describe('config and first pageview', () => {
     expect(b.sent).toHaveLength(1);
     const s = b.sent[0];
     expect(s.via).toBe('beacon');
-    expect(s.url).toBe('https://example.com/.hubfly/a/e');
+    expect(s.url).toBe('https://example.com/.aqs/a/e');
     expect(s.body).toMatchObject({ v: 1, s: SITE });
     expect(typeof s.body.st).toBe('number');
     expect(s.body.vid).toBeUndefined();
@@ -49,15 +49,15 @@ describe('config and first pageview', () => {
     expect(pv.pid).toMatch(/^[0-9a-z]{1,16}$/);
     expect(typeof pv.tz).toBe('string');
     expect(b.win.__HFA__).toBeUndefined();
-    expect(typeof b.win.hubfly).toBe('function');
-    expect(b.win.hubfly.x).toMatchObject({ cfg: { s: SITE } });
-    expect(b.win.hubfly.x.pid()).toBe(pv.pid);
-    expect(b.win.hubfly.x.url()).toBe(pv.u);
+    expect(typeof b.win.aqs).toBe('function');
+    expect(b.win.aqs.x).toMatchObject({ cfg: { s: SITE } });
+    expect(b.win.aqs.x.pid()).toBe(pv.pid);
+    expect(b.win.aqs.x.url()).toBe(pv.u);
   });
 
   test('derives the endpoint for the external collector host and honours config e', async () => {
-    const ext = await start({ scriptSrc: `https://hfa.eu-north.hubfly.app/s/${SITE}.js?v=2` });
-    expect(ext.sent[0].url).toBe('https://hfa.eu-north.hubfly.app/e');
+    const ext = await start({ scriptSrc: `https://hfa.eu-north.aqs.app/s/${SITE}.js?v=2` });
+    expect(ext.sent[0].url).toBe('https://hfa.eu-north.aqs.app/e');
     const custom = await start({ config: { e: 'https://stats.example.com/collect' } });
     expect(custom.sent[0].url).toBe('https://stats.example.com/collect');
   });
@@ -66,17 +66,17 @@ describe('config and first pageview', () => {
     const b = await start({
       config: null,
       scriptSrc: 'https://example.com/js/analytics.js',
-      attrs: { 'data-site': SITE, 'data-api': 'https://hfa.eu-north.hubfly.app/e', 'data-o': 'true', 'data-x': '/admin/**,/drafts/*' },
+      attrs: { 'data-site': SITE, 'data-api': 'https://hfa.eu-north.aqs.app/e', 'data-o': 'true', 'data-x': '/admin/**,/drafts/*' },
       href: 'https://example.com/drafts/one',
     });
     expect(b.sent).toHaveLength(0);
     b.go('https://example.com/blog');
     b.win.history.pushState({}, '', '/blog');
-    click(b, anchor('https://github.com/hubfly-space'));
+    click(b, anchor('https://github.com/aqs-cloud'));
     await tick();
-    expect(b.sent.map((s) => s.url)).toEqual(['https://hfa.eu-north.hubfly.app/e']);
+    expect(b.sent.map((s) => s.url)).toEqual(['https://hfa.eu-north.aqs.app/e']);
     expect(b.events().map((e) => e.t + ':' + (e.k ?? ''))).toEqual(['pv:', 'ev:outbound']);
-    expect(b.win.hubfly.x.cfg).toMatchObject({ s: SITE, o: true, d: false, x: ['/admin/**', '/drafts/*'] });
+    expect(b.win.aqs.x.cfg).toMatchObject({ s: SITE, o: true, d: false, x: ['/admin/**', '/drafts/*'] });
   });
 
   test('stays off without a site, an endpoint, on localhost, or with DNT/GPC when respected', async () => {
@@ -94,8 +94,8 @@ describe('config and first pageview', () => {
     ];
     for (const o of cases) {
       const b = await start({ ...o, queued: [['track', 'Signup']] });
-      expect({ o, sent: b.sent.length, x: b.win.hubfly.x }).toEqual({ o, sent: 0, x: 0 });
-      b.hubfly('track', 'Later');
+      expect({ o, sent: b.sent.length, x: b.win.aqs.x }).toEqual({ o, sent: 0, x: 0 });
+      b.aqs('track', 'Later');
       await tick();
       expect(b.sent).toHaveLength(0);
     }
@@ -110,12 +110,12 @@ describe('config and first pageview', () => {
 
   test('a second copy of the script does nothing', async () => {
     const b = await start();
-    const x = b.win.hubfly.x;
+    const x = b.win.aqs.x;
     b.win.__HFA__ = { s: SITE };
     await load(b);
     await tick();
     expect(b.sent).toHaveLength(1);
-    expect(b.win.hubfly.x).toBe(x);
+    expect(b.win.aqs.x).toBe(x);
   });
 
   test('waits for a prerendered page to be shown', async () => {
@@ -171,7 +171,7 @@ describe('SPA navigation', () => {
 
   test('a manual pageview resolves relative URLs and carries props', async () => {
     const b = await start();
-    b.hubfly('pageview', { url: '/virtual/step-2', props: { step: 2 } });
+    b.aqs('pageview', { url: '/virtual/step-2', props: { step: 2 } });
     await tick();
     expect(b.events().filter((e) => e.t === 'pv')[1]).toMatchObject({ t: 'pv', u: 'https://example.com/virtual/step-2', p: { step: 2 } });
   });
@@ -234,7 +234,7 @@ describe('auto events', () => {
 
   test('outbound links and downloads', async () => {
     const b = await start({ config: all });
-    click(b, anchor('https://github.com/hubfly-space'));
+    click(b, anchor('https://github.com/aqs-cloud'));
     click(b, anchor('/files/report.pdf?token=secret#p2'));
     click(b, anchor('/export', 'https://example.com/', true));
     click(b, anchor('https://cdn.other.com/app.dmg?x=1'));
@@ -245,7 +245,7 @@ describe('auto events', () => {
     b.doc.dispatch('auxclick', { target: { closest: () => anchor('https://y.com/') }, button: 2 });
     await tick();
     expect(b.events().slice(1)).toEqual([
-      expect.objectContaining({ t: 'ev', k: 'outbound', n: 'Outbound Link: Click', p: { url: 'https://github.com/hubfly-space' } }),
+      expect.objectContaining({ t: 'ev', k: 'outbound', n: 'Outbound Link: Click', p: { url: 'https://github.com/aqs-cloud' } }),
       expect.objectContaining({ k: 'download', n: 'File Download', p: { url: 'https://example.com/files/report.pdf' } }),
       expect.objectContaining({ k: 'download', p: { url: 'https://example.com/export' } }),
       expect.objectContaining({ k: 'download', p: { url: 'https://cdn.other.com/app.dmg' } }),
@@ -286,7 +286,7 @@ describe('auto events', () => {
     browsers.push(b);
     b.perf.nav.responseStatus = 404;
     await load(b);
-    b.hubfly('404');
+    b.aqs('404');
     await tick();
     expect(b.events().map((e) => [e.t, e.k, e.n, e.p])).toEqual([
       ['pv', undefined, undefined, undefined],
@@ -319,9 +319,9 @@ describe('auto events', () => {
 describe('commands', () => {
   test('track with props and revenue', async () => {
     const b = await start();
-    b.hubfly('track', 'Signup', { props: { plan: 'pro', seats: 3, trial: true }, revenue: { amount: '29.99', currency: 'usd' } });
-    b.hubfly('track', 'Plain');
-    b.hubfly('track', '');
+    b.aqs('track', 'Signup', { props: { plan: 'pro', seats: 3, trial: true }, revenue: { amount: '29.99', currency: 'usd' } });
+    b.aqs('track', 'Plain');
+    b.aqs('track', '');
     await tick();
     expect(b.events().slice(1)).toEqual([
       expect.objectContaining({ t: 'ev', k: 'custom', n: 'Signup', p: { plan: 'pro', seats: 3, trial: true }, $: { a: 29.99, c: 'USD' } }),
@@ -332,9 +332,9 @@ describe('commands', () => {
 
   test('a bare revenue amount is in the site currency; a zero one is left out', async () => {
     const b = await start();
-    b.hubfly('track', 'Upgrade', { revenue: 29.99 });
-    b.hubfly('track', 'Tip', { revenue: '5' });
-    b.hubfly('track', 'Free', { revenue: 0 });
+    b.aqs('track', 'Upgrade', { revenue: 29.99 });
+    b.aqs('track', 'Tip', { revenue: '5' });
+    b.aqs('track', 'Free', { revenue: 0 });
     await tick();
     expect(b.events().slice(1).map((e) => [e.n, e.$])).toEqual([
       ['Upgrade', { a: 29.99 }],
@@ -359,16 +359,16 @@ describe('commands', () => {
   test('opt_out stops sending and is remembered; opt_in resumes', async () => {
     const storage = new FakeStorage();
     const b = await start({ storage });
-    b.hubfly('opt_out');
-    b.hubfly('track', 'Hidden');
+    b.aqs('opt_out');
+    b.aqs('track', 'Hidden');
     await tick();
     expect(b.events().map((e) => e.t)).toEqual(['pv']);
     expect(storage.data.get('hfa_opt_out')).toBe('1');
 
     const again = await start({ storage });
     expect(again.sent).toHaveLength(0);
-    again.hubfly('opt_in');
-    again.hubfly('track', 'Back');
+    again.aqs('opt_in');
+    again.aqs('track', 'Back');
     await tick();
     expect(again.events().map((e) => e.n)).toEqual(['Back']);
     expect(storage.data.has('hfa_opt_out')).toBe(false);
@@ -378,7 +378,7 @@ describe('commands', () => {
     const storage = new FakeStorage();
     storage.blocked = true;
     const b = await start({ storage, config: { p: true } });
-    b.hubfly('opt_out');
+    b.aqs('opt_out');
     await tick();
     expect(b.sent).toHaveLength(1);
     expect(b.sent[0].body.vid).toBeUndefined();
@@ -389,9 +389,9 @@ describe('identity', () => {
   test('cookieless mode writes nothing to the device and ignores identify and consent', async () => {
     const storage = new FakeStorage();
     const b = await start({ storage });
-    b.hubfly('identify', 'user-42');
-    b.hubfly('consent', true);
-    b.hubfly('track', 'Signup');
+    b.aqs('identify', 'user-42');
+    b.aqs('consent', true);
+    b.aqs('track', 'Signup');
     b.hide();
     await tick();
     expect(storage.writes).toBe(0);
@@ -404,8 +404,8 @@ describe('identity', () => {
     const vid = storage.data.get('hfa_id')!;
     expect(vid).toMatch(/^[0-9a-z]{8,32}$/);
     expect(b.sent[0].body.vid).toBe(vid);
-    b.hubfly('identify', 'user-42');
-    b.hubfly('track', 'Signup');
+    b.aqs('identify', 'user-42');
+    b.aqs('track', 'Signup');
     await tick();
     expect(b.sent[1].body).toMatchObject({ vid, uid: 'user-42' });
     // Next page load: same id.
@@ -415,13 +415,13 @@ describe('identity', () => {
   test('with require-consent the id only exists between consent(true) and consent(false)', async () => {
     const storage = new FakeStorage();
     const b = await start({ storage, config: { p: true, c: true } });
-    b.hubfly('identify', 'before-consent');
+    b.aqs('identify', 'before-consent');
     expect(b.sent[0].body.vid).toBeUndefined();
     expect(storage.data.has('hfa_id')).toBe(false);
 
-    b.hubfly('consent', true);
-    b.hubfly('identify', 'user-42');
-    b.hubfly('track', 'A');
+    b.aqs('consent', true);
+    b.aqs('identify', 'user-42');
+    b.aqs('track', 'A');
     await tick();
     const vid = storage.data.get('hfa_id');
     expect(vid).toMatch(/^[0-9a-z]{8,32}$/);
@@ -430,8 +430,8 @@ describe('identity', () => {
     // Consent from an earlier visit: the stored id is used right away.
     expect((await start({ storage, config: { p: true, c: true } })).sent[0].body.vid).toBe(vid);
 
-    b.hubfly('consent', false);
-    b.hubfly('track', 'B');
+    b.aqs('consent', false);
+    b.aqs('track', 'B');
     await tick();
     expect(storage.data.has('hfa_id')).toBe(false);
     expect([b.sent[2].body.vid, b.sent[2].body.uid]).toEqual([undefined, undefined]);
@@ -458,7 +458,7 @@ describe('exclusions', () => {
   test('events and engagement on an excluded page are not sent either', async () => {
     clock = fakeClock();
     const b = await start({ href: 'https://example.com/admin/x', config: { x: ['/admin/**'] } });
-    b.hubfly('track', 'Click');
+    b.aqs('track', 'Click');
     clock.advance(3000);
     b.win.history.pushState({}, '', '/home');
     await tick();
@@ -472,7 +472,7 @@ describe('transport', () => {
       const b = await start({ beacon });
       expect(b.sent).toHaveLength(1);
       expect(b.sent[0].via).toBe('fetch');
-      expect(b.sent[0].url).toBe('https://example.com/.hubfly/a/e');
+      expect(b.sent[0].url).toBe('https://example.com/.aqs/a/e');
       expect(b.sent[0].init).toMatchObject({ method: 'POST', keepalive: true });
       expect(typeof b.sent[0].init.body).toBe('string'); // text/plain: no CORS preflight
     }
@@ -480,13 +480,13 @@ describe('transport', () => {
 
   test('splits batches at 20 events and 16 KiB', async () => {
     const b = await start();
-    for (let i = 0; i < 45; i++) b.hubfly('track', `E${i}`);
+    for (let i = 0; i < 45; i++) b.aqs('track', `E${i}`);
     await tick();
     expect(b.sent.slice(1).map((s) => s.body.e.length)).toEqual([20, 20, 5]);
 
     const big = await start();
     const props = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`k${i}`, 'x'.repeat(100)]));
-    for (let i = 0; i < 10; i++) big.hubfly('track', `Big${i}`, { props });
+    for (let i = 0; i < 10; i++) big.aqs('track', `Big${i}`, { props });
     await tick();
     const sizes = big.sent.slice(1).map((s) => s.raw.length);
     expect(sizes.every((n) => n <= 16_000)).toBe(true);
