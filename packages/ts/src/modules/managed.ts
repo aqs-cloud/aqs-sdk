@@ -1,5 +1,5 @@
-import { HubflyApiError } from '../client.js';
-import type { HubflyClient } from '../client.js';
+import { AqsApiError } from '../client.js';
+import type { AqsClient } from '../client.js';
 import { callManaged } from './managed-core.js';
 import type {
   CreateManagedInstanceBindingBody,
@@ -58,7 +58,7 @@ import { ManagedRealtimeSubModule } from './managed-realtime.js';
 export interface WaitForOperationOptions {
   /** Poll interval (default 2000 ms). */
   intervalMs?: number;
-  /** Give up after this long (default 15 minutes); throws a HubflyApiError with status 408. */
+  /** Give up after this long (default 15 minutes); throws a AqsApiError with status 408. */
   timeoutMs?: number;
   /** Called after every poll. */
   onProgress?: (operation: ManagedOperation) => void;
@@ -88,7 +88,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
  * `client.managed.instances`.
  */
 export class ManagedInstancesSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** Lists the project's instances the caller can read (project `read` level of either service). */
   public list(projectId: string) {
@@ -181,7 +181,7 @@ export class ManagedInstancesSubModule {
       options.onProgress?.(data);
       if (FINISHED_OPERATION_STATUSES.has(data.status)) return data;
       if (Date.now() + intervalMs > deadline) {
-        throw new HubflyApiError(`Operation ${operationId} did not finish in time (last status: ${data.status})`, 408);
+        throw new AqsApiError(`Operation ${operationId} did not finish in time (last status: ${data.status})`, 408);
       }
       await sleep(intervalMs, options.signal);
     }
@@ -237,7 +237,7 @@ export class ManagedInstancesSubModule {
  * A realtime server answers them with 409 MANAGED_FEATURE_UNSUPPORTED.
  */
 export class ManagedDatabasesSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** Host, port, database and username; no password (database:read). */
   public getConnection(projectId: string, instanceId: string) {
@@ -469,7 +469,7 @@ export class ManagedModule {
   public readonly realtime: ManagedRealtimeSubModule;
   public readonly streams: ManagedStreamsSubModule;
 
-  constructor(private readonly client: HubflyClient) {
+  constructor(private readonly client: AqsClient) {
     this.instances = new ManagedInstancesSubModule(client);
     this.databases = new ManagedDatabasesSubModule(client);
     this.realtime = new ManagedRealtimeSubModule(client);

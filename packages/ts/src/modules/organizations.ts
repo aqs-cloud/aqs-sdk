@@ -1,8 +1,8 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type { ApiResponse, Organization, OrgMember } from '../types.js';
 
 export class OrganizationsModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /**
    * List user's organizations

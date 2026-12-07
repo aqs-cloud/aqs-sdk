@@ -1,8 +1,8 @@
-import type { HubflyClient } from "../client.js";
+import type { AqsClient } from "../client.js";
 import type {ApiResponse, ProjectMigrationView, ProjectMigrationPreview, MigrationTargetRegion, ProjectMigrationMode, CreateProjectMigrationParams, ProjectMigrationDnsStatus, MigrationAttestation, MigrationBatchView, CreateMigrationBatchParams, ProjectMoveNotice, MigrationBandwidthProbe} from "../types.js";
 const projectPath=(id:string)=>`/api/v1/projects/${encodeURIComponent(id)}`;
 export class ProjectMigrationsSubModule {
- constructor(private readonly client:HubflyClient){}
+ constructor(private readonly client:AqsClient){}
  get(projectId:string):Promise<ApiResponse<ProjectMigrationView|null>> {return this.client.request(`${projectPath(projectId)}/migration`);}
  targets(projectId:string):Promise<ApiResponse<{regions:MigrationTargetRegion[]}>> {return this.client.request(`${projectPath(projectId)}/migration/targets`);}
  preview(projectId:string,targetRegionId:string,mode?:ProjectMigrationMode):Promise<ApiResponse<ProjectMigrationPreview>> {const query=new URLSearchParams({targetRegionId});if(mode)query.set("mode",mode);return this.client.request(`${projectPath(projectId)}/migration/preview?${query}`);}
@@ -17,14 +17,14 @@ export class ProjectMigrationsSubModule {
  rehome(projectId:string,params:{targetRegionId:string;confirmName:string}):Promise<ApiResponse<ProjectMigrationView>> {return this.client.request(`${projectPath(projectId)}/rehome/create`,{method:"POST",body:params});}
 }
 export class MigrationBatchesModule {
- constructor(private readonly client:HubflyClient){}
+ constructor(private readonly client:AqsClient){}
  list():Promise<ApiResponse<MigrationBatchView[]>> {return this.client.request("/api/v1/migration-batches");}
  create(params:CreateMigrationBatchParams):Promise<ApiResponse<MigrationBatchView>> {return this.client.request("/api/v1/migration-batches/create",{method:"POST",body:params});}
  get(batchId:string):Promise<ApiResponse<MigrationBatchView>> {return this.client.request(`/api/v1/migration-batches/${encodeURIComponent(batchId)}`);}
  cancel(batchId:string):Promise<ApiResponse<MigrationBatchView>> {return this.client.request(`/api/v1/migration-batches/${encodeURIComponent(batchId)}/cancel`,{method:"POST",body:{}});}
 }
 export class ProjectMovesModule {
- constructor(private readonly client:HubflyClient){}
+ constructor(private readonly client:AqsClient){}
  notices():Promise<ApiResponse<{notices:ProjectMoveNotice[]}>> {return this.client.request("/api/v1/project-moves/notices");}
 }
 export function migrationBatchConfirmText(count:number) {return `MIGRATE ${count} PROJECTS`;}
