@@ -1,4 +1,4 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type { ApiResponse } from '../types.js';
 import { ANALYTICS_OPERATIONS } from './analytics-types.js';
 import type {
@@ -24,11 +24,11 @@ import type {
 // Every request and response type comes from analytics-types.ts, which
 // scripts/generate-managed.ts generates from the Dashboard's openapi.json.
 // Reading sites, reports, exports and usage needs project:read; every change
-// needs project:edit, and sites on HubFly domains (`source: "hubfly_route"`)
+// needs project:edit, and sites on AQS domains (`source: "aqs_route"`)
 // also need network:manage. The monthly event cap needs billing:manage.
-// Browsers send events with the `@hubfly/analytics` tracker, not this module.
+// Browsers send events with the `@aqs/analytics` tracker, not this module.
 
-/** Error codes of the Web Analytics API worth branching on (`HubflyApiError.code`). */
+/** Error codes of the Web Analytics API worth branching on (`AqsApiError.code`). */
 export const AnalyticsErrorCodes = {
   /** 409: new sites cannot be created in this region now; `details.reason` says why (disabled, billing_not_live, region_unavailable, scheduler_not_ready). */
   UNAVAILABLE: 'ANALYTICS_UNAVAILABLE',
@@ -73,7 +73,7 @@ type CallInput<K extends AnalyticsOperationId> = {
  * @internal Used by the analytics module; prefer its methods.
  */
 export async function callAnalytics<K extends AnalyticsOperationId>(
-  client: HubflyClient,
+  client: AqsClient,
   id: K,
   params: AnalyticsOperationTypes[K]['params'],
   input: CallInput<K> = {},
@@ -114,7 +114,7 @@ export class AnalyticsModule {
   /** Public shared dashboards, by slug (no sign-in needed). */
   public readonly shared: AnalyticsSharedSubModule;
 
-  constructor(private readonly client: HubflyClient) {
+  constructor(private readonly client: AqsClient) {
     this.sites = new AnalyticsSitesSubModule(client);
     this.goals = new AnalyticsGoalsSubModule(client);
     this.funnels = new AnalyticsFunnelsSubModule(client);
@@ -148,7 +148,7 @@ export class AnalyticsModule {
     return callAnalytics(this.client, 'getProjectAnalyticsUsage', { projectId });
   }
 
-  /** Domains the project serves through HubFly that a `hubfly_route` site can track (project:read). */
+  /** Domains the project serves through AQS that a `aqs_route` site can track (project:read). */
   public routes(projectId: string) {
     return callAnalytics(this.client, 'listProjectAnalyticsRoutes', { projectId });
   }
@@ -165,7 +165,7 @@ export class AnalyticsModule {
 
 /** Sites, reports and exports: `client.analytics.sites`. */
 export class AnalyticsSitesSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** The project's sites (project:read). */
   public async list(projectId: string): Promise<ApiResponse<AnalyticsOperationTypes['getProjectAnalytics']['response']['sites']>> {
@@ -176,7 +176,7 @@ export class AnalyticsSitesSubModule {
   /**
    * Creates a site (project:edit). `source: "external"` tracks any website
    * whose `domain`/`domains` are verified custom domains of the caller;
-   * `source: "hubfly_route"` tracks a domain the project serves (pass
+   * `source: "aqs_route"` tracks a domain the project serves (pass
    * `routeType` and `routeId` from {@link AnalyticsModule.routes}, needs
    * network:manage) and can inject the script. The response carries
    * `install.snippet`.
@@ -248,7 +248,7 @@ export class AnalyticsSitesSubModule {
 
 /** Conversion goals: `client.analytics.goals`. Pageview goals match a path glob; event goals an event name. */
 export class AnalyticsGoalsSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** Lists a site's goals (project:read). */
   public list(projectId: string, siteId: string) {
@@ -273,7 +273,7 @@ export class AnalyticsGoalsSubModule {
 
 /** Saved funnels (2–8 steps): `client.analytics.funnels`. */
 export class AnalyticsFunnelsSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** Lists a site's funnels (project:read). */
   public list(projectId: string, siteId: string) {
@@ -298,7 +298,7 @@ export class AnalyticsFunnelsSubModule {
 
 /** Saved segments: `client.analytics.segments`. Use one in a report with `segmentId`. */
 export class AnalyticsSegmentsSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** Lists a site's segments (project:read). */
   public list(projectId: string, siteId: string) {
@@ -322,7 +322,7 @@ export class AnalyticsSegmentsSubModule {
  * reports.
  */
 export class AnalyticsSharesSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** Lists a site's links, revoked ones included (project:read). */
   public list(projectId: string, siteId: string) {
@@ -342,11 +342,11 @@ export class AnalyticsSharesSubModule {
 
 /**
  * Ingest keys (`hfak_…`) for the server-side events API:
- * `client.analytics.keys`. HubFly keeps only a hash: the key is returned once,
+ * `client.analytics.keys`. AQS keeps only a hash: the key is returned once,
  * by `create`.
  */
 export class AnalyticsKeysSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** Lists a site's keys by prefix (project:read). */
   public list(projectId: string, siteId: string) {
@@ -371,7 +371,7 @@ export class AnalyticsKeysSubModule {
  * segments or funnels and cannot export.
  */
 export class AnalyticsSharedSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** The shared site: name, domain, time zone and whether it is locked. */
   public get(slug: string, token?: string) {

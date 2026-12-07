@@ -1,4 +1,4 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type {
   ApiResponse,
   LoginParams,
@@ -10,7 +10,7 @@ import type {
 } from '../types.js';
 
 export class AuthModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async login(params: LoginParams): Promise<ApiResponse<LoginResult>> {
     return this.client.request<LoginResult>('/api/v1/auth/login', {
