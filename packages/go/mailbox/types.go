@@ -3,7 +3,7 @@ package mailbox
 import "time"
 
 // Response shapes of the Mail node's client API. JSON tags match the node
-// (hubfly-mail internal/mailstore and internal/service/mailbox_*.go).
+// (aqs-mail internal/mailstore and internal/service/mailbox_*.go).
 
 // Role is a person's or key's role in one mailbox: read, full or owner
 // (owner is the same as full today).

@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 // Managed Services (Databases, Realtime, Streams) of the Dashboard API.
 //
@@ -37,7 +37,7 @@ const (
 	// engine version does not support this feature yet.
 	ErrCodeManagedRealtimeEngineUnsupported = "MANAGED_REALTIME_ENGINE_UNSUPPORTED"
 	// ErrCodeManagedRealtimeE2ERequired (403): the app requires end-to-end
-	// encryption, so HubFly cannot send plaintext.
+	// encryption, so AQS cannot send plaintext.
 	ErrCodeManagedRealtimeE2ERequired = "MANAGED_REALTIME_E2E_REQUIRED"
 	// ErrCodeManagedRealtimePayloadTooLarge (413): the payload is larger than the app allows.
 	ErrCodeManagedRealtimePayloadTooLarge = "MANAGED_REALTIME_PAYLOAD_TOO_LARGE"
@@ -63,10 +63,10 @@ const (
 )
 
 // Ptr returns a pointer to v, for optional request fields:
-// hubfly.Ptr(true), hubfly.Ptr(50.0).
+// aqs.Ptr(true), aqs.Ptr(50.0).
 func Ptr[T any](v T) *T { return &v }
 
-// Float returns a pointer to v, for optional numeric fields: hubfly.Float(50).
+// Float returns a pointer to v, for optional numeric fields: aqs.Float(50).
 func Float(v float64) *float64 { return &v }
 
 // managedPath fills a Managed API path template, escaping each parameter.

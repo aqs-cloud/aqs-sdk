@@ -1,13 +1,13 @@
-// Package mailbox is the Go client of the HubFly Mail mailbox API: the
+// Package mailbox is the Go client of the AQS Mail mailbox API: the
 // regional Mail node's /client/v1, authenticated with a Mailbox API key
-// (hfmb_…) created in the Dashboard (hubfly.Client.Mail.MailboxKeys.Create).
+// (hfmb_…) created in the Dashboard (aqs.Client.Mail.MailboxKeys.Create).
 //
 // A key carries scopes (read, organize, send) and a role per mailbox (read,
 // full, owner). Every non-2xx answer is returned as an *APIError; a full
 // mailbox or storage pool answers 507 storage_full with Scope, LimitBytes and
 // UsedBytes.
 //
-//	mb := mailbox.NewClient(os.Getenv("HUBFLY_MAILBOX_KEY"))
+//	mb := mailbox.NewClient(os.Getenv("AQS_MAILBOX_KEY"))
 //	it := mb.IterateThreads(mailbox.ListQuery{Unread: true})
 //	for it.Next(ctx) {
 //		fmt.Println(it.Value().Subject)
@@ -32,7 +32,7 @@ import (
 	"time"
 )
 
-// DefaultBaseURL is the public HubFly Mail node.
+// DefaultBaseURL is the public AQS Mail node.
 const DefaultBaseURL = "https://mail.hubmail.space"
 
 // Error codes worth branching on (APIError.Code); see IsErrorCode.
@@ -74,7 +74,7 @@ type APIError struct {
 }
 
 func (e *APIError) Error() string {
-	return fmt.Sprintf("hubfly mailbox api error [HTTP %d %s]: %s", e.StatusCode, e.Code, e.Message)
+	return fmt.Sprintf("aqs mailbox api error [HTTP %d %s]: %s", e.StatusCode, e.Code, e.Message)
 }
 
 // IsErrorCode reports whether err is (or wraps) an *APIError with the given code.
