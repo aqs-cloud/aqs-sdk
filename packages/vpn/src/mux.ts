@@ -1,6 +1,6 @@
 /**
  * The sealed stream channel and its multiplexer (PROTOCOL.md 12.1, 12.2), the same for both
- * ends like hubfly-vpn/internal/streams: records sealed with ChaCha20-Poly1305 under the key of
+ * ends like aqs-vpn/internal/streams: records sealed with ChaCha20-Poly1305 under the key of
  * their direction, strict counters, frames, per-stream windows of 256 KiB with credit given back
  * as the application reads (back-pressure), at most 256 streams, ping keepalive.
  *

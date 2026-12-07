@@ -20,7 +20,7 @@ import {
 } from './crypto';
 import { VpnError } from './errors';
 
-export const SIG_CONTEXT = 'hubfly-vpn sig v1';
+export const SIG_CONTEXT = 'aqs-vpn sig v1';
 export const CLOCK_SKEW_MS = 60_000;
 export const TYP = {
   hubCert: 'hfvpn.hub_cert.v1',
@@ -199,7 +199,7 @@ export interface NetworkMap {
 
 // ---- root -------------------------------------------------------------------------------
 
-/** The root public key built into this package (hubfly-vpn/internal/identity/root.json). */
+/** The root public key built into this package (aqs-vpn/internal/identity/root.json). */
 export const EMBEDDED_ROOT: RootKey = {
   v: 1,
   kid: '7c51a13da3bad61a',
@@ -424,7 +424,7 @@ export function exportIdentity(hub: string, networkId: string, nodeId: string, n
 
 export function importIdentity(id: StoredIdentity | string): { identity: StoredIdentity; secrets: NodeSecrets } {
   const identity = (typeof id === 'string' ? JSON.parse(id) : id) as StoredIdentity;
-  if (identity?.v !== 1 || !identity.node_id || !identity.network_id || !identity.secrets) throw new VpnError('identity', 'not a stored @hubfly/vpn identity');
+  if (identity?.v !== 1 || !identity.node_id || !identity.network_id || !identity.secrets) throw new VpnError('identity', 'not a stored @aqs/vpn identity');
   const s = identity.secrets;
   const secrets = {
     ikX25519: unb64(s.ik_x25519),

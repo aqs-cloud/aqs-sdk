@@ -1,10 +1,10 @@
 /**
- * @hubfly/vpn: end-to-end encrypted, post-quantum streams from serverless and edge code to the
- * nodes of a Hubfly space VPN network, through the hub's relay WebSocket. No WireGuard: the SDK
+ * @aqs/vpn: end-to-end encrypted, post-quantum streams from serverless and edge code to the
+ * nodes of a AQS space VPN network, through the hub's relay WebSocket. No WireGuard: the SDK
  * joins as a node of kind `sdk`, runs HFPQ in stream mode with each target node's agent and
  * sends multiplexed sealed streams; the relay sees node ids and ciphertext only.
  *
- *   const vpn = await connect({ key: process.env.HUBFLY_VPN_KEY });
+ *   const vpn = await connect({ key: process.env.AQS_VPN_KEY });
  *   const res = await vpn.fetch("http://billing-api:8080/invoices");
  *   const socket = await vpn.socket("db-server", 5432);
  */
@@ -39,7 +39,7 @@ import type { OpenRequest, Stream } from './mux';
 import { TargetClient } from './target';
 
 export const VERSION = '0.1.0';
-export const DEFAULT_LOCATOR = 'https://vpn.hubfly.space';
+export const DEFAULT_LOCATOR = 'https://vpn.aqscloud.online';
 
 /** The fetch the hub API calls use. */
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -47,9 +47,9 @@ export type FetchLike = (input: string | URL | Request, init?: RequestInit) => P
 export type VpnState = 'connecting' | 'connected' | 'reconnecting' | 'closed';
 
 export interface ConnectOptions {
-  /** The network key (`hfvk_…`); defaults to the HUBFLY_VPN_KEY environment variable. Not needed with `identity`. */
+  /** The network key (`hfvk_…`); defaults to the AQS_VPN_KEY environment variable. Not needed with `identity`. */
   key?: string;
-  /** The hub's URL; defaults to HUBFLY_VPN_HUB, else the locator finds it from the key. */
+  /** The hub's URL; defaults to AQS_VPN_HUB, else the locator finds it from the key. */
   hub?: string;
   /** The node name to ask for (the hub makes it unique). */
   name?: string;
@@ -247,7 +247,7 @@ class Client implements Vpn {
       this.joined = { nodeId: identity.node_id, networkId: identity.network_id, name: identity.name, lifetime: 'permanent' } as Joined;
       await this.refreshNow(signal, true);
     } else {
-      const key = this.o.key ?? env('HUBFLY_VPN_KEY');
+      const key = this.o.key ?? env('AQS_VPN_KEY');
       if (!key || !KEY_RE.test(key)) throw new VpnError('enroll_refused', 'connect() needs a network key (hfvk_…) or a stored identity', 'key_invalid');
       this.keys = await nodeKeysFrom(generateSecrets());
       const name = this.o.name ?? 'sdk';
@@ -255,7 +255,7 @@ class Client implements Vpn {
       const proof = await nodeProof(this.keys, TYP.enroll, { v: 1, key_hash: keyHash, name, kind: 'sdk', keys: this.keys.keys });
       const res = await this.post<Partial<Joined> & { refused?: { code: string; message: string }; node_id?: string; network_id?: string; node_cert?: Signed }>(
         '/v1/enroll',
-        { v: 1, key, name, kind: 'sdk', keys: this.keys.keys, info: { hostname: '', os: runtimeName(), kernel: '', agent_version: `@hubfly/vpn ${VERSION}` }, proof },
+        { v: 1, key, name, kind: 'sdk', keys: this.keys.keys, info: { hostname: '', os: runtimeName(), kernel: '', agent_version: `@aqs/vpn ${VERSION}` }, proof },
         signal,
       );
       if (res.refused) throw new VpnError('enroll_refused', `the hub refused the key: ${res.refused.message || res.refused.code}`, res.refused.code);
@@ -591,11 +591,11 @@ class Client implements Vpn {
 
 async function locate(key: string, f: FetchLike, signal?: AbortSignal): Promise<string> {
   const m = KEY_RE.exec(key);
-  if (!m) throw new VpnError('enroll_refused', 'not a Hubfly space VPN key (hfvk_…)', 'key_invalid');
+  if (!m) throw new VpnError('enroll_refused', 'not a AQS space VPN key (hfvk_…)', 'key_invalid');
   const res = await f(`${DEFAULT_LOCATOR}/v1/locate?lookup=${m[1]}`, { signal });
-  if (!res.ok) throw new VpnError('hub', `the locator could not find the hub of this key (${res.status}); set HUBFLY_VPN_HUB`, String(res.status));
+  if (!res.ok) throw new VpnError('hub', `the locator could not find the hub of this key (${res.status}); set AQS_VPN_HUB`, String(res.status));
   const { hub_url } = (await res.json()) as { hub_url?: string };
-  if (!hub_url) throw new VpnError('hub', 'the locator gave no hub; set HUBFLY_VPN_HUB');
+  if (!hub_url) throw new VpnError('hub', 'the locator gave no hub; set AQS_VPN_HUB');
   return hub_url;
 }
 
@@ -604,8 +604,8 @@ export async function connect(opts: ConnectOptions = {}): Promise<Vpn> {
   opts.signal?.throwIfAborted();
   const f: FetchLike = opts.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const stored = opts.identity ? importIdentity(opts.identity).identity : null;
-  let hub = opts.hub ?? stored?.hub ?? env('HUBFLY_VPN_HUB');
-  if (!hub) hub = await locate(opts.key ?? env('HUBFLY_VPN_KEY') ?? '', f, opts.signal);
+  let hub = opts.hub ?? stored?.hub ?? env('AQS_VPN_HUB');
+  if (!hub) hub = await locate(opts.key ?? env('AQS_VPN_KEY') ?? '', f, opts.signal);
   const c = new Client(opts, hubUrl(hub));
   await c.join(opts.signal);
   return c;

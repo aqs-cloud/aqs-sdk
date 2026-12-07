@@ -1,9 +1,9 @@
 /**
- * `@hubfly/vpn/node`: node:net-compatible sockets and an http.Agent over VPN streams, for
+ * `@aqs/vpn/node`: node:net-compatible sockets and an http.Agent over VPN streams, for
  * drivers that take a socket (pg, mysql2, …) and for node:http clients. The only module of the
  * package that imports `node:` builtins.
  *
- *   import { createSocket } from "@hubfly/vpn/node";
+ *   import { createSocket } from "@aqs/vpn/node";
  *   const client = new pg.Client({ host: "db-server", port: 5432, stream: () => createSocket(vpn) });
  */
 import { Agent, type AgentOptions } from 'node:http';
