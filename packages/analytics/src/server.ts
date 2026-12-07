@@ -1,6 +1,6 @@
 /**
- * `@hubfly/analytics/server`: send pageviews and events from your servers
- * (`POST /api/v1/events`, hubfly-analytics/docs/COLLECT.md §6). Runs on Node >= 18, Bun, Deno and
+ * `@aqs/analytics/server`: send pageviews and events from your servers
+ * (`POST /api/v1/events`, aqs-analytics/docs/COLLECT.md §6). Runs on Node >= 18, Bun, Deno and
  * Cloudflare Workers with only `fetch`. Server-side events are billed like browser events.
  */
 import type { Props } from './tracker/types';
@@ -11,11 +11,11 @@ export type { Props } from './tracker/types';
 export type { Revenue } from './index';
 
 export interface AnalyticsServerOptions {
-  /** Site ingest key, `hfak_…` (`HUBFLY_ANALYTICS_INGEST_KEY`). Secret: keep it on the server. */
+  /** Site ingest key, `hfak_…` (`AQS_ANALYTICS_INGEST_KEY`). Secret: keep it on the server. */
   key: string;
   /**
-   * Collector base URL (`HUBFLY_ANALYTICS_HOST`): `https://hfa.<region>.hubfly.app`, or
-   * `https://<your domain>/.hubfly/a` on a domain hosted on HubFly.
+   * Collector base URL (`AQS_ANALYTICS_HOST`): `https://hfa.<region>.aqs.app`, or
+   * `https://<your domain>/.aqs/a` on a domain hosted on AQS.
    */
   host: string;
   /** Custom fetch (defaults to the global `fetch`). */
@@ -65,7 +65,7 @@ export class AnalyticsApiError extends Error {
   readonly body: unknown;
   constructor(status: number, body: unknown) {
     const msg = body && typeof body === 'object' && 'error' in body ? String((body as { error: unknown }).error) : `HTTP ${status}`;
-    super(`HubFly Analytics API: ${msg}`);
+    super(`AQS Analytics API: ${msg}`);
     this.name = 'AnalyticsApiError';
     this.status = status;
     this.body = body;
@@ -81,26 +81,26 @@ export class AnalyticsServer {
   private readonly fetchFn: (input: string, init?: RequestInit) => Promise<Response>;
   private readonly timeoutMs: number;
 
-  /** Reads `HUBFLY_ANALYTICS_INGEST_KEY` and `HUBFLY_ANALYTICS_HOST` (default `process.env`). */
+  /** Reads `AQS_ANALYTICS_INGEST_KEY` and `AQS_ANALYTICS_HOST` (default `process.env`). */
   static fromEnv(env?: EnvLike, overrides: Partial<AnalyticsServerOptions> = {}): AnalyticsServer {
     const e: EnvLike = env ?? (globalThis as { process?: { env?: EnvLike } }).process?.env ?? {};
-    const opts = { key: e.HUBFLY_ANALYTICS_INGEST_KEY, host: e.HUBFLY_ANALYTICS_HOST, ...overrides };
-    const missing = [!opts.key && 'HUBFLY_ANALYTICS_INGEST_KEY', !opts.host && 'HUBFLY_ANALYTICS_HOST'].filter(Boolean);
-    if (missing.length) throw new Error(`HubFly Analytics: missing environment variables: ${missing.join(', ')}`);
+    const opts = { key: e.AQS_ANALYTICS_INGEST_KEY, host: e.AQS_ANALYTICS_HOST, ...overrides };
+    const missing = [!opts.key && 'AQS_ANALYTICS_INGEST_KEY', !opts.host && 'AQS_ANALYTICS_HOST'].filter(Boolean);
+    if (missing.length) throw new Error(`AQS Analytics: missing environment variables: ${missing.join(', ')}`);
     return new AnalyticsServer(opts as AnalyticsServerOptions);
   }
 
   constructor(o: AnalyticsServerOptions) {
-    if (!KEY_RE.test(o.key ?? '')) throw new TypeError('HubFly Analytics: key must be a site ingest key (hfak_ and 32 characters of a-z2-7)');
+    if (!KEY_RE.test(o.key ?? '')) throw new TypeError('AQS Analytics: key must be a site ingest key (hfak_ and 32 characters of a-z2-7)');
     let url: URL;
     try {
       url = new URL(o.host);
     } catch {
-      throw new TypeError(`HubFly Analytics: invalid host ${JSON.stringify(o.host)}`);
+      throw new TypeError(`AQS Analytics: invalid host ${JSON.stringify(o.host)}`);
     }
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new TypeError(`HubFly Analytics: host must be https:// (got ${url.protocol})`);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new TypeError(`AQS Analytics: host must be https:// (got ${url.protocol})`);
     const fetchFn = o.fetch ?? (globalThis.fetch as AnalyticsServerOptions['fetch']);
-    if (!fetchFn) throw new Error('HubFly Analytics: no fetch available (Node >= 18, or pass `fetch`)');
+    if (!fetchFn) throw new Error('AQS Analytics: no fetch available (Node >= 18, or pass `fetch`)');
     this.key = o.key;
     this.endpoint = `${url.origin}${url.pathname.replace(/\/+$/, '')}/api/v1/events`;
     this.fetchFn = fetchFn;
@@ -156,7 +156,7 @@ export class AnalyticsServer {
 }
 
 function toWire(e: ServerEvent): Record<string, unknown> {
-  if (e.type === 'event' && !e.name) throw new TypeError('HubFly Analytics: an event needs a name');
+  if (e.type === 'event' && !e.name) throw new TypeError('AQS Analytics: an event needs a name');
   const ts = e.timestamp;
   return strip({
     type: e.type,

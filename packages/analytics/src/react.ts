@@ -1,5 +1,5 @@
 /**
- * `@hubfly/analytics/react`: `<Analytics site="hfa_…" />` for React apps. Render it once, near the
+ * `@aqs/analytics/react`: `<Analytics site="hfa_…" />` for React apps. Render it once, near the
  * root; it adds the tracker script after hydration and renders nothing.
  */
 import { useEffect } from 'react';
