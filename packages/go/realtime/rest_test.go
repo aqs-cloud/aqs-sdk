@@ -168,7 +168,7 @@ func TestTrigger(t *testing.T) {
 	if _, err := c.Trigger(ctx, []string{"private-encrypted-x"}, "e", 1, &TriggerOptions{Encrypt: Bool(false)}); err == nil {
 		t.Error("encrypted channel with Encrypt=false accepted")
 	}
-	for _, bad := range [][2]string{{"bad channel", "e"}, {"ok", "pusher:x"}, {"ok", "hubfly:x"}} {
+	for _, bad := range [][2]string{{"bad channel", "e"}, {"ok", "pusher:x"}, {"ok", "aqs:x"}} {
 		if _, err := c.Trigger(ctx, []string{bad[0]}, bad[1], 1, nil); err == nil {
 			t.Errorf("accepted %v", bad)
 		}
@@ -204,7 +204,7 @@ func TestPublish(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := calls()[0]
-	if b.Path != "/apps/1000001/hubfly/v1/publish" || b.JSON["message_id"] != "order-1-v2" || b.JSON["socket_id"] != socketA {
+	if b.Path != "/apps/1000001/aqs/v1/publish" || b.JSON["message_id"] != "order-1-v2" || b.JSON["socket_id"] != socketA {
 		t.Errorf("publish body %s", b.Body)
 	}
 	if d, _ := json.Marshal(b.JSON["data"]); string(d) != `{"id":1}` {
@@ -373,7 +373,7 @@ func TestStatusAndHistory(t *testing.T) {
 			}
 			return 200, map[string]any{"channel": "private-encrypted-orders", "epoch": "e1", "head": 3, "oldest": 1, "messages": []any{
 				map[string]any{"offset": 1, "event": "order.updated", "data": v.Pusher[0].Envelope, "message_id": "a"},
-				map[string]any{"offset": 2, "event": "client-hubfly.e2e", "data": v1env, "message_id": "b"},
+				map[string]any{"offset": 2, "event": "client-aqs.e2e", "data": v1env, "message_id": "b"},
 				map[string]any{"offset": 3, "event": "order.updated", "data": `{"nonce":"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcY","ciphertext":"AgMEBQYHCAkKCwwNDg8QEQ=="}`, "message_id": "c"},
 			}}
 		}
@@ -392,7 +392,7 @@ func TestStatusAndHistory(t *testing.T) {
 	if err := c.DisconnectConnection(ctx, v.ConnectionIDs[0].ID); err != nil {
 		t.Error(err)
 	}
-	if got := calls(); got[len(got)-2].JSON["mode"] != "terminate" || got[len(got)-1].JSON["mode"] != "disconnect" || !strings.HasSuffix(got[len(got)-1].Path, "/hubfly/v1/connections/"+socketA+"/terminate") {
+	if got := calls(); got[len(got)-2].JSON["mode"] != "terminate" || got[len(got)-1].JSON["mode"] != "disconnect" || !strings.HasSuffix(got[len(got)-1].Path, "/aqs/v1/connections/"+socketA+"/terminate") {
 		t.Errorf("terminate modes: %+v %+v", got[len(got)-2], got[len(got)-1])
 	}
 	if st, err := c.UserStatus(ctx, "u_1"); err != nil || st.Connections != 2 {
@@ -551,8 +551,8 @@ func TestClientValidation(t *testing.T) {
 			t.Errorf("accepted %+v", c)
 		}
 	}
-	c := &Client{URL: "wss://a.rt.hubfly.app/", AppID: "1", Key: "k", Secret: "s"}
-	if u, err := c.baseURL(); err != nil || u != "https://a.rt.hubfly.app" {
+	c := &Client{URL: "wss://a.rt.aqs.cloud/", AppID: "1", Key: "k", Secret: "s"}
+	if u, err := c.baseURL(); err != nil || u != "https://a.rt.aqs.cloud" {
 		t.Errorf("baseURL %q %v", u, err)
 	}
 	if _, err := (&Client{URL: "https://x", AppID: "1", Key: "k", Secret: "s", EncryptionKeys: "k1:AAAA"}).AuthorizeChannel("1.2", "private-a", nil); err == nil {

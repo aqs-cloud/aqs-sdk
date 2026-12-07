@@ -1,7 +1,7 @@
 package realtime_test
 
 // A minimal RFC 6455 client for the live tests (text frames, ping/pong, close), so the module
-// needs no WebSocket dependency. It plays the browser side of a HubFly Realtime connection.
+// needs no WebSocket dependency. It plays the browser side of a AQS Realtime connection.
 
 import (
 	"bufio"
@@ -22,13 +22,13 @@ import (
 	"time"
 )
 
-// frame is one Pusher/HubFly event frame.
+// frame is one Pusher/AQS event frame.
 type frame struct {
 	Event   string          `json:"event"`
 	Channel string          `json:"channel,omitempty"`
 	Data    json.RawMessage `json:"data,omitempty"`
 	UserID  string          `json:"user_id,omitempty"`
-	Hubfly  *frameMeta      `json:"hubfly,omitempty"`
+	Aqs     *frameMeta      `json:"aqs,omitempty"`
 }
 
 type frameMeta struct {
@@ -60,28 +60,28 @@ type liveSocket struct {
 	Hello    map[string]any
 }
 
-// dialSocket connects to /app/<key> (hubfly=false) or /hubfly/v1/app/<key> (sending
-// hubfly:hello) and waits for pusher:connection_established.
-func dialSocket(t *testing.T, base, key string, hubfly bool) *liveSocket {
+// dialSocket connects to /app/<key> (aqs=false) or /aqs/v1/app/<key> (sending
+// aqs:hello) and waits for pusher:connection_established.
+func dialSocket(t *testing.T, base, key string, aqs bool) *liveSocket {
 	t.Helper()
-	if !hubfly {
+	if !aqs {
 		return dialHello(t, base, key, nil)
 	}
 	return dialHello(t, base, key, map[string]any{"v": 1, "features": []string{"ack", "offsets"}})
 }
 
-// dialHello connects to /hubfly/v1/app/<key> and sends this hubfly:hello (to /app/<key> without
+// dialHello connects to /aqs/v1/app/<key> and sends this aqs:hello (to /app/<key> without
 // one when hello is nil), then waits for pusher:connection_established.
 func dialHello(t *testing.T, base, key string, hello map[string]any) *liveSocket {
 	t.Helper()
-	hubfly := hello != nil
+	aqs := hello != nil
 	u, err := url.Parse(base)
 	if err != nil {
 		t.Fatal(err)
 	}
 	path := "/app/" + key
-	if hubfly {
-		path = "/hubfly/v1/app/" + key
+	if aqs {
+		path = "/aqs/v1/app/" + key
 	}
 	host := u.Host
 	if u.Port() == "" {
@@ -94,7 +94,7 @@ func dialHello(t *testing.T, base, key string, hello map[string]any) *liveSocket
 	nonce := make([]byte, 16)
 	_, _ = rand.Read(nonce)
 	wsKey := base64.StdEncoding.EncodeToString(nonce)
-	req := "GET " + path + "?protocol=7&client=hubfly-go-live&version=0.1.0 HTTP/1.1\r\nHost: " + u.Host +
+	req := "GET " + path + "?protocol=7&client=aqs-go-live&version=0.1.0 HTTP/1.1\r\nHost: " + u.Host +
 		"\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: " + wsKey + "\r\nSec-WebSocket-Version: 13\r\n\r\n"
 	if _, err := io.WriteString(conn, req); err != nil {
 		t.Fatal(err)
@@ -111,8 +111,8 @@ func dialHello(t *testing.T, base, key string, hello map[string]any) *liveSocket
 	s := &liveSocket{t: t, conn: conn, br: br, frames: make(chan frame, 256), closed: make(chan int, 1)}
 	go s.readLoop()
 	t.Cleanup(func() { s.Close(1000) })
-	if hubfly {
-		s.Send("hubfly:hello", hello, "")
+	if aqs {
+		s.Send("aqs:hello", hello, "")
 	}
 	f := s.Next(func(f frame) bool { return f.Event == "pusher:connection_established" })
 	var est map[string]any
@@ -120,7 +120,7 @@ func dialHello(t *testing.T, base, key string, hello map[string]any) *liveSocket
 		t.Fatal(err)
 	}
 	s.SocketID, _ = est["socket_id"].(string)
-	s.Hello, _ = est["hubfly"].(map[string]any)
+	s.Hello, _ = est["aqs"].(map[string]any)
 	return s
 }
 

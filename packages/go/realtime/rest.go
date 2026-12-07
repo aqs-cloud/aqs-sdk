@@ -31,28 +31,28 @@ func needsAuth(c string) bool {
 
 func checkChannel(c string, pathSafe bool) error {
 	if !validChannel(c) || (pathSafe && strings.HasPrefix(c, "#")) {
-		return fmt.Errorf("hubfly realtime: invalid channel name %q", c)
+		return fmt.Errorf("aqs realtime: invalid channel name %q", c)
 	}
 	return nil
 }
 
 func checkEvent(e string) error {
-	if e == "" || len(e) > 200 || strings.HasPrefix(e, "pusher:") || strings.HasPrefix(e, "pusher_internal:") || strings.HasPrefix(e, "hubfly:") {
-		return fmt.Errorf("hubfly realtime: invalid event name %q", e)
+	if e == "" || len(e) > 200 || strings.HasPrefix(e, "pusher:") || strings.HasPrefix(e, "pusher_internal:") || strings.HasPrefix(e, "aqs:") {
+		return fmt.Errorf("aqs realtime: invalid event name %q", e)
 	}
 	return nil
 }
 
 func checkUserID(u string) error {
 	if !userIDRE.MatchString(u) {
-		return fmt.Errorf("hubfly realtime: invalid user id %s", quoteID(u))
+		return fmt.Errorf("aqs realtime: invalid user id %s", quoteID(u))
 	}
 	return nil
 }
 
 func checkMessageID(m string) error {
 	if !messageIDRE.MatchString(m) {
-		return fmt.Errorf("hubfly realtime: invalid message id %q (1-64 of [A-Za-z0-9_.:-])", m)
+		return fmt.Errorf("aqs realtime: invalid message id %q (1-64 of [A-Za-z0-9_.:-])", m)
 	}
 	return nil
 }
@@ -64,7 +64,7 @@ func splitID(base string, i, total int) (string, error) {
 	}
 	id := base + "." + strconv.Itoa(i)
 	if len(id) > 64 {
-		return "", errors.New("hubfly realtime: MessageID too long to split across requests (keep it under 60 characters)")
+		return "", errors.New("aqs realtime: MessageID too long to split across requests (keep it under 60 characters)")
 	}
 	return id, nil
 }
@@ -99,7 +99,7 @@ func (c *Client) channelMode(channel string, encrypt *bool) (mode, error) {
 			return plain, err
 		}
 		if encrypt != nil && !*encrypt {
-			return plain, errors.New("hubfly realtime: private-encrypted channels are always encrypted")
+			return plain, errors.New("aqs realtime: private-encrypted channels are always encrypted")
 		}
 		return pusherEnvelope, nil
 	}
@@ -193,7 +193,7 @@ func (c *Client) Trigger(ctx context.Context, channels []string, event string, d
 		opts = &TriggerOptions{}
 	}
 	if len(channels) == 0 || len(channels) > 100 {
-		return nil, errors.New("hubfly realtime: Trigger needs 1-100 channels")
+		return nil, errors.New("aqs realtime: Trigger needs 1-100 channels")
 	}
 	if err := checkEvent(event); err != nil {
 		return nil, err
@@ -260,7 +260,7 @@ func (c *Client) Trigger(ctx context.Context, channels []string, event string, d
 // like Trigger.
 func (c *Client) TriggerBatch(ctx context.Context, events []BatchEvent) (*TriggerResult, error) {
 	if len(events) == 0 || len(events) > 100 {
-		return nil, errors.New("hubfly realtime: TriggerBatch needs 1-100 events")
+		return nil, errors.New("aqs realtime: TriggerBatch needs 1-100 events")
 	}
 	items := make([]map[string]any, len(events))
 	for i, e := range events {
@@ -352,7 +352,7 @@ func (c *Client) TerminateUserConnections(ctx context.Context, userID string) er
 	return c.do(ctx, http.MethodPost, "/users/"+userID+"/terminate_connections", nil, struct{}{}, false, nil)
 }
 
-// ---- HubFly endpoints -----------------------------------------------------------------------
+// ---- AQS endpoints -----------------------------------------------------------------------
 
 // PublishOptions are optional arguments of Publish.
 type PublishOptions struct {
@@ -378,7 +378,7 @@ type PublishResult struct {
 	MessageIDs map[string]string `json:"message_ids,omitempty"`
 }
 
-// Publish publishes through POST …/hubfly/v1/publish with message_id idempotency and returns
+// Publish publishes through POST …/aqs/v1/publish with message_id idempotency and returns
 // the channel positions. Encrypted channels are published one request per channel (ids
 // <MessageID>.<n>).
 func (c *Client) Publish(ctx context.Context, channels []string, event string, data any, opts *PublishOptions) (*PublishResult, error) {
@@ -387,7 +387,7 @@ func (c *Client) Publish(ctx context.Context, channels []string, event string, d
 	}
 	channels = dedupe(channels)
 	if len(channels) == 0 || len(channels) > 100 {
-		return nil, errors.New("hubfly realtime: Publish needs 1-100 channels")
+		return nil, errors.New("aqs realtime: Publish needs 1-100 channels")
 	}
 	if err := checkEvent(event); err != nil {
 		return nil, err
@@ -449,7 +449,7 @@ func (c *Client) Publish(ctx context.Context, channels []string, event string, d
 		if socketID != "" {
 			body["socket_id"] = socketID
 		}
-		return c.do(ctx, http.MethodPost, "/hubfly/v1/publish", nil, body, true, &results[i])
+		return c.do(ctx, http.MethodPost, "/aqs/v1/publish", nil, body, true, &results[i])
 	})
 	if err != nil {
 		return nil, err
@@ -506,7 +506,7 @@ func (c *Client) SendToConnection(ctx context.Context, id, event string, data an
 	return c.SendToConnections(ctx, []string{id}, event, data, opts)
 }
 
-// SendToConnections sends an event through POST …/hubfly/v1/send to connection ids. E2E ids
+// SendToConnections sends an event through POST …/aqs/v1/send to connection ids. E2E ids
 // (<socket_id>~<k>) are encrypted with their own key (v1 envelope, kid "c"), one request per
 // E2E target; plaintext targets go 100 per request. Split requests use ids <MessageID>.<n>.
 func (c *Client) SendToConnections(ctx context.Context, ids []string, event string, data any, opts *SendOptions) (*SendResult, error) {
@@ -515,7 +515,7 @@ func (c *Client) SendToConnections(ctx context.Context, ids []string, event stri
 	}
 	ids = dedupe(ids)
 	if len(ids) == 0 {
-		return nil, errors.New("hubfly realtime: send needs at least one connection id")
+		return nil, errors.New("aqs realtime: send needs at least one connection id")
 	}
 	if err := checkEvent(event); err != nil {
 		return nil, err
@@ -533,7 +533,7 @@ func (c *Client) SendToConnections(ctx context.Context, ids []string, event stri
 			return nil, err
 		}
 		if opts.Encrypt != nil && *opts.Encrypt && key == nil {
-			return nil, errors.New("hubfly realtime: Encrypt needs E2E connection ids (<socket_id>~<key>)")
+			return nil, errors.New("aqs realtime: Encrypt needs E2E connection ids (<socket_id>~<key>)")
 		}
 		if encrypt && key != nil {
 			requests = append(requests, []target{{id, s, key}})
@@ -581,7 +581,7 @@ func (c *Client) SendToUser(ctx context.Context, userID, event string, data any,
 	return c.SendToUsers(ctx, []string{userID}, event, data, opts)
 }
 
-// SendToUsers sends an event to users through POST …/hubfly/v1/send. With EncryptionKeys each
+// SendToUsers sends an event to users through POST …/aqs/v1/send. With EncryptionKeys each
 // user gets a v1 envelope under K(#server-to-user-<id>) (one request per user).
 func (c *Client) SendToUsers(ctx context.Context, userIDs []string, event string, data any, opts *SendOptions) (*SendResult, error) {
 	if opts == nil {
@@ -589,7 +589,7 @@ func (c *Client) SendToUsers(ctx context.Context, userIDs []string, event string
 	}
 	userIDs = dedupe(userIDs)
 	if len(userIDs) == 0 {
-		return nil, errors.New("hubfly realtime: send needs at least one user id")
+		return nil, errors.New("aqs realtime: send needs at least one user id")
 	}
 	for _, u := range userIDs {
 		if err := checkUserID(u); err != nil {
@@ -605,7 +605,7 @@ func (c *Client) SendToUsers(ctx context.Context, userIDs []string, event string
 	}
 	encrypt := (opts.Encrypt == nil && keys != nil) || (opts.Encrypt != nil && *opts.Encrypt)
 	if encrypt && keys == nil {
-		return nil, fmt.Errorf("hubfly realtime: Encrypt needs EncryptionKeys (%s)", EnvE2EKeys)
+		return nil, fmt.Errorf("aqs realtime: Encrypt needs EncryptionKeys (%s)", EnvE2EKeys)
 	}
 	var requests [][]string
 	if encrypt {
@@ -657,7 +657,7 @@ func (c *Client) dispatch(ctx context.Context, n int, opts *SendOptions, build f
 			body["ack"] = true
 		}
 		var res sendResponse
-		if err := c.do(ctx, http.MethodPost, "/hubfly/v1/send", nil, body, true, &res); err != nil {
+		if err := c.do(ctx, http.MethodPost, "/aqs/v1/send", nil, body, true, &res); err != nil {
 			return err
 		}
 		for k := range res.Results {
@@ -681,14 +681,14 @@ func (c *Client) dispatch(ctx context.Context, n int, opts *SendOptions, build f
 type ConnectionStatus struct {
 	SocketID string `json:"socket_id"`
 	Online   bool   `json:"online"`
-	// State is "connected" (or "detached" while a HubFly session waits to be resumed).
+	// State is "connected" (or "detached" while a AQS session waits to be resumed).
 	State string `json:"state,omitempty"`
 	// UserID is the signed-in user ("" when not signed in).
 	UserID      string `json:"user_id,omitempty"`
 	ConnectedAt string `json:"connected_at,omitempty"`
 	// ExpiresAt is when a detached session expires unless it is resumed.
 	ExpiresAt string `json:"expires_at,omitempty"`
-	// Protocol is "hubfly" or "pusher".
+	// Protocol is "aqs" or "pusher".
 	Protocol string `json:"protocol,omitempty"`
 }
 
@@ -700,7 +700,7 @@ func (c *Client) ConnectionStatus(ctx context.Context, id string) (*ConnectionSt
 		return nil, err
 	}
 	out := &ConnectionStatus{}
-	if err := c.do(ctx, http.MethodGet, "/hubfly/v1/connections/"+s, nil, nil, false, out); err != nil {
+	if err := c.do(ctx, http.MethodGet, "/aqs/v1/connections/"+s, nil, nil, false, out); err != nil {
 		if IsNotFound(err) {
 			return &ConnectionStatus{SocketID: s}, nil
 		}
@@ -724,7 +724,7 @@ func (c *Client) TerminateConnection(ctx context.Context, id string) error {
 	return c.closeConnection(ctx, id, "terminate")
 }
 
-// DisconnectConnection closes a connection with 4200: the client reconnects at once (HubFly
+// DisconnectConnection closes a connection with 4200: the client reconnects at once (AQS
 // sessions resume).
 func (c *Client) DisconnectConnection(ctx context.Context, id string) error {
 	return c.closeConnection(ctx, id, "disconnect")
@@ -735,7 +735,7 @@ func (c *Client) closeConnection(ctx context.Context, id, mode string) error {
 	if err != nil {
 		return err
 	}
-	return c.do(ctx, http.MethodPost, "/hubfly/v1/connections/"+s+"/terminate", nil, map[string]string{"mode": mode}, false, nil)
+	return c.do(ctx, http.MethodPost, "/aqs/v1/connections/"+s+"/terminate", nil, map[string]string{"mode": mode}, false, nil)
 }
 
 // UserStatus describes a user's connections.
@@ -752,7 +752,7 @@ func (c *Client) UserStatus(ctx context.Context, userID string) (*UserStatus, er
 		return nil, err
 	}
 	out := &UserStatus{}
-	if err := c.do(ctx, http.MethodGet, "/hubfly/v1/users/"+userID, nil, nil, false, out); err != nil {
+	if err := c.do(ctx, http.MethodGet, "/aqs/v1/users/"+userID, nil, nil, false, out); err != nil {
 		if IsNotFound(err) {
 			return &UserStatus{UserID: userID, SocketIDs: []string{}}, nil
 		}
@@ -800,7 +800,7 @@ type HistoryResult struct {
 	Gap       bool             `json:"gap"`
 }
 
-// History reads a channel's history (GET …/hubfly/v1/history/<channel>). Data is decoded the
+// History reads a channel's history (GET …/aqs/v1/history/<channel>). Data is decoded the
 // way client handlers receive it, and envelopes are opened when EncryptionKeys are configured.
 func (c *Client) History(ctx context.Context, channel string, opts *HistoryOptions) (*HistoryResult, error) {
 	if opts == nil {
@@ -817,7 +817,7 @@ func (c *Client) History(ctx context.Context, channel string, opts *HistoryOptio
 		params["limit"] = strconv.Itoa(opts.Limit)
 	}
 	out := &HistoryResult{}
-	if err := c.do(ctx, http.MethodGet, "/hubfly/v1/history/"+channel, params, nil, false, out); err != nil {
+	if err := c.do(ctx, http.MethodGet, "/aqs/v1/history/"+channel, params, nil, false, out); err != nil {
 		return nil, err
 	}
 	if opts.Raw {
@@ -872,7 +872,7 @@ func (c *Client) MessageReceipt(ctx context.Context, messageID string) (*Message
 		return nil, err
 	}
 	out := &MessageReceipt{}
-	if err := c.do(ctx, http.MethodGet, "/hubfly/v1/messages/"+messageID, nil, nil, false, out); err != nil {
+	if err := c.do(ctx, http.MethodGet, "/aqs/v1/messages/"+messageID, nil, nil, false, out); err != nil {
 		if IsNotFound(err) {
 			return nil, nil
 		}
@@ -882,7 +882,7 @@ func (c *Client) MessageReceipt(ctx context.Context, messageID string) (*Message
 }
 
 // Decrypt opens an event of context (a channel or #server-to-user-<id>): v1 envelopes
-// (hubfly.e2e / client-hubfly.e2e, any configured kid) and Pusher envelopes on
+// (aqs.e2e / client-aqs.e2e, any configured kid) and Pusher envelopes on
 // private-encrypted-* channels. data may be the envelope text or a JSON string holding it.
 // Other events are returned unchanged, except in E2E contexts (private-encrypted-*,
 // #server-to-user-<id>, and private/presence channels with FullE2E), where a non-envelope event
@@ -933,7 +933,7 @@ func (c *Client) Decrypt(context, event string, data any) (string, json.RawMessa
 }
 
 // isE2EContext reports whether messages of context are always encrypted when keys are
-// configured (and its auth responses carry hubfly.keys): private-encrypted-*, user messages
+// configured (and its auth responses carry aqs.keys): private-encrypted-*, user messages
 // and, with FullE2E, private/presence channels. Clients accept only envelopes there.
 func isE2EContext(context string, fullE2E bool) bool {
 	return strings.HasPrefix(context, "private-encrypted-") || strings.HasPrefix(context, userPrefix) || (fullE2E && needsAuth(context))
