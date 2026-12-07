@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 import (
 	"context"
@@ -440,7 +440,7 @@ func TestManagedE2EConnectionIDs(t *testing.T) {
 			t.Fatalf("request leaks the client key: %s", all)
 		}
 	}
-	assertJSON(t, reqs[0].Body, `{"data":"{\"v\":1}","event":"hubfly.e2e","socketIds":["1234567890.1234567890","2234567890.1234567890"]}`)
+	assertJSON(t, reqs[0].Body, `{"data":"{\"v\":1}","event":"aqs.e2e","socketIds":["1234567890.1234567890","2234567890.1234567890"]}`)
 	assertJSON(t, reqs[1].Body, `{"socketId":"1234567890.1234567890"}`)
 	if reqs[2].Query["connectionId"][0] != "1234567890.1234567890" {
 		t.Errorf("connectionId = %v", reqs[2].Query["connectionId"])
@@ -489,7 +489,7 @@ func TestManagedErrors(t *testing.T) {
 		if apiErr, ok := err.(*APIError); !ok || apiErr.Message != "Unauthorized" || apiErr.Code != "" {
 			t.Fatalf("legacy err = %#v", err)
 		}
-		if err.Error() != "hubfly api error [HTTP 401]: Unauthorized" {
+		if err.Error() != "aqs api error [HTTP 401]: Unauthorized" {
 			t.Errorf("Error() = %q", err.Error())
 		}
 	})
@@ -572,7 +572,7 @@ func TestManagedListAllChannels(t *testing.T) {
 func TestManagedOperationsMatchSpec(t *testing.T) {
 	specPath := os.Getenv("OPENAPI_PATH")
 	if specPath == "" {
-		specPath = filepath.Join("..", "..", "..", "hubfly-dashboard", "openapi.json")
+		specPath = filepath.Join("..", "..", "..", "aqscloud-dashboard", "openapi.json")
 	}
 	raw, err := os.ReadFile(specPath)
 	if err != nil {

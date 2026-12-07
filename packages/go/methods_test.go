@@ -1,4 +1,4 @@
-package hubfly_test
+package aqs_test
 
 import (
 	"context"
@@ -20,7 +20,7 @@ func TestMutatingEndpointsUsePOST(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := hubfly.NewClient(hubfly.WithToken("t"), hubfly.WithBaseURL(server.URL))
+	client := aqs.NewClient(aqs.WithToken("t"), aqs.WithBaseURL(server.URL))
 	ctx := context.Background()
 
 	cases := []struct {
