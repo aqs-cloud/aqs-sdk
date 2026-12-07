@@ -1,4 +1,4 @@
-// Inspector socket client (WIRE.md "Inspector", `wss://<host>/hubfly/v1/inspect`):
+// Inspector socket client (WIRE.md "Inspector", `wss://<host>/aqs/v1/inspect`):
 // the live event stream of a realtime server for debugging. The token comes
 // from the Dashboard (createManagedRealtimeInspectorToken); it travels only in
 // the first frame, never in the URL.

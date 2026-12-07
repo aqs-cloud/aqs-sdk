@@ -1,4 +1,4 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import {
   callManaged,
   e2eConnectionIdError,
@@ -49,7 +49,7 @@ export type ManagedRealtimePublishInput = Omit<PostManagedRealtimePublishBody, '
 export type ManagedRealtimeSendInput = Omit<PostManagedRealtimeSendBody, 'data'> & { data: unknown };
 
 /**
- * HubFly Realtime servers through the Dashboard API: `client.managed.realtime`.
+ * AQS Realtime servers through the Dashboard API: `client.managed.realtime`.
  *
  * Permission levels: `realtime:read` (metadata), `realtime:publish` (events,
  * history, live connections, channel inspect and the inspector) and `realtime:admin` (apps, keys, webhooks, bindings, terminate,
@@ -59,11 +59,11 @@ export type ManagedRealtimeSendInput = Omit<PostManagedRealtimeSendBody, 'data'>
  *
  * End-to-end connection ids (`<socket_id>~<key>`) are accepted wherever a
  * socket id is: the key part is removed on this machine before any request
- * (HubFly must never see it), and plaintext `send` to such an id is refused
+ * (AQS must never see it), and plaintext `send` to such an id is refused
  * locally with MANAGED_REALTIME_E2E_CONNECTION_ID.
  */
 export class ManagedRealtimeSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   // ---- Apps ----------------------------------------------------------------
 
@@ -205,7 +205,7 @@ export class ManagedRealtimeSubModule {
    * (realtime:publish). Each target gets a status (delivered, buffered,
    * queued or offline) and `counts` sums them. End-to-end connection ids lose
    * their key here; plaintext to them is refused before any request (send
-   * sealed `hubfly.e2e` envelopes from your own server instead).
+   * sealed `aqs.e2e` envelopes from your own server instead).
    */
   public async send(projectId: string, instanceId: string, appId: string, input: ManagedRealtimeSendInput) {
     const { data, socketIds, ...rest } = input;
@@ -329,7 +329,7 @@ export class ManagedRealtimeSubModule {
   /**
    * Opens a live inspector session: mints an inspector token (realtime:publish;
    * see {@link createInspectorToken}), connects to the server's
-   * `/hubfly/v1/inspect` socket with the token's origin and sends the token as
+   * `/aqs/v1/inspect` socket with the token's origin and sends the token as
    * the first frame. Resolves once the server answers `ready`; rejects with
    * RealtimeInspectorError on close codes 4401/4403/4408/4429. Events arrive
    * through `onEvent`. Needs a realtime engine with the inspector socket.

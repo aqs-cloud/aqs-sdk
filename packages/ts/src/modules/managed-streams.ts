@@ -1,4 +1,4 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import { callManaged } from './managed-core.js';
 import type {
   CreateManagedStreamBindingBody,
@@ -41,7 +41,7 @@ import type {
 } from './managed-types.js';
 
 /**
- * HubFly Managed Streams servers through the Dashboard API: `client.managed.streams`.
+ * AQS Managed Streams servers through the Dashboard API: `client.managed.streams`.
  *
  * Create, resize, stop, start and delete stream servers with the shared
  * `client.managed.instances` methods (`service: "stream"`, `stream: {speedMbps}`).
@@ -58,7 +58,7 @@ import type {
  * `revision` you read; a stale one is 409 STREAM_REVISION_CONFLICT.
  */
 export class ManagedStreamsSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   // ---- Server ----------------------------------------------------------------
 
@@ -176,7 +176,7 @@ export class ManagedStreamsSubModule {
     return callManaged(this.client, 'getManagedStreamChannelPlayback', { projectId, instanceId, channelId });
   }
 
-  /** **Returns a secret:** a test playback token (at most 24 h) signed with the newest active playback key. Mint production tokens on your own server with `@hubfly/streams/server` or Go `streams.SignPlaybackToken` (stream:operate). */
+  /** **Returns a secret:** a test playback token (at most 24 h) signed with the newest active playback key. Mint production tokens on your own server with `@aqs/streams/server` or Go `streams.SignPlaybackToken` (stream:operate). */
   public createPlaybackToken(projectId: string, instanceId: string, channelId: string, body: CreateManagedStreamPlaybackTokenBody) {
     return callManaged(this.client, 'createManagedStreamPlaybackToken', { projectId, instanceId, channelId }, { body });
   }
@@ -345,7 +345,7 @@ export class ManagedStreamsSubModule {
     return callManaged(this.client, 'listManagedStreamWebhooks', { projectId, instanceId });
   }
 
-  /** **Returns a secret:** creates a webhook; the `whsec_` secret is returned once. Verify deliveries with `@hubfly/streams/server` `verifyWebhook` or Go `streams.VerifyWebhook` (stream:admin). */
+  /** **Returns a secret:** creates a webhook; the `whsec_` secret is returned once. Verify deliveries with `@aqs/streams/server` `verifyWebhook` or Go `streams.VerifyWebhook` (stream:admin). */
   public createWebhook(projectId: string, instanceId: string, body: CreateManagedStreamWebhookBody) {
     return callManaged(this.client, 'createManagedStreamWebhook', { projectId, instanceId }, { body });
   }
@@ -394,7 +394,7 @@ export class ManagedStreamsSubModule {
 
   // ---- Storage links ---------------------------------------------------------
 
-  /** HubFly Storage buckets linked for recordings and playlists; S3 secrets are never returned (stream:read). */
+  /** AQS Storage buckets linked for recordings and playlists; S3 secrets are never returned (stream:read). */
   public listStorageLinks(projectId: string, instanceId: string) {
     return callManaged(this.client, 'listManagedStreamStorageLinks', { projectId, instanceId });
   }
@@ -443,7 +443,7 @@ export class ManagedStreamsSubModule {
     return callManaged(this.client, 'listManagedStreamBindings', { projectId, instanceId });
   }
 
-  /** Writes HUBFLY_STREAM_URL and the playback key variables into a container (stream:admin). */
+  /** Writes AQS_STREAM_URL and the playback key variables into a container (stream:admin). */
   public createBinding(projectId: string, instanceId: string, body: CreateManagedStreamBindingBody) {
     return callManaged(this.client, 'createManagedStreamBinding', { projectId, instanceId }, { body });
   }
