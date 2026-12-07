@@ -1,14 +1,14 @@
 package realtime_test
 
-// Live tests against a running HubFly Realtime instance or rt-devserver
-// (hubfly-realtime/cmd/rt-devserver). Skipped unless HUBFLY_REALTIME_TEST_URL,
-// HUBFLY_REALTIME_TEST_APP_ID, HUBFLY_REALTIME_TEST_KEY and HUBFLY_REALTIME_TEST_SECRET are set
+// Live tests against a running AQS Realtime instance or rt-devserver
+// (aqs-realtime/cmd/rt-devserver). Skipped unless AQS_REALTIME_TEST_URL,
+// AQS_REALTIME_TEST_APP_ID, AQS_REALTIME_TEST_KEY and AQS_REALTIME_TEST_SECRET are set
 // (an app with history kept, client events on, the offline queue on, a detach TTL of at least
 // 10 s and the "optional" or "off" encryption policy).
-// HUBFLY_REALTIME_TEST_REQUIRED_APP_ID/_KEY/_SECRET add the "required" policy checks.
+// AQS_REALTIME_TEST_REQUIRED_APP_ID/_KEY/_SECRET add the "required" policy checks.
 //
-//	HUBFLY_REALTIME_TEST_URL=http://127.0.0.1:6001 HUBFLY_REALTIME_TEST_APP_ID=1000001 \
-//	HUBFLY_REALTIME_TEST_KEY=… HUBFLY_REALTIME_TEST_SECRET=… go test -run Live -v ./...
+//	AQS_REALTIME_TEST_URL=http://127.0.0.1:6001 AQS_REALTIME_TEST_APP_ID=1000001 \
+//	AQS_REALTIME_TEST_KEY=… AQS_REALTIME_TEST_SECRET=… go test -run Live -v ./...
 
 import (
 	"context"
@@ -43,16 +43,16 @@ var liveKeys = func() string {
 
 func liveEnv(t *testing.T, prefix string) liveApp {
 	t.Helper()
-	url := os.Getenv("HUBFLY_REALTIME_TEST_URL")
+	url := os.Getenv("AQS_REALTIME_TEST_URL")
 	app := liveApp{os.Getenv(prefix + "APP_ID"), os.Getenv(prefix + "KEY"), os.Getenv(prefix + "SECRET")}
 	if url == "" || app.id == "" || app.key == "" || app.secret == "" {
-		t.Skip("set HUBFLY_REALTIME_TEST_URL and " + prefix + "APP_ID/_KEY/_SECRET to run the live tests")
+		t.Skip("set AQS_REALTIME_TEST_URL and " + prefix + "APP_ID/_KEY/_SECRET to run the live tests")
 	}
 	return app
 }
 
 func liveClient(t *testing.T, app liveApp, keys string) *realtime.Client {
-	return &realtime.Client{URL: os.Getenv("HUBFLY_REALTIME_TEST_URL"), AppID: app.id, Key: app.key, Secret: app.secret, EncryptionKeys: keys}
+	return &realtime.Client{URL: os.Getenv("AQS_REALTIME_TEST_URL"), AppID: app.id, Key: app.key, Secret: app.secret, EncryptionKeys: keys}
 }
 
 func liveCtx(t *testing.T) context.Context {
@@ -79,11 +79,11 @@ func subscribers(t *testing.T, ctx context.Context, c *realtime.Client, channel 
 }
 
 func TestLiveTriggerPublishHistory(t *testing.T) {
-	app := liveEnv(t, "HUBFLY_REALTIME_TEST_")
+	app := liveEnv(t, "AQS_REALTIME_TEST_")
 	liveRun := uniq()
 	ctx := liveCtx(t)
 	c := liveClient(t, app, "")
-	base := os.Getenv("HUBFLY_REALTIME_TEST_URL")
+	base := os.Getenv("AQS_REALTIME_TEST_URL")
 	a := dialSocket(t, base, app.key, false)
 	b := dialSocket(t, base, app.key, true)
 	name := "go-live-" + liveRun
@@ -99,12 +99,12 @@ func TestLiveTriggerPublishHistory(t *testing.T) {
 	if err != nil || res.Channels[name].SubscriptionCount == nil || *res.Channels[name].SubscriptionCount != 2 {
 		t.Fatalf("Trigger %+v %v", res, err)
 	}
-	if f := b.Event("plain"); f.text() != `{"ok":true}` || f.Hubfly == nil || !strings.HasPrefix(f.Hubfly.ID, "m_") {
-		t.Errorf("trigger frame %s %+v", f, f.Hubfly)
+	if f := b.Event("plain"); f.text() != `{"ok":true}` || f.Aqs == nil || !strings.HasPrefix(f.Aqs.ID, "m_") {
+		t.Errorf("trigger frame %s %+v", f, f.Aqs)
 	}
 	a.None("plain", 200*time.Millisecond)
 
-	// HubFly publish with an idempotency key: one delivery, the same result twice.
+	// AQS publish with an idempotency key: one delivery, the same result twice.
 	opts := &realtime.PublishOptions{MessageID: "go-" + liveRun}
 	first, err := c.Publish(ctx, []string{name}, "created", map[string]int{"n": 1}, opts)
 	if err != nil {
@@ -114,11 +114,11 @@ func TestLiveTriggerPublishHistory(t *testing.T) {
 	if err != nil || first.MessageID != opts.MessageID || again.Channels[name] != first.Channels[name] || first.Channels[name].Offset < 1 || first.Channels[name].Epoch == "" {
 		t.Fatalf("idempotent publish: %+v %+v %v", first, again, err)
 	}
-	if f := b.Event("created"); f.text() != `{"n":1}` || f.Hubfly.ID != opts.MessageID || f.Hubfly.Offset != first.Channels[name].Offset || f.Hubfly.Epoch != first.Channels[name].Epoch {
-		t.Errorf("publish frame %s %+v", f, f.Hubfly)
+	if f := b.Event("created"); f.text() != `{"n":1}` || f.Aqs.ID != opts.MessageID || f.Aqs.Offset != first.Channels[name].Offset || f.Aqs.Epoch != first.Channels[name].Epoch {
+		t.Errorf("publish frame %s %+v", f, f.Aqs)
 	}
-	if f := a.Event("created"); f.Hubfly != nil {
-		t.Errorf("the Pusher socket got HubFly metadata: %+v", f.Hubfly)
+	if f := a.Event("created"); f.Aqs != nil {
+		t.Errorf("the Pusher socket got AQS metadata: %+v", f.Aqs)
 	}
 	b.None("created", 300*time.Millisecond)
 	if _, err := c.Publish(ctx, []string{name}, "created", "two", nil); err != nil {
@@ -154,11 +154,11 @@ func TestLiveTriggerPublishHistory(t *testing.T) {
 }
 
 func TestLiveAuthPresenceAndUsers(t *testing.T) {
-	app := liveEnv(t, "HUBFLY_REALTIME_TEST_")
+	app := liveEnv(t, "AQS_REALTIME_TEST_")
 	liveRun := uniq()
 	ctx := liveCtx(t)
 	c := liveClient(t, app, "")
-	base := os.Getenv("HUBFLY_REALTIME_TEST_URL")
+	base := os.Getenv("AQS_REALTIME_TEST_URL")
 	s := dialSocket(t, base, app.key, true)
 	other := dialSocket(t, base, app.key, false)
 
@@ -205,7 +205,7 @@ func TestLiveAuthPresenceAndUsers(t *testing.T) {
 	if err != nil || !st.Online || st.Connections != 1 || st.SocketIDs[0] != s.SocketID {
 		t.Errorf("UserStatus %+v %v", st, err)
 	}
-	if cs, err := c.ConnectionStatus(ctx, s.SocketID); err != nil || cs.UserID != user || cs.Protocol != "hubfly" || cs.State != "connected" {
+	if cs, err := c.ConnectionStatus(ctx, s.SocketID); err != nil || cs.UserID != user || cs.Protocol != "aqs" || cs.State != "connected" {
 		t.Errorf("ConnectionStatus %+v %v", cs, err)
 	}
 	res, err := c.SendToUser(ctx, user, "notice", map[string]string{"text": "Hi"}, &realtime.SendOptions{Ack: true})
@@ -213,10 +213,10 @@ func TestLiveAuthPresenceAndUsers(t *testing.T) {
 		t.Fatalf("SendToUser %+v %v", res, err)
 	}
 	f = s.Event("notice")
-	if f.Channel != "#server-to-user-"+user || f.text() != `{"text":"Hi"}` || f.Hubfly.Kind != "user" || !f.Hubfly.Ack || f.Hubfly.ID != res.MessageID {
-		t.Errorf("user message %s %+v", f, f.Hubfly)
+	if f.Channel != "#server-to-user-"+user || f.text() != `{"text":"Hi"}` || f.Aqs.Kind != "user" || !f.Aqs.Ack || f.Aqs.ID != res.MessageID {
+		t.Errorf("user message %s %+v", f, f.Aqs)
 	}
-	s.Send("hubfly:ack", map[string]any{"m": []string{f.Hubfly.ID}}, "")
+	s.Send("aqs:ack", map[string]any{"m": []string{f.Aqs.ID}}, "")
 	waitFor(t, "the acked receipt", func() bool {
 		r, err := c.MessageReceipt(ctx, res.MessageID)
 		return err == nil && r != nil && len(r.Targets) == 1 && r.Targets[0].Status == "acked" && r.Targets[0].UserID == user
@@ -233,17 +233,17 @@ func TestLiveAuthPresenceAndUsers(t *testing.T) {
 }
 
 func TestLiveE2EDirectAndEncryptedChannels(t *testing.T) {
-	app := liveEnv(t, "HUBFLY_REALTIME_TEST_")
+	app := liveEnv(t, "AQS_REALTIME_TEST_")
 	liveRun := uniq()
 	ctx := liveCtx(t)
 	c := liveClient(t, app, liveKeys)
-	base := os.Getenv("HUBFLY_REALTIME_TEST_URL")
+	base := os.Getenv("AQS_REALTIME_TEST_URL")
 	s := dialSocket(t, base, app.key, true)
 	if s.Hello == nil || s.Hello["session_token"] == "" || s.Hello["resumed"] != false {
 		t.Errorf("hello %+v", s.Hello)
 	}
 
-	// The browser's E2E connection id: its socket id plus a key that never reaches HubFly.
+	// The browser's E2E connection id: its socket id plus a key that never reaches AQS.
 	k := make([]byte, 32)
 	_, _ = rand.Read(k)
 	id, err := realtime.FormatConnectionID(s.SocketID, k)
@@ -255,8 +255,8 @@ func TestLiveE2EDirectAndEncryptedChannels(t *testing.T) {
 		t.Fatalf("SendToConnection %+v %v", res, err)
 	}
 	f := s.Event(realtime.E2EEvent)
-	if f.Hubfly.Kind != "direct" || !f.Hubfly.Ack || f.Hubfly.ID != res.MessageID {
-		t.Errorf("direct meta %+v", f.Hubfly)
+	if f.Aqs.Kind != "direct" || !f.Aqs.Ack || f.Aqs.ID != res.MessageID {
+		t.Errorf("direct meta %+v", f.Aqs)
 	}
 	msg, kid, err := realtime.DecryptV1(func(kid string) []byte {
 		if kid == "c" {
@@ -267,7 +267,7 @@ func TestLiveE2EDirectAndEncryptedChannels(t *testing.T) {
 	if err != nil || kid != "c" || msg.E != "order.updated" || msg.To != "#direct-"+s.SocketID || msg.M != res.MessageID || string(msg.D) != `{"note":"café ✓","orderId":"o_1"}` {
 		t.Fatalf("direct envelope %+v %s %v", msg, kid, err)
 	}
-	s.Send("hubfly:ack", map[string]any{"m": []string{f.Hubfly.ID}}, "")
+	s.Send("aqs:ack", map[string]any{"m": []string{f.Aqs.ID}}, "")
 	waitFor(t, "the acked receipt", func() bool {
 		r, err := c.MessageReceipt(ctx, res.MessageID)
 		return err == nil && r != nil && r.Event == realtime.E2EEvent && r.Targets[0].Status == "acked"
@@ -276,7 +276,7 @@ func TestLiveE2EDirectAndEncryptedChannels(t *testing.T) {
 	// private-encrypted-*: the shared secret from the auth response opens Pusher envelopes.
 	enc := "private-encrypted-go-" + liveRun
 	auth, err := c.AuthorizeChannel(s.SocketID, enc, nil)
-	if err != nil || auth.SharedSecret == "" || auth.HubFly == nil || auth.HubFly.Keys[0].Kid != "k1" {
+	if err != nil || auth.SharedSecret == "" || auth.AQS == nil || auth.AQS.Keys[0].Kid != "k1" {
 		t.Fatalf("AuthorizeChannel %+v %v", auth, err)
 	}
 	if f := s.Subscribe(enc, auth.Auth, ""); f.Event != "pusher_internal:subscription_succeeded" {
@@ -299,7 +299,7 @@ func TestLiveE2EDirectAndEncryptedChannels(t *testing.T) {
 		t.Errorf("raw history %s", raw.Messages[0].Data)
 	}
 
-	// Full E2E on a private channel: v1 envelopes with the derived keys from hubfly.keys.
+	// Full E2E on a private channel: v1 envelopes with the derived keys from aqs.keys.
 	full := &realtime.Client{URL: c.URL, AppID: c.AppID, Key: c.Key, Secret: c.Secret, EncryptionKeys: liveKeys, FullE2E: true}
 	priv := "private-go-full-" + liveRun
 	pa, _ := full.AuthorizeChannel(s.SocketID, priv, nil)
@@ -310,7 +310,7 @@ func TestLiveE2EDirectAndEncryptedChannels(t *testing.T) {
 		t.Fatal(err)
 	}
 	f = s.Event(realtime.E2EEvent)
-	derived, _ := base64.StdEncoding.DecodeString(pa.HubFly.Keys[0].Key)
+	derived, _ := base64.StdEncoding.DecodeString(pa.AQS.Keys[0].Key)
 	m2, _, err := realtime.DecryptV1(func(string) []byte { return derived }, []byte(f.text()))
 	if err != nil || m2.E != "secret" || m2.To != priv || string(m2.D) != `"x"` {
 		t.Errorf("full E2E envelope %+v %v", m2, err)
@@ -318,10 +318,10 @@ func TestLiveE2EDirectAndEncryptedChannels(t *testing.T) {
 }
 
 func TestLiveConnectionControl(t *testing.T) {
-	app := liveEnv(t, "HUBFLY_REALTIME_TEST_")
+	app := liveEnv(t, "AQS_REALTIME_TEST_")
 	ctx := liveCtx(t)
 	c := liveClient(t, app, "")
-	base := os.Getenv("HUBFLY_REALTIME_TEST_URL")
+	base := os.Getenv("AQS_REALTIME_TEST_URL")
 	a := dialSocket(t, base, app.key, true)
 	b := dialSocket(t, base, app.key, false)
 	if ok, err := c.IsOnline(ctx, a.SocketID); err != nil || !ok {
@@ -360,12 +360,12 @@ func TestLiveConnectionControl(t *testing.T) {
 }
 
 func TestLiveRequiredPolicy(t *testing.T) {
-	app := liveEnv(t, "HUBFLY_REALTIME_TEST_REQUIRED_")
+	app := liveEnv(t, "AQS_REALTIME_TEST_REQUIRED_")
 	liveRun := uniq()
 	ctx := liveCtx(t)
 	plain := liveClient(t, app, "")
 	sealed := &realtime.Client{URL: plain.URL, AppID: app.id, Key: app.key, Secret: app.secret, EncryptionKeys: liveKeys, FullE2E: true}
-	s := dialSocket(t, os.Getenv("HUBFLY_REALTIME_TEST_URL"), app.key, true)
+	s := dialSocket(t, os.Getenv("AQS_REALTIME_TEST_URL"), app.key, true)
 	k := make([]byte, 32)
 	_, _ = rand.Read(k)
 	id, _ := realtime.FormatConnectionID(s.SocketID, k)
@@ -414,13 +414,13 @@ func TestLiveRequiredPolicy(t *testing.T) {
 	if f := s.Next(func(f frame) bool { return f.Event == "pusher:signin_success" || f.Event == "pusher:error" }); f.Event != "pusher:signin_success" {
 		t.Errorf("sealed sign-in %s", f)
 	}
-	s2 := dialSocket(t, os.Getenv("HUBFLY_REALTIME_TEST_URL"), app.key, true)
+	s2 := dialSocket(t, os.Getenv("AQS_REALTIME_TEST_URL"), app.key, true)
 	ua, _ = plain.AuthenticateUser(s2.SocketID, realtime.UserData{ID: "u_req2"})
 	s2.Send("pusher:signin", map[string]string{"auth": ua.Auth, "user_data": ua.UserData}, "")
 	if f := s2.Next(func(f frame) bool { return f.Event == "pusher:signin_success" || f.Event == "pusher:error" }); f.Event != "pusher:signin_success" {
 		t.Errorf("sign-in without user_info %s", f)
 	}
-	s3 := dialSocket(t, os.Getenv("HUBFLY_REALTIME_TEST_URL"), app.key, true)
+	s3 := dialSocket(t, os.Getenv("AQS_REALTIME_TEST_URL"), app.key, true)
 	ua, _ = plain.AuthenticateUser(s3.SocketID, realtime.UserData{ID: "u_req3", UserInfo: map[string]string{"name": "Plain"}})
 	s3.Send("pusher:signin", map[string]string{"auth": ua.Auth, "user_data": ua.UserData}, "")
 	if f := s3.Next(func(f frame) bool { return f.Event == "pusher:signin_success" || f.Event == "pusher:error" }); f.Event != "pusher:error" || !strings.Contains(f.text(), "4009") {
@@ -446,15 +446,15 @@ func signin(t *testing.T, c *realtime.Client, s *liveSocket, user string) {
 }
 
 func TestLiveSessionsResumeAndBuffer(t *testing.T) {
-	app := liveEnv(t, "HUBFLY_REALTIME_TEST_")
+	app := liveEnv(t, "AQS_REALTIME_TEST_")
 	liveRun := uniq()
 	ctx := liveCtx(t)
 	c := liveClient(t, app, "")
-	base := os.Getenv("HUBFLY_REALTIME_TEST_URL")
+	base := os.Getenv("AQS_REALTIME_TEST_URL")
 	s := dialSocket(t, base, app.key, true)
 	token, _ := s.Hello["session_token"].(string)
 	if token == "" || s.Hello["resumed"] != false || s.Hello["detach_ttl"] == nil {
-		t.Fatalf("hubfly block %+v", s.Hello)
+		t.Fatalf("aqs block %+v", s.Hello)
 	}
 	user := "u_sess_" + liveRun
 	signin(t, c, s, user)
@@ -495,11 +495,11 @@ func TestLiveSessionsResumeAndBuffer(t *testing.T) {
 	}
 
 	// Resume: same socket id, rotated token, replay from the channel offset, buffered messages,
-	// then hubfly:resumed.
+	// then aqs:resumed.
 	s2 := dialHello(t, base, app.key, map[string]any{
 		"v": 1, "features": []string{"ack", "offsets"},
 		"resume":   map[string]any{"socket_id": s.SocketID, "token": token},
-		"channels": map[string]any{ch: map[string]any{"epoch": first.Hubfly.Epoch, "offset": first.Hubfly.Offset}},
+		"channels": map[string]any{ch: map[string]any{"epoch": first.Aqs.Epoch, "offset": first.Aqs.Offset}},
 	})
 	if s2.SocketID != s.SocketID || s2.Hello["resumed"] != true || s2.Hello["session_token"] == token {
 		t.Fatalf("resume: %s %+v", s2.SocketID, s2.Hello)
@@ -509,20 +509,20 @@ func TestLiveSessionsResumeAndBuffer(t *testing.T) {
 	for len(got) < 4 {
 		f := s2.Next(func(f frame) bool { return f.Event != "pusher:pong" })
 		got = append(got, f.Event)
-		if f.Hubfly != nil && f.Hubfly.Ack {
-			acks = append(acks, f.Hubfly.ID)
+		if f.Aqs != nil && f.Aqs.Ack {
+			acks = append(acks, f.Aqs.ID)
 		}
-		if f.Event == "hubfly:resumed" {
+		if f.Event == "aqs:resumed" {
 			if !strings.Contains(f.text(), `"replayed":2`) || !strings.Contains(f.text(), `"recovered"`) {
-				t.Errorf("hubfly:resumed %s", f.text())
+				t.Errorf("aqs:resumed %s", f.text())
 			}
 			break
 		}
 	}
-	if strings.Join(got, ",") != "tick,dm,note,hubfly:resumed" {
+	if strings.Join(got, ",") != "tick,dm,note,aqs:resumed" {
 		t.Errorf("resume frames %v", got)
 	}
-	s2.Send("hubfly:ack", map[string]any{"m": acks}, "")
+	s2.Send("aqs:ack", map[string]any{"m": acks}, "")
 	for _, id := range []string{dm.MessageID, um.MessageID} {
 		waitFor(t, "the acked receipt", func() bool {
 			r, err := c.MessageReceipt(ctx, id)
@@ -537,7 +537,7 @@ func TestLiveSessionsResumeAndBuffer(t *testing.T) {
 }
 
 func TestLiveOfflineQueue(t *testing.T) {
-	app := liveEnv(t, "HUBFLY_REALTIME_TEST_")
+	app := liveEnv(t, "AQS_REALTIME_TEST_")
 	ctx := liveCtx(t)
 	c := liveClient(t, app, "")
 	user := "u_queue_" + uniq()
@@ -549,12 +549,12 @@ func TestLiveOfflineQueue(t *testing.T) {
 		}
 		ids = append(ids, res.MessageID)
 	}
-	s := dialSocket(t, os.Getenv("HUBFLY_REALTIME_TEST_URL"), app.key, true)
+	s := dialSocket(t, os.Getenv("AQS_REALTIME_TEST_URL"), app.key, true)
 	signin(t, c, s, user)
 	for i, id := range ids {
 		f := s.Event("queued")
-		if f.Hubfly == nil || f.Hubfly.ID != id || f.Hubfly.Kind != "user" || f.text() != fmt.Sprint(i+1) {
-			t.Errorf("queued message %d: %s %+v", i, f, f.Hubfly)
+		if f.Aqs == nil || f.Aqs.ID != id || f.Aqs.Kind != "user" || f.text() != fmt.Sprint(i+1) {
+			t.Errorf("queued message %d: %s %+v", i, f, f.Aqs)
 		}
 	}
 }
@@ -562,7 +562,7 @@ func TestLiveOfflineQueue(t *testing.T) {
 // Security review H3 (Go parity): History of a full-E2E channel flags injected plaintext unless
 // AllowPlaintext is set.
 func TestLiveHistoryPlaintextInFullE2EChannel(t *testing.T) {
-	app := liveEnv(t, "HUBFLY_REALTIME_TEST_")
+	app := liveEnv(t, "AQS_REALTIME_TEST_")
 	ctx := liveCtx(t)
 	ch := "private-h3-go-" + uniq()
 	injector := liveClient(t, app, "") // stands in for a relay that injects plaintext

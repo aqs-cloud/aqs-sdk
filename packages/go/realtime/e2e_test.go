@@ -1,6 +1,6 @@
 package realtime
 
-// testdata/vectors.json is a byte-for-byte copy of hubfly-realtime/testdata/e2e/vectors.json
+// testdata/vectors.json is a byte-for-byte copy of aqs-realtime/testdata/e2e/vectors.json
 // (generated there by `go run ./scripts/e2evectors`). Re-copy it when the engine regenerates it;
 // TestVectorsMatchEngine compares the two when the engine checkout sits next to this repository.
 
@@ -99,7 +99,7 @@ func reasonOf(err error) string {
 }
 
 func TestVectorsMatchEngine(t *testing.T) {
-	engine := filepath.Join("..", "..", "..", "..", "hubfly-realtime", "testdata", "e2e", "vectors.json")
+	engine := filepath.Join("..", "..", "..", "..", "aqs-realtime", "testdata", "e2e", "vectors.json")
 	want, err := os.ReadFile(engine)
 	if err != nil {
 		t.Skip("engine checkout not found")
