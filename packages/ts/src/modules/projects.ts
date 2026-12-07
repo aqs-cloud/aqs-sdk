@@ -1,4 +1,4 @@
-import type { HubflyClient } from "../client.js";
+import type { AqsClient } from "../client.js";
 import { ProjectMigrationsSubModule } from "./migrations.js";
 import type {
   ApiResponse,
@@ -62,7 +62,7 @@ import type {
 } from "../types.js";
 
 export class ContainersSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async list(projectId: string): Promise<ApiResponse<Container[]>> {
     return this.client.request<Container[]>(
@@ -115,7 +115,7 @@ export class ContainersSubModule {
 }
 
 export class LoadBalancersSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async list(projectId: string): Promise<ApiResponse<LoadBalancer[]>> {
     return this.client.request<LoadBalancer[]>(
@@ -232,7 +232,7 @@ export class LoadBalancersSubModule {
 }
 
 export class NetworkSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async get(projectId: string): Promise<ApiResponse<NetworkAccess>> {
     return this.client.request<NetworkAccess>(
@@ -383,7 +383,7 @@ export class NetworkSubModule {
 }
 
 export class PortsSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async list(
     projectId: string,
@@ -446,7 +446,7 @@ export class PortsSubModule {
 }
 
 export class RegistrySubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async listCredentials(
     projectId: string,
@@ -529,7 +529,7 @@ export class RegistrySubModule {
 }
 
 export class SubdomainsSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async list(
     projectId: string,
@@ -566,7 +566,7 @@ export class SubdomainsSubModule {
 }
 
 export class TeamSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async get(projectId: string): Promise<ApiResponse<TeamMember[]>> {
     return this.client.request<TeamMember[]>(
@@ -611,7 +611,7 @@ export class TeamSubModule {
 }
 
 export class TunnelsSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async list(projectId: string): Promise<ApiResponse<ProjectTunnel[]>> {
     return this.client.request<ProjectTunnel[]>(
@@ -646,7 +646,7 @@ export class TunnelsSubModule {
 }
 
 export class VolumesSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async list(projectId: string): Promise<ApiResponse<Volume[]>> {
     return this.client.request<Volume[]>(
@@ -689,7 +689,7 @@ export class VolumesSubModule {
 }
 
 export class WebhooksSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async list(projectId: string): Promise<ApiResponse<ProjectWebhook[]>> {
     return this.client.request<ProjectWebhook[]>(
@@ -724,7 +724,7 @@ export class WebhooksSubModule {
 }
 
 export class HibernationSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async hibernate(
     projectId: string,
@@ -759,7 +759,7 @@ export function transferBundleConfirmText(projectCount: number): string {
 }
 
 /**
- * Project transfers: give a project to another HubFly account or an
+ * Project transfers: give a project to another AQS account or an
  * organization. The sender previews, gets an emailed code and creates the
  * offer; the recipient opens the emailed token, previews a destination and
  * accepts. The owner changes at the next full hour.
@@ -769,7 +769,7 @@ export function transferBundleConfirmText(projectCount: number): string {
  * `403 MOVE_SESSION_REQUIRED`. Reads accept tokens.
  */
 export class ProjectTransfersSubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /** The project's open transfer, or its latest one; null when it never had one. */
   public async get(
@@ -802,7 +802,7 @@ export class ProjectTransfersSubModule {
 
   /**
    * Offers the project to an email address. The response is the same whether
-   * or not the address has a HubFly account.
+   * or not the address has a AQS account.
    */
   public async create(
     projectId: string,
@@ -916,7 +916,7 @@ export class ProjectsModule {
   public readonly migration: ProjectMigrationsSubModule;
  public readonly transfers: ProjectTransfersSubModule;
 
-  constructor(private readonly client: HubflyClient) {
+  constructor(private readonly client: AqsClient) {
     this.containers = new ContainersSubModule(client);
     this.loadBalancers = new LoadBalancersSubModule(client);
     this.network = new NetworkSubModule(client);

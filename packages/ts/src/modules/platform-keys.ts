@@ -1,8 +1,8 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type { ApiResponse, SubaccountKey } from '../types.js';
 
 export class PlatformKeysModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async list(parentType: 'user' | 'organization', parentId?: string): Promise<ApiResponse<SubaccountKey[]>> {
     return this.client.request<SubaccountKey[]>('/api/v1/platform/api-keys', { query: { parentType, parentId } });

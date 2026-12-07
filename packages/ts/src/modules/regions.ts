@@ -1,8 +1,8 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type { ApiResponse, Region } from '../types.js';
 
 export class RegionsModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /**
    * List all available regions

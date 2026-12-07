@@ -1,8 +1,8 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type { ApiResponse, Subaccount, SubaccountKey } from '../types.js';
 
 export class SubaccountsModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async list(): Promise<ApiResponse<Subaccount[]>> {
     return this.client.request<Subaccount[]>('/api/v1/subaccounts');
