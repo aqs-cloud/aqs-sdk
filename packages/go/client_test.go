@@ -1,4 +1,4 @@
-package hubfly_test
+package aqs_test
 
 import (
 	"testing"
@@ -7,9 +7,9 @@ import (
 )
 
 func TestNewClient(t *testing.T) {
-	client := hubfly.NewClient(
-		hubfly.WithToken("test-token"),
-		hubfly.WithBaseURL("http://localhost:8787"),
+	client := aqs.NewClient(
+		aqs.WithToken("test-token"),
+		aqs.WithBaseURL("http://localhost:8787"),
 	)
 
 	if client == nil {

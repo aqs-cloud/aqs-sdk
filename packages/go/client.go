@@ -1,4 +1,4 @@
-package hubfly
+package aqs
 
 import (
 	"bytes"
@@ -14,13 +14,13 @@ import (
 )
 
 // Version is the version of the Go SDK, sent in the User-Agent header
-// ("hubfly-sdk-go/<Version>") so SDK traffic is distinguishable in API logs.
+// ("aqs-sdk-go/<Version>") so SDK traffic is distinguishable in API logs.
 const Version = "1.0.0"
 
 // UserAgent is the User-Agent header value sent on every API request.
-const UserAgent = "hubfly-sdk-go/" + Version
+const UserAgent = "aqs-sdk-go/" + Version
 
-// APIError represents an error returned by the Hubfly API
+// APIError represents an error returned by the AQS API
 type APIError struct {
 	StatusCode int    `json:"statusCode"`
 	Message    string `json:"message"`
@@ -37,9 +37,9 @@ type APIError struct {
 
 func (e *APIError) Error() string {
 	if e.Code != "" {
-		return fmt.Sprintf("hubfly api error [HTTP %d %s]: %s", e.StatusCode, e.Code, e.Message)
+		return fmt.Sprintf("aqs api error [HTTP %d %s]: %s", e.StatusCode, e.Code, e.Message)
 	}
-	return fmt.Sprintf("hubfly api error [HTTP %d]: %s", e.StatusCode, e.Message)
+	return fmt.Sprintf("aqs api error [HTTP %d]: %s", e.StatusCode, e.Message)
 }
 
 // IsAPIErrorCode reports whether err is (or wraps) an *APIError with the given code.
@@ -116,7 +116,7 @@ func WithTimeout(timeout time.Duration) Option {
 	}
 }
 
-// Client is the primary Hubfly API Client
+// Client is the primary AQS API Client
 type Client struct {
 	baseURL      string
 	token        string
@@ -157,7 +157,7 @@ type Client struct {
 	// Managed holds the Managed Services (databases and realtime servers):
 	// Managed.Instances, Managed.Databases and Managed.Realtime.
 	Managed *ManagedService
-	// Mail administers HubFly Mail mailboxes: Mail.Mailboxes, Mail.People,
+	// Mail administers AQS Mail mailboxes: Mail.Mailboxes, Mail.People,
 	// Mail.Identities and Mail.MailboxKeys. Read mail with the mailbox package.
 	Mail *MailService
 	// Analytics manages Web Analytics: Analytics.Sites (reports and exports),
@@ -168,17 +168,17 @@ type Client struct {
 	GlobalProjects *GlobalProjectsService
 }
 
-// NewClient initializes a new Hubfly API Client
+// NewClient initializes a new AQS API Client
 func NewClient(opts ...Option) *Client {
 	c := &Client{
-		baseURL: "https://api.hubfly.space",
+		baseURL: "https://api.aqscloud.online",
 		httpClient: &http.Client{
 			Timeout: 30 * time.Second,
 		},
 	}
 
 	// Read token from environment variable if set
-	if envToken := os.Getenv("HUBFLY_TOKEN"); envToken != "" {
+	if envToken := os.Getenv("AQS_TOKEN"); envToken != "" {
 		c.token = envToken
 	}
 
@@ -249,7 +249,7 @@ func Request[T any](ctx context.Context, c *Client, method, path string, body in
 		req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.token))
 	}
 	if c.subaccountID != "" {
-		req.Header.Set("X-HubFly-Subaccount", c.subaccountID)
+		req.Header.Set("X-AQS-Subaccount", c.subaccountID)
 	}
 
 	resp, err := c.httpClient.Do(req)
