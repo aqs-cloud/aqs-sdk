@@ -15,7 +15,7 @@ test(`client is <= ${LIMIT} bytes min+gzip and has no node: imports`, async () =
   if (!res.success) throw new AggregateError(res.logs, 'build failed');
   const code = await res.outputs[0].text();
   const gzip = Bun.gzipSync(new TextEncoder().encode(code), { level: 9 }).length;
-  console.log(`@hubfly/vpn: ${code.length} B minified, ${gzip} B min+gzip (limit ${LIMIT})`);
+  console.log(`@aqs/vpn: ${code.length} B minified, ${gzip} B min+gzip (limit ${LIMIT})`);
   expect(gzip).toBeLessThanOrEqual(LIMIT);
   expect(code).not.toMatch(/from\s*["']node:/);
 });

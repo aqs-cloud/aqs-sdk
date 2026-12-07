@@ -1,6 +1,6 @@
 /**
  * Interop cases: the SDK's public API against the real Go hub, relay and agent stream acceptor.
- * Driven by hubfly-vpn/test/interop (go test ./test/interop/...), which starts the lab and passes:
+ * Driven by aqs-vpn/test/interop (go test ./test/interop/...), which starts the lab and passes:
  *
  *   HFV_HUB, HFV_KEY (tag "sdk"), HFV_LIM_KEY (network with sdk_sessions = 1), HFV_ROOT (root JSON),
  *   HFV_CTL (lab control: /link/remove, /link/restore, /hub/restart), HFV_DOMAIN,
@@ -14,7 +14,7 @@ import { connect, cryptoBackends, setCryptoBackend, VpnError, type Vpn } from '.
 
 const env = (k: string): string => {
   const v = process.env[k];
-  if (!v) throw new Error(`${k} is not set: run through hubfly-vpn/test/interop`);
+  if (!v) throw new Error(`${k} is not set: run through aqs-vpn/test/interop`);
   return v;
 };
 const HUB = env('HFV_HUB');

@@ -1,4 +1,4 @@
-/** The node:net-compatible socket and the http.Agent from @hubfly/vpn/node. */
+/** The node:net-compatible socket and the http.Agent from @aqs/vpn/node. */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { get } from 'node:http';
 import { connect, type Vpn } from '../src/index';

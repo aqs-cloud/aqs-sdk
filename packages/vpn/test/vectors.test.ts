@@ -1,5 +1,5 @@
 /**
- * The Go implementation's vectors (copied byte for byte from hubfly-vpn/testdata/vectors by
+ * The Go implementation's vectors (copied byte for byte from aqs-vpn/testdata/vectors by
  * scripts/sync-vectors.ts), with each crypto backend: HFPQ messages, transcript and keys;
  * stream records; certificates and node proofs; canonical JSON and signing inputs.
  */
@@ -21,8 +21,8 @@ const CANON = load('canonical.json');
 
 afterAll(() => setCryptoBackend('auto'));
 
-test('vector copies are byte-identical to hubfly-vpn/testdata/vectors', () => {
-  const src = join(import.meta.dir, '..', '..', '..', '..', 'hubfly-vpn', 'testdata', 'vectors');
+test('vector copies are byte-identical to aqs-vpn/testdata/vectors', () => {
+  const src = join(import.meta.dir, '..', '..', '..', '..', 'aqs-vpn', 'testdata', 'vectors');
   if (!existsSync(src)) return; // the package outside the monorepo workspace
   for (const f of ['hfpq.json', 'certs.json', 'streams.json', 'canonical.json']) {
     expect({ f, same: Buffer.compare(readFileSync(join(src, f)), readFileSync(join(dir, f))) === 0 }).toEqual({ f, same: true });
@@ -196,7 +196,7 @@ for (const backend of ['noble', 'webcrypto'] as const) {
         expect({ name: c.name, out }).toEqual({ name: c.name, out: c.canonical });
         expect(hex(await sha256Of(utf8(out)))).toBe(c.sha256);
       }
-      expect(CANON.sig_context).toBe('hubfly-vpn sig v1');
+      expect(CANON.sig_context).toBe('aqs-vpn sig v1');
       for (const s of CANON.sig_inputs) expect(b64(sigInput(s.typ, utf8(s.message)))).toBe(s.input_b64);
     });
   });
