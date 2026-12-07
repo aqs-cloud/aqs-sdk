@@ -137,7 +137,7 @@ export function makeWindow(o: WindowOptions = {}) {
   const script =
     o.scriptSrc === null
       ? null
-      : { src: o.scriptSrc ?? `https://example.com/.hubfly/a/s/${SITE}.js`, getAttribute: (k: string) => attrs[k] ?? null };
+      : { src: o.scriptSrc ?? `https://example.com/.aqs/a/s/${SITE}.js`, getAttribute: (k: string) => attrs[k] ?? null };
 
   Object.assign(doc, {
     currentScript: script,
@@ -182,7 +182,7 @@ export function makeWindow(o: WindowOptions = {}) {
       // eslint-disable-next-line prefer-rest-params
       (stub.q = stub.q || []).push(arguments);
     };
-    win.hubfly = stub;
+    win.aqs = stub;
     for (const args of o.queued) stub(...args);
   }
 
@@ -197,7 +197,7 @@ export function makeWindow(o: WindowOptions = {}) {
     go: (url: string) => {
       loc = new URL(url, loc.href);
     },
-    hubfly: (...args: unknown[]) => win.hubfly(...args),
+    aqs: (...args: unknown[]) => win.aqs(...args),
     hide: () => {
       doc.visibilityState = 'hidden';
       doc.dispatch('visibilitychange');

@@ -155,6 +155,6 @@ describe('errors.js', () => {
     error(b, 'same');
     await tick();
     const last = b.events().at(-1)!;
-    expect([last.t, last.msg, last.pid]).toEqual(['err', 'same', b.win.hubfly.x.pid()]);
+    expect([last.t, last.msg, last.pid]).toEqual(['err', 'same', b.win.aqs.x.pid()]);
   });
 });

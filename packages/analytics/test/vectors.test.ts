@@ -1,14 +1,14 @@
 /**
  * Keeps contractErrors() (test/dom.ts), which every tracker batch in the tests must pass, honest
  * against the shared collection vectors: browser batches the collector stores must pass it, and
- * the malformed ones must not. Skipped when hubfly-analytics is not checked out next to aqs-sdk.
+ * the malformed ones must not. Skipped when aqs-analytics is not checked out next to aqs-sdk.
  */
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { contractErrors } from './dom';
 
-const CASES = join(import.meta.dir, '..', '..', '..', '..', 'hubfly-analytics', 'testdata', 'collect', 'cases.json');
+const CASES = join(import.meta.dir, '..', '..', '..', '..', 'aqs-analytics', 'testdata', 'collect', 'cases.json');
 const MALFORMED = new Set(['too many props makes the event malformed', 'more than 20 events drops the batch', 'body over 16 KiB is refused']);
 
 describe.skipIf(!existsSync(CASES))('collect vectors', () => {
