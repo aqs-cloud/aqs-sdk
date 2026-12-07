@@ -14,12 +14,12 @@ import type {
 
 export const VERSION = '0.1.2';
 const USER = '#server-to-user-';
-const E2E_EVENT_RE = /^(client-)?hubfly\.e2e$/;
+const E2E_EVENT_RE = /^(client-)?aqs\.e2e$/;
 
 type Timer = ReturnType<typeof setTimeout>;
 
 /**
- * HubFly Realtime client.
+ * AQS Realtime client.
  *
  * ```ts
  * const rt = new Realtime({ url, key, authEndpoint: '/api/realtime/auth', e2e: true });
@@ -40,8 +40,8 @@ export class Realtime extends Emitter {
   id: string | null = null;
   /** The engine's socket id. */
   socketId: string | null = null;
-  /** True while connected through the HubFly socket (resume, recovery, acks). */
-  hubfly = false;
+  /** True while connected through the AQS socket (resume, recovery, acks). */
+  aqs = false;
   /** The signed-in user. */
   user: { id: string; info?: unknown } | null = null;
 
@@ -55,7 +55,7 @@ export class Realtime extends Emitter {
   private _fb = false;
   private _tries = 0;
   private _token?: string;
-  /** Until when the detached HubFly session can be resumed (ms epoch). */
+  /** Until when the detached AQS session can be resumed (ms epoch). */
   private _until = 0;
   private _ttl = 0;
   private _ck = '';
@@ -111,7 +111,7 @@ export class Realtime extends Emitter {
     } catch {}
     this._chans.forEach((c) => (c.subscribed = false));
     this._state('disconnected');
-    this._settle(new Error('HubFly Realtime: disconnected'));
+    this._settle(new Error('AQS Realtime: disconnected'));
   }
 
   /** Subscribes to a channel (idempotent) and returns it. */
@@ -148,7 +148,7 @@ export class Realtime extends Emitter {
     const sid = this.socketId!;
     if (this.user && this._us === sid) return this.user;
     const res = await this._userAuth(sid);
-    if (this.socketId !== sid) throw new Error('HubFly Realtime: reconnected during sign-in');
+    if (this.socketId !== sid) throw new Error('AQS Realtime: reconnected during sign-in');
     return new Promise((resolve, reject) => {
       this._signing = [resolve, reject, res.user_data];
       this._send('pusher:signin', { auth: res.auth, user_data: res.user_data });
@@ -163,7 +163,7 @@ export class Realtime extends Emitter {
     const jobs: Promise<unknown>[] = [];
     this._chans.forEach((c, n) => {
       if (!c._user && /^(private|presence)-/.test(n)) {
-        jobs.push(this._authorize(n).then((a) => this._e2e && this._e2e.keys(n, a.hubfly && a.hubfly.keys, a.shared_secret)));
+        jobs.push(this._authorize(n).then((a) => this._e2e && this._e2e.keys(n, a.aqs && a.aqs.keys, a.shared_secret)));
       }
     });
     if (this.user && this._us === this.socketId) jobs.push(this._userAuth(this.socketId!));
@@ -177,7 +177,7 @@ export class Realtime extends Emitter {
     if (!opt) return;
     const o = opt === true ? {} : opt;
     const m = o.module;
-    const mod: E2EModule = m ? (typeof m === 'function' ? await m() : m) : await import('@hubfly/realtime/e2e');
+    const mod: E2EModule = m ? (typeof m === 'function' ? await m() : m) : await import('@aqs/realtime/e2e');
     this._e2e = mod.createClientE2E(o);
   }
 
@@ -205,9 +205,9 @@ export class Realtime extends Emitter {
   private _open(): void {
     if (this._stop) return;
     const o = this._o;
-    const hub = o.transport === 'hubfly' || (o.transport !== 'pusher' && !this._fb);
+    const hub = o.transport === 'aqs' || (o.transport !== 'pusher' && !this._fb);
     const WS: WebSocketConstructor = o.WebSocket || (globalThis as any).WebSocket;
-    const url = `${o.url.replace(/^http/, 'ws').replace(/\/+$/, '')}${hub ? '/hubfly/v1/app/' : '/app/'}${o.key}?protocol=7&client=hubfly-js&version=${VERSION}&flash=false`;
+    const url = `${o.url.replace(/^http/, 'ws').replace(/\/+$/, '')}${hub ? '/aqs/v1/app/' : '/app/'}${o.key}?protocol=7&client=aqs-js&version=${VERSION}&flash=false`;
     let ws: WebSocketLike;
     try {
       ws = new WS(url);
@@ -217,10 +217,10 @@ export class Realtime extends Emitter {
     this._ws = ws;
     this._est = false;
     this._opened = false;
-    this.hubfly = hub;
+    this.aqs = hub;
     ws.onopen = () => {
       this._opened = true;
-      if (hub) this._send('hubfly:hello', this._hello());
+      if (hub) this._send('aqs:hello', this._hello());
     };
     ws.onmessage = (ev) => this._ws === ws && this._frame(ev.data);
     ws.onclose = (ev) => this._ws === ws && this._closed(ev.code);
@@ -257,15 +257,15 @@ export class Realtime extends Emitter {
     this._est = false;
     clearTimeout(this._t1);
     if (this._stop) return;
-    if (was && this.hubfly) this._until = Date.now() + this._ttl;
-    if (!was && this.hubfly && !this._opened && o.transport !== 'hubfly' && !this._fb && !(this._token && Date.now() < this._until)) {
-      // HubFly path unreachable (old server, proxy, plain Pusher): try /app/{key} right away.
-      // Not while a detached session can still be resumed (a network outage): only HubFly resumes.
+    if (was && this.aqs) this._until = Date.now() + this._ttl;
+    if (!was && this.aqs && !this._opened && o.transport !== 'aqs' && !this._fb && !(this._token && Date.now() < this._until)) {
+      // AQS path unreachable (old server, proxy, plain Pusher): try /app/{key} right away.
+      // Not while a detached session can still be resumed (a network outage): only AQS resumes.
       this._fb = true;
       return this._open();
     }
     this._fb = false;
-    if (code >= 4000 && code < 4100) return this._halt(Object.assign(new Error(`HubFly Realtime: closed with ${code}`), { code }));
+    if (code >= 4000 && code < 4100) return this._halt(Object.assign(new Error(`AQS Realtime: closed with ${code}`), { code }));
     const b = o.backoff || {};
     const n = this._tries++;
     const delay =
@@ -314,21 +314,21 @@ export class Realtime extends Emitter {
         return;
       case 'pusher:signin_success':
         return this._signedIn();
-      case 'hubfly:reconnect': {
+      case 'aqs:reconnect': {
         const ws = this._ws;
         return void setTimeout(() => this._ws === ws && this._drop(4200), (d && d.after_ms) || 0);
       }
-      case 'hubfly:resumed':
+      case 'aqs:resumed':
         for (const n in (d && d.channels) || {}) this._chans.get(n)?._recovery(d.channels[n]);
         return void this.emit('resumed', d);
     }
     const c = ch != null ? this._chans.get(ch) : undefined;
-    if (/^(pusher|pusher_internal|hubfly):/.test(ev)) return c && c._internal(ev, d);
-    this._message(ev, ch, c, d, m.hubfly || {}, m.user_id);
+    if (/^(pusher|pusher_internal|aqs):/.test(ev)) return c && c._internal(ev, d);
+    this._message(ev, ch, c, d, m.aqs || {}, m.user_id);
   }
 
   private _established(d: any): void {
-    const h = d.hubfly;
+    const h = d.aqs;
     const prev = this.socketId;
     const sid: string = d.socket_id;
     const resumed = !!h && h.resumed === true && sid === prev;
@@ -449,7 +449,7 @@ export class Realtime extends Emitter {
       const p = c._user
         ? this._userAuth(this.socketId!)
         : /^(private|presence)-/.test(n)
-          ? this._authorize(n).then((a) => this._e2e!.keys(n, a.hubfly && a.hubfly.keys, a.shared_secret))
+          ? this._authorize(n).then((a) => this._e2e!.keys(n, a.aqs && a.aqs.keys, a.shared_secret))
           : null;
       if (!p) return null;
       this._rf.set(n, (r = [Date.now(), p]));
@@ -468,7 +468,7 @@ export class Realtime extends Emitter {
   }
 
   private _flush(): void {
-    if (this._est && this.hubfly) while (this._acks.length) this._send('hubfly:ack', { m: this._acks.splice(0, 100) });
+    if (this._est && this.aqs) while (this._acks.length) this._send('aqs:ack', { m: this._acks.splice(0, 100) });
   }
 
   private async _userAuth(socketId: string): Promise<UserAuth> {
@@ -481,7 +481,7 @@ export class Realtime extends Emitter {
       try {
         id = JSON.parse(res.user_data).id;
       } catch {}
-      this._e2e.keys(USER + id, res.hubfly && res.hubfly.keys);
+      this._e2e.keys(USER + id, res.aqs && res.aqs.keys);
     }
     return res;
   }
@@ -496,7 +496,7 @@ export class Realtime extends Emitter {
   }
 
   private async _post(url: string | undefined, body: Record<string, string>): Promise<any> {
-    if (!url) throw new Error('HubFly Realtime: authEndpoint/userAuthEndpoint is not set');
+    if (!url) throw new Error('AQS Realtime: authEndpoint/userAuthEndpoint is not set');
     const a = this._o.auth || {};
     const headers = typeof a.headers === 'function' ? await a.headers() : a.headers;
     const res = await (this._o.fetch || fetch)(url, {
@@ -505,7 +505,7 @@ export class Realtime extends Emitter {
       body: new URLSearchParams({ ...a.params, ...body }).toString(),
       credentials: a.credentials,
     });
-    if (!res.ok) throw Object.assign(new Error(`HubFly Realtime: auth failed (${res.status})`), { status: res.status });
+    if (!res.ok) throw Object.assign(new Error(`AQS Realtime: auth failed (${res.status})`), { status: res.status });
     return res.json();
   }
 

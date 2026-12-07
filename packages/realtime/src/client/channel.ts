@@ -40,7 +40,7 @@ export class Members {
 export class Channel extends Emitter {
   /** True once the server confirmed the subscription. */
   subscribed = false;
-  /** Last seen position, used to recover missed messages (HubFly socket). */
+  /** Last seen position, used to recover missed messages (AQS socket). */
   pos?: { epoch: string; offset: number };
   /** Presence members (presence channels only). */
   readonly members: Members | null;
@@ -71,7 +71,7 @@ export class Channel extends Emitter {
    * envelope. Returns false when not subscribed or not connected.
    */
   trigger(event: string, data?: unknown): boolean {
-    if (!event.startsWith('client-')) throw new Error('HubFly Realtime: client events start with "client-"');
+    if (!event.startsWith('client-')) throw new Error('AQS Realtime: client events start with "client-"');
     const rt = this._rt;
     const name = this.name;
     const encrypted = name.startsWith('private-encrypted-');
@@ -79,7 +79,7 @@ export class Channel extends Emitter {
     let d = data;
     const sealed = rt._e2e ? rt._e2e.seal(name, event, data, encrypted) : null;
     if (sealed) [ev, d] = sealed;
-    else if (encrypted) throw new Error('HubFly Realtime: client events on encrypted channels need e2e');
+    else if (encrypted) throw new Error('AQS Realtime: client events on encrypted channels need e2e');
     return this.subscribed && rt._send(ev, d, name);
   }
 
@@ -105,14 +105,14 @@ export class Channel extends Emitter {
       }
       if (rt.socketId !== sid || rt._chans.get(name) !== this) return; // reconnected or unsubscribed meanwhile
       data.auth = a.auth;
-      if (rt._e2e) rt._e2e.keys(name, a.hubfly && a.hubfly.keys, a.shared_secret);
+      if (rt._e2e) rt._e2e.keys(name, a.aqs && a.aqs.keys, a.shared_secret);
       if (a.channel_data) {
         data.channel_data = a.channel_data;
         const cd = JSON.parse(a.channel_data);
         if (this.members) this.members.me = { id: String(cd.user_id), info: this._info(cd.user_id, cd.user_info) };
       }
     }
-    if (this.pos && rt.hubfly) data.hubfly = { since: this.pos };
+    if (this.pos && rt.aqs) data.aqs = { since: this.pos };
     rt._send('pusher:subscribe', data);
   }
 
@@ -120,7 +120,7 @@ export class Channel extends Emitter {
   _internal(event: string, d: any): void {
     const m = this.members;
     const ev = event.replace('_internal', '');
-    const h = d && d.hubfly;
+    const h = d && d.aqs;
     if (ev === 'pusher:subscription_succeeded') {
       this.subscribed = true;
       // Fresh subscribe or failed recovery: start from the head. Otherwise the replay advances it.

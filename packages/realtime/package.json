@@ -1,7 +1,7 @@
 {
-  "name": "@hubfly/realtime",
+  "name": "@aqs/realtime",
   "version": "0.1.2",
-  "description": "JavaScript SDK for HubFly Realtime: live messaging, presence, and encrypted channels.",
+  "description": "JavaScript SDK for AQS Realtime: live messaging, presence, and encrypted channels.",
   "homepage": "https://github.com/aqs-cloud/aqs-sdk/tree/main/packages/realtime#readme",
   "repository": {
     "type": "git",
@@ -11,7 +11,7 @@
   "bugs": {
     "url": "https://github.com/aqs-cloud/aqs-sdk/issues"
   },
-  "author": "Hubfly Cloud Platform",
+  "author": "AQS Cloud Platform",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -60,7 +60,7 @@
     "node": ">=18"
   },
   "keywords": [
-    "hubfly",
+    "aqs",
     "realtime",
     "websocket",
     "pusher",

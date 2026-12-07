@@ -8,20 +8,20 @@ Expose only the Realtime URL and public app key to the browser:
 
 | Framework | Public variables |
 | --- | --- |
-| Vite | `VITE_HUBFLY_REALTIME_URL`, `VITE_HUBFLY_REALTIME_KEY` |
-| Next.js | `NEXT_PUBLIC_HUBFLY_REALTIME_URL`, `NEXT_PUBLIC_HUBFLY_REALTIME_KEY` |
-| SvelteKit / Astro | `PUBLIC_HUBFLY_REALTIME_URL`, `PUBLIC_HUBFLY_REALTIME_KEY` |
+| Vite | `VITE_AQS_REALTIME_URL`, `VITE_AQS_REALTIME_KEY` |
+| Next.js | `NEXT_PUBLIC_AQS_REALTIME_URL`, `NEXT_PUBLIC_AQS_REALTIME_KEY` |
+| SvelteKit / Astro | `PUBLIC_AQS_REALTIME_URL`, `PUBLIC_AQS_REALTIME_KEY` |
 
 For example, in Vite:
 
 ```js
 const realtime = new Realtime({
-  url: import.meta.env.VITE_HUBFLY_REALTIME_URL,
-  key: import.meta.env.VITE_HUBFLY_REALTIME_KEY,
+  url: import.meta.env.VITE_AQS_REALTIME_URL,
+  key: import.meta.env.VITE_AQS_REALTIME_KEY,
 });
 ```
 
-Keep `HUBFLY_REALTIME_SECRET` and `HUBFLY_REALTIME_E2E_KEYS` on your backend.
+Keep `AQS_REALTIME_SECRET` and `AQS_REALTIME_E2E_KEYS` on your backend.
 
 ## React
 
@@ -30,7 +30,7 @@ In Next.js, use this in a component marked `'use client'`.
 
 ```tsx
 import { useEffect, useState } from 'react';
-import { Realtime } from '@hubfly/realtime';
+import { Realtime } from '@aqs/realtime';
 
 export function LiveMessage({ url, appKey }: { url: string; appKey: string }) {
   const [text, setText] = useState('');
@@ -54,7 +54,7 @@ The server entry supports Node.js 18+, Bun, Deno, and Cloudflare Workers.
 It uses Fetch and Web Crypto APIs.
 
 ```js
-import { RealtimeServer } from '@hubfly/realtime/server';
+import { RealtimeServer } from '@aqs/realtime/server';
 
 // Node, Bun, Deno: reads the process environment where available.
 const realtime = RealtimeServer.fromEnv();
@@ -82,17 +82,17 @@ option. Browsers and Bun provide a WebSocket implementation.
 ## Pusher and Laravel Echo
 
 Pusher clients can use the same Realtime server. Replace their host, app ID,
-key, and secret with your HubFly app's values.
+key, and secret with your AQS app's values.
 
 ```js
 import Pusher from 'pusher-js';
 
 const pusher = new Pusher('your-app-key', {
-  wsHost: 'your-server.rt.hubfly.app',
+  wsHost: 'your-server.rt.aqs.cloud',
   wssPort: 443,
   forceTLS: true,
   enabledTransports: ['ws', 'wss'],
-  cluster: 'mt1', // Required by pusher-js; HubFly uses the explicit host.
+  cluster: 'mt1', // Required by pusher-js; AQS uses the explicit host.
   channelAuthorization: { endpoint: '/api/realtime/auth', transport: 'ajax' },
 });
 ```
@@ -104,7 +104,7 @@ BROADCAST_CONNECTION=pusher
 PUSHER_APP_ID=your-app-id
 PUSHER_APP_KEY=your-app-key
 PUSHER_APP_SECRET=your-app-secret
-PUSHER_HOST=your-server.rt.hubfly.app
+PUSHER_HOST=your-server.rt.aqs.cloud
 PUSHER_PORT=443
 PUSHER_SCHEME=https
 ```
@@ -114,5 +114,5 @@ Laravel Echo with `broadcaster: 'pusher'` and the same WebSocket host, port,
 TLS, and transport settings shown above. Your Laravel broadcast auth route
 still controls access to private and presence channels.
 
-Pusher clients support standard channel features. HubFly session resume,
-direct messages, receipts, and full E2E use the HubFly client.
+Pusher clients support standard channel features. AQS session resume,
+direct messages, receipts, and full E2E use the AQS client.
