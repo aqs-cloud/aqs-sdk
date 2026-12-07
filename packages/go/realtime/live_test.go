@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hubfly/hubfly-sdk/go/realtime"
+	"github.com/aqs-cloud/aqs-sdk/go/realtime"
 )
 
 type liveApp struct{ id, key, secret string }

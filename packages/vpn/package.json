@@ -2,14 +2,14 @@
   "name": "@hubfly/vpn",
   "version": "0.1.0",
   "description": "Hubfly space VPN SDK: end-to-end encrypted, post-quantum streams (fetch and sockets) to nodes of a Hubfly space VPN network, from serverless and edge code.",
-  "homepage": "https://github.com/hubfly-space/hubfly-sdk/tree/main/packages/vpn#readme",
+  "homepage": "https://github.com/aqs-cloud/aqs-sdk/tree/main/packages/vpn#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hubfly-space/hubfly-sdk.git",
+    "url": "git+https://github.com/aqs-cloud/aqs-sdk.git",
     "directory": "packages/vpn"
   },
   "bugs": {
-    "url": "https://github.com/hubfly-space/hubfly-sdk/issues"
+    "url": "https://github.com/aqs-cloud/aqs-sdk/issues"
   },
   "author": "Hubfly Cloud Platform",
   "license": "MIT",

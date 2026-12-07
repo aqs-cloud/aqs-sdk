@@ -4,7 +4,7 @@ Sign playback tokens and verify webhooks for HubFly Managed Streams. Standard
 library only.
 
 ```sh
-go get github.com/hubfly/hubfly-sdk/go/streams
+go get github.com/aqs-cloud/aqs-sdk/go/streams
 ```
 
 ## Playback tokens

@@ -206,4 +206,4 @@ beyond a 200 ms fade, which `prefers-reduced-motion` turns off.
 - Manage servers, inputs, channels and keys from code with
   [`@hubfly/sdk`](../ts) (`hubfly.managed.streams`) or the
   [CLI](https://github.com/hubfly-space/hubfly-cli) (`hubfly stream`).
-- Go backends: [`github.com/hubfly/hubfly-sdk/go/streams`](../go/streams).
+- Go backends: [`github.com/aqs-cloud/aqs-sdk/go/streams`](../go/streams).

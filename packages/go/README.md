@@ -1,4 +1,4 @@
-# Hubfly Go SDK (`hubfly-sdk/go`)
+# Hubfly Go SDK (`aqs-sdk/go`)
 
 Official Go client library for **Hubfly Cloud Platform API** (`https://api.hubfly.space`). Provides idiomatic, strongly-typed interfaces with full `context.Context` support for managing projects, containers, volumes, GPU instances, custom domains, and organizations.
 
@@ -7,7 +7,7 @@ Official Go client library for **Hubfly Cloud Platform API** (`https://api.hubfl
 ## Installation
 
 ```bash
-go get github.com/hubfly/hubfly-sdk/go
+go get github.com/aqs-cloud/aqs-sdk/go
 ```
 
 ---
@@ -22,7 +22,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/hubfly/hubfly-sdk/go"
+	"github.com/aqs-cloud/aqs-sdk/go"
 )
 
 func main() {
@@ -185,7 +185,7 @@ defer session.Close()
 `TerminateConnection`, `ListConnections` and `Publish` (`ExcludeSocketID`) remove it before the request
 is built (`hubfly.ToSocketID` does the same), and `Send` refuses plaintext to such an id locally with
 `MANAGED_REALTIME_E2E_CONNECTION_ID`. Send sealed messages from your own server with
-[`github.com/hubfly/hubfly-sdk/go/realtime`](realtime/README.md).
+[`github.com/aqs-cloud/aqs-sdk/go/realtime`](realtime/README.md).
 
 ### 5. Mailboxes (HubFly Mail)
 
@@ -211,7 +211,7 @@ key, err := client.Mail.MailboxKeys.Create(ctx, projectID, hubfly.CreateMailMail
 **2. Read the inbox and 3. send a reply.**
 
 ```go
-import "github.com/hubfly/hubfly-sdk/go/mailbox"
+import "github.com/aqs-cloud/aqs-sdk/go/mailbox"
 
 mb := mailbox.NewClient(os.Getenv("HUBFLY_MAILBOX_KEY"))
 

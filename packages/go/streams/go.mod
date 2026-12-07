@@ -1,3 +1,3 @@
-module github.com/hubfly/hubfly-sdk/go/streams
+module github.com/aqs-cloud/aqs-sdk/go/streams
 
 go 1.25.0

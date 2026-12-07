@@ -1,5 +1,5 @@
 {
-  "name": "hubfly-sdk-monorepo",
+  "name": "aqs-sdk-monorepo",
   "private": true,
   "workspaces": [
     "packages/*"

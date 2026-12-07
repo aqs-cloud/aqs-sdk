@@ -1,4 +1,4 @@
-# Hubfly Multi-Language SDK (`hubfly-sdk`)
+# Hubfly Multi-Language SDK (`aqs-sdk`)
 
 Official client SDK monorepo for the **Hubfly Cloud Platform API** (`https://api.hubfly.space`). Programmatically manage containers, workloads, GPU instances, custom domains, organizations, billing, and automated deployments.
 
@@ -9,12 +9,12 @@ Official client SDK monorepo for the **Hubfly Cloud Platform API** (`https://api
 | Language | Directory | Module / Package Name | Status |
 | :--- | :--- | :--- | :--- |
 | **TypeScript / Node.js** | [`packages/ts`](packages/ts) | `@hubfly/sdk` | Production Ready |
-| **Go** | [`packages/go`](packages/go) | `github.com/hubfly/hubfly-sdk/go` | Production Ready |
+| **Go** | [`packages/go`](packages/go) | `github.com/aqs-cloud/aqs-sdk/go` | Production Ready |
 | **HubFly Realtime (TypeScript)**: client, server, E2E | [`packages/realtime`](packages/realtime) | `@hubfly/realtime` (`/server`, `/e2e`) | Preview |
-| **HubFly Realtime (Go)**: server | [`packages/go/realtime`](packages/go/realtime) | `github.com/hubfly/hubfly-sdk/go/realtime` (nested module) | Preview |
+| **HubFly Realtime (Go)**: server | [`packages/go/realtime`](packages/go/realtime) | `github.com/aqs-cloud/aqs-sdk/go/realtime` (nested module) | Preview |
 | **HubFly Web Analytics**: browser tracker and events API | [`packages/analytics`](packages/analytics) | `@hubfly/analytics` | Preview |
 | **HubFly Streams (TypeScript)**: player, WHIP publishing, tokens, webhooks | [`packages/streams`](packages/streams) | `@hubfly/streams` (`/player`, `/publish`, `/server`) | Preview |
-| **HubFly Streams (Go)**: playback tokens, webhooks | [`packages/go/streams`](packages/go/streams) | `github.com/hubfly/hubfly-sdk/go/streams` (nested module) | Preview |
+| **HubFly Streams (Go)**: playback tokens, webhooks | [`packages/go/streams`](packages/go/streams) | `github.com/aqs-cloud/aqs-sdk/go/streams` (nested module) | Preview |
 | **Hubfly space VPN**: post-quantum encrypted `fetch` and sockets to VPN nodes from serverless and edge code | [`packages/vpn`](packages/vpn) | `@hubfly/vpn` (`/node`) | Preview |
 
 ---
@@ -49,7 +49,7 @@ const container = await client.projects.containers.create({
 
 ### Go
 ```bash
-go get github.com/hubfly/hubfly-sdk/go
+go get github.com/aqs-cloud/aqs-sdk/go
 ```
 
 ```go
@@ -60,7 +60,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/hubfly/hubfly-sdk/go"
+	"github.com/aqs-cloud/aqs-sdk/go"
 )
 
 func main() {

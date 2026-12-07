@@ -38,7 +38,7 @@ await realtime.connect();
 ```
 
 This uses a public channel: anyone with the app key can subscribe. Use
-[private channels](https://github.com/hubfly-space/hubfly-sdk/blob/main/packages/realtime/docs/authentication.md)
+[private channels](https://github.com/aqs-cloud/aqs-sdk/blob/main/packages/realtime/docs/authentication.md)
 for user or account data.
 
 ### 2. Publish from your server
@@ -90,11 +90,11 @@ realtime.on('error', (error) => console.error(error));
 
 | I want to… | Read |
 | --- | --- |
-| Authorize private channels, show presence, or message a user | [Authentication](https://github.com/hubfly-space/hubfly-sdk/blob/main/packages/realtime/docs/authentication.md) |
-| Encrypt message content | [Encryption](https://github.com/hubfly-space/hubfly-sdk/blob/main/packages/realtime/docs/encryption.md) |
-| Use React, Node, Workers, Pusher, or Laravel Echo | [Integrations](https://github.com/hubfly-space/hubfly-sdk/blob/main/packages/realtime/docs/integrations.md) |
-| Look up options, methods, recovery, and errors | [API reference](https://github.com/hubfly-space/hubfly-sdk/blob/main/packages/realtime/docs/api.md) |
-| Build the SDK or run its tests | [Contributing](https://github.com/hubfly-space/hubfly-sdk/blob/main/packages/realtime/docs/development.md) |
+| Authorize private channels, show presence, or message a user | [Authentication](https://github.com/aqs-cloud/aqs-sdk/blob/main/packages/realtime/docs/authentication.md) |
+| Encrypt message content | [Encryption](https://github.com/aqs-cloud/aqs-sdk/blob/main/packages/realtime/docs/encryption.md) |
+| Use React, Node, Workers, Pusher, or Laravel Echo | [Integrations](https://github.com/aqs-cloud/aqs-sdk/blob/main/packages/realtime/docs/integrations.md) |
+| Look up options, methods, recovery, and errors | [API reference](https://github.com/aqs-cloud/aqs-sdk/blob/main/packages/realtime/docs/api.md) |
+| Build the SDK or run its tests | [Contributing](https://github.com/aqs-cloud/aqs-sdk/blob/main/packages/realtime/docs/development.md) |
 
 The package exports `@hubfly/realtime` for clients, `/server` for backends, and
 `/e2e` for encryption helpers. TypeScript declarations are included.

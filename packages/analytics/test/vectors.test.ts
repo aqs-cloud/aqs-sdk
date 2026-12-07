@@ -1,7 +1,7 @@
 /**
  * Keeps contractErrors() (test/dom.ts), which every tracker batch in the tests must pass, honest
  * against the shared collection vectors: browser batches the collector stores must pass it, and
- * the malformed ones must not. Skipped when hubfly-analytics is not checked out next to hubfly-sdk.
+ * the malformed ones must not. Skipped when hubfly-analytics is not checked out next to aqs-sdk.
  */
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';

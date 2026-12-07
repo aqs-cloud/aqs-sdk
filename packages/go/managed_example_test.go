@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/hubfly/hubfly-sdk/go"
+	"github.com/aqs-cloud/aqs-sdk/go"
 )
 
 // Creates a realtime server, waits for it, then publishes and sends events.
@@ -60,7 +60,7 @@ func ExampleManagedRealtimeService() {
 
 // Creates a 100 Mbps stream server with a first input, then mints a test
 // playback token for one channel. Production tokens are signed on your own
-// server with github.com/hubfly/hubfly-sdk/go/streams.
+// server with github.com/aqs-cloud/aqs-sdk/go/streams.
 func ExampleManagedStreamsService() {
 	client := hubfly.NewClient() // HUBFLY_TOKEN
 	ctx := context.Background()

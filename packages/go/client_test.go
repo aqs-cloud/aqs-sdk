@@ -3,7 +3,7 @@ package hubfly_test
 import (
 	"testing"
 
-	"github.com/hubfly/hubfly-sdk/go"
+	"github.com/aqs-cloud/aqs-sdk/go"
 )
 
 func TestNewClient(t *testing.T) {

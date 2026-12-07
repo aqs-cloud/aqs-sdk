@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/hubfly/hubfly-sdk/go/streams"
+	"github.com/aqs-cloud/aqs-sdk/go/streams"
 )
 
 func ExampleSignPlaybackToken() {

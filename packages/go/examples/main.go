@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/hubfly/hubfly-sdk/go"
+	"github.com/aqs-cloud/aqs-sdk/go"
 )
 
 func main() {

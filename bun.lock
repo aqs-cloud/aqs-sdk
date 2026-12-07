@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "hubfly-sdk-monorepo",
+      "name": "aqs-sdk-monorepo",
     },
     "packages/analytics": {
       "name": "@hubfly/analytics",

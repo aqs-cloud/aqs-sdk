@@ -1,4 +1,4 @@
-module github.com/hubfly/hubfly-sdk/go/realtime
+module github.com/aqs-cloud/aqs-sdk/go/realtime
 
 go 1.25.0
 

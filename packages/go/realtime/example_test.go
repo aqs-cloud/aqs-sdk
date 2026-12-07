@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hubfly/hubfly-sdk/go/realtime"
+	"github.com/aqs-cloud/aqs-sdk/go/realtime"
 )
 
 // The documented Pusher example: key 278d425bdf160c739803, secret 7ad3773142a6692b25b8.

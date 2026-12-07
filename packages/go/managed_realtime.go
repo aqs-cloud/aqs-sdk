@@ -31,7 +31,7 @@ func e2eConnectionIDError() *APIError {
 		StatusCode: 400,
 		Code:       ErrCodeManagedRealtimeE2EConnectionID,
 		Message: "End-to-end connection ids carry a client key after '~' that HubFly never uses, so HubFly cannot send plaintext to them. " +
-			"Send end-to-end encrypted direct messages from your own server (github.com/hubfly/hubfly-sdk/go/realtime), or use the socket id alone to send plaintext.",
+			"Send end-to-end encrypted direct messages from your own server (github.com/aqs-cloud/aqs-sdk/go/realtime), or use the socket id alone to send plaintext.",
 	}
 }
 

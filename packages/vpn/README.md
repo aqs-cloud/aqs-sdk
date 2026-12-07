@@ -179,7 +179,7 @@ Timers are unref'd, so an idle client never keeps a process alive; call `vpn.clo
 bun run typecheck && bun test     # unit, vectors (both crypto backends), end to end with a fake hub
 bun run build                     # dist/
 bun run vectors:sync              # copy hubfly-vpn/testdata/vectors (vectors:check compares)
-make test-vpn                     # from hubfly-sdk/
+make test-vpn                     # from aqs-sdk/
 ```
 
 The vector tests load byte-for-byte copies of the Go implementation's vectors (HFPQ, stream records,

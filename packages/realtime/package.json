@@ -2,14 +2,14 @@
   "name": "@hubfly/realtime",
   "version": "0.1.2",
   "description": "JavaScript SDK for HubFly Realtime: live messaging, presence, and encrypted channels.",
-  "homepage": "https://github.com/hubfly-space/hubfly-sdk/tree/main/packages/realtime#readme",
+  "homepage": "https://github.com/aqs-cloud/aqs-sdk/tree/main/packages/realtime#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hubfly-space/hubfly-sdk.git",
+    "url": "git+https://github.com/aqs-cloud/aqs-sdk.git",
     "directory": "packages/realtime"
   },
   "bugs": {
-    "url": "https://github.com/hubfly-space/hubfly-sdk/issues"
+    "url": "https://github.com/aqs-cloud/aqs-sdk/issues"
   },
   "author": "Hubfly Cloud Platform",
   "license": "MIT",

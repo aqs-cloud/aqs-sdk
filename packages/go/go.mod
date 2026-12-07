@@ -1,3 +1,3 @@
-module github.com/hubfly/hubfly-sdk/go
+module github.com/aqs-cloud/aqs-sdk/go
 
 go 1.22
