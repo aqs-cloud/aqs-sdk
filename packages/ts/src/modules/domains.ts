@@ -1,8 +1,8 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type { ApiResponse, Domain, CreateDomainParams } from '../types.js';
 
 export class DomainsModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /**
    * List custom domains

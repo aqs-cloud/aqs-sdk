@@ -1,4 +1,4 @@
-import type { HubflyClient } from "../client.js";
+import type { AqsClient } from "../client.js";
 import type { ApiResponse } from "../types.js";
 
 // Global projects: one project across every region, shown on one canvas.
@@ -108,7 +108,7 @@ export interface EnsureGlobalProjectChildParams {
   type: GlobalProjectChildType;
   /** Required for cell, box and storage. */
   regionId?: string;
-  /** For `type: "managed"`: Hubfly space places managed services, not a region. */
+  /** For `type: "managed"`: AQS space places managed services, not a region. */
   managedService?: GlobalManagedService;
 }
 
@@ -166,7 +166,7 @@ export interface GlobalCanvasRegion {
   name: string;
   location: string | null;
   display: { lat: number; lon: number; city: string | null; countryCode: string | null } | null;
-  /** Latency probe slug: `https://htm-<slug>.hubfly.space/health`. */
+  /** Latency probe slug: `https://htm-<slug>.aqscloud.online/health`. */
   probeSlug: string | null;
   products: { cell: boolean; box: boolean; storage: boolean };
   /** Region paused for new actions (capacity full). */
@@ -234,7 +234,7 @@ export interface GlobalBillingBreakdown {
 }
 
 export class GlobalProjectsModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   /**
    * Global projects the caller sees (personal and organizations), newest first

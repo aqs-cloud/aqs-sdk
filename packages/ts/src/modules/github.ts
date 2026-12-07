@@ -1,8 +1,8 @@
-import type { HubflyClient } from '../client.js';
+import type { AqsClient } from '../client.js';
 import type { ApiResponse } from '../types.js';
 
 export class GithubModule {
-  constructor(private readonly client: HubflyClient) {}
+  constructor(private readonly client: AqsClient) {}
 
   public async getStatus(): Promise<ApiResponse<unknown>> {
     return this.client.request<unknown>('/api/v1/github/status');
