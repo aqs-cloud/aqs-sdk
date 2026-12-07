@@ -1,15 +1,15 @@
-# Developing @hubfly/analytics
+# Developing @aqs/analytics
 
 The package has two halves:
 
 - **Tracker scripts** (`src/tracker/`): `core.ts`, `vitals.ts` and `errors.ts`,
-  built into minified IIFEs that the `hubfly-analytics` collector serves as one
+  built into minified IIFEs that the `aqs-analytics` collector serves as one
   per-site script (`GET /s/{site}.js`). The wire format and the script's
-  config are defined in `hubfly-analytics/docs/COLLECT.md` (§5 and §7);
+  config are defined in `aqs-analytics/docs/COLLECT.md` (§5 and §7);
   change that contract first.
 - **npm entries** (`src/index.ts`, `react.ts`, `next.ts`, `vue.ts`,
   `svelte.ts`, `server.ts`), built with tsup. The browser entries only add the
-  script tag and call `window.hubfly`; the tracker logic lives in the scripts.
+  script tag and call `window.aqs`; the tracker logic lives in the scripts.
 
 ## Commands
 
@@ -24,9 +24,9 @@ bun run build:tracker       # dist/tracker/ only
 
 `bun run build:tracker` writes `dist/tracker/core.js`, `vitals.js`,
 `errors.js` and `manifest.json` (`{"version", "files": {name: sha256}}`).
-`hubfly-analytics` copies them byte for byte with `make tracker-sync` and
+`aqs-analytics` copies them byte for byte with `make tracker-sync` and
 checks them against the manifest. After changing a script, rebuild, then run
-`make tracker-sync` in `hubfly-analytics`.
+`make tracker-sync` in `aqs-analytics`.
 
 ## Size budget
 
@@ -80,7 +80,7 @@ with `text/plain` per batch.
 - **Bots.** `bot: 1` when `navigator.webdriver` is set or the user agent says
   `Headless`. Such batches are still sent so the collector can count them as
   filtered.
-- **404.** `hubfly('404')`, or automatically (with `n`) after the first
+- **404.** `aqs('404')`, or automatically (with `n`) after the first
   pageview when the script tag has a `data-404` attribute (HubProxy adds it
   when it injects the tag into a 404 page; every browser) or the navigation
   entry's `responseStatus` is 404 (Chromium).
@@ -90,7 +90,7 @@ with `text/plain` per batch.
 - **Self-hosted config.** Without `window.__HFA__`, `core.js` reads
   `data-site`, `data-api`, `data-o|d|f|n|h|dnt|lh|p|c="true"` and
   `data-x="/a/**,/b"` (comma-separated) from its own script tag.
-- **Modules.** `vitals.js` and `errors.js` attach through `window.hubfly.x`
+- **Modules.** `vitals.js` and `errors.js` attach through `window.aqs.x`
   (`0` when the tracker is off), mark themselves (`x.V`, `x.R`) so a second
   copy does nothing, and tag their events with the landing pageview
   (vitals) or the current one (errors).

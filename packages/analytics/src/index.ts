@@ -1,10 +1,10 @@
 /**
- * `@hubfly/analytics`: load the HubFly Analytics tracker from a bundled app and send commands to
+ * `@aqs/analytics`: load the AQS Analytics tracker from a bundled app and send commands to
  * it. The tracker itself is the per-site script the collector serves (`/s/{site}.js`, COLLECT.md
- * §4); this entry only adds its tag and talks to `window.hubfly`. Every function is a no-op on
- * the server, and commands made before the script loaded are queued in `window.hubfly.q`.
+ * §4); this entry only adds its tag and talks to `window.aqs`. Every function is a no-op on
+ * the server, and commands made before the script loaded are queued in `window.aqs.q`.
  */
-import type { HubflyFn, Props } from './tracker/types';
+import type { AqsFn, Props } from './tracker/types';
 
 export { VERSION } from './version';
 export type { Props } from './tracker/types';
@@ -13,9 +13,9 @@ export interface InjectOptions {
   /** Site public id, `hfa_…` (Dashboard → Analytics → site settings). */
   site: string;
   /**
-   * Where the script and events go. Default `/.hubfly/a`, the first-party path HubProxy serves on
-   * domains hosted on HubFly. Sites hosted elsewhere use their region's collector,
-   * `https://hfa.<region>.hubfly.app`.
+   * Where the script and events go. Default `/.aqs/a`, the first-party path HubProxy serves on
+   * domains hosted on AQS. Sites hosted elsewhere use their region's collector,
+   * `https://hfa.<region>.aqs.app`.
    */
   host?: string;
   /** Full script URL; overrides `site` and `host` (for a self-hosted or proxied copy). */
@@ -45,28 +45,28 @@ export interface PageviewOptions {
 const SCRIPT_SELECTOR = 'script[data-hfa],script[src*="/s/hfa_"]';
 const SITE_RE = /^hfa_[a-z2-7]{16}$/;
 
-function hubfly(): HubflyFn | undefined {
+function aqs(): AqsFn | undefined {
   if (typeof window === 'undefined') return undefined;
-  const w = window as unknown as { hubfly?: HubflyFn };
-  if (!w.hubfly) {
-    const stub: HubflyFn = function () {
+  const w = window as unknown as { aqs?: AqsFn };
+  if (!w.aqs) {
+    const stub: AqsFn = function () {
       // eslint-disable-next-line prefer-rest-params
       (stub.q = stub.q || []).push(arguments as never);
     };
-    w.hubfly = stub;
+    w.aqs = stub;
   }
-  return w.hubfly;
+  return w.aqs;
 }
 
 function call(command: string, ...args: unknown[]): void {
-  hubfly()?.(command, ...args);
+  aqs()?.(command, ...args);
 }
 
 /** The script URL for a site: `{host}/s/{site}.js`. */
 export function scriptUrl(options: InjectOptions): string {
   if (options.src) return options.src;
-  if (!SITE_RE.test(options.site)) throw new TypeError(`HubFly Analytics: invalid site id ${JSON.stringify(options.site)} (expected hfa_ and 16 characters of a-z2-7)`);
-  return `${(options.host ?? '/.hubfly/a').replace(/\/+$/, '')}/s/${options.site}.js`;
+  if (!SITE_RE.test(options.site)) throw new TypeError(`AQS Analytics: invalid site id ${JSON.stringify(options.site)} (expected hfa_ and 16 characters of a-z2-7)`);
+  return `${(options.host ?? '/.aqs/a').replace(/\/+$/, '')}/s/${options.site}.js`;
 }
 
 /**
@@ -83,7 +83,7 @@ export function inject(options: InjectOptions): void {
     console.warn((e as Error).message);
     return;
   }
-  if (typeof document === 'undefined' || !hubfly() || document.querySelector(SCRIPT_SELECTOR)) return;
+  if (typeof document === 'undefined' || !aqs() || document.querySelector(SCRIPT_SELECTOR)) return;
   const s = document.createElement('script');
   s.defer = true;
   s.src = src;
@@ -106,7 +106,7 @@ export function pageview(options?: PageviewOptions): void {
 
 /**
  * Records a 404 for the current page. Automatic on pages served with status 404 in Chromium-based
- * browsers, and in every browser on HubFly-hosted pages with automatic injection.
+ * browsers, and in every browser on AQS-hosted pages with automatic injection.
  */
 export function notFound(): void {
   call('404');

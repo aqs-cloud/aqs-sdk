@@ -1,7 +1,7 @@
 /**
- * Builds the browser tracker scripts the collector serves (hubfly-analytics/docs/COLLECT.md §7):
+ * Builds the browser tracker scripts the collector serves (aqs-analytics/docs/COLLECT.md §7):
  * dist/tracker/{core,vitals,errors}.js, minified IIFEs, plus manifest.json
- * `{"version", "files": {"core.js": "<sha256 hex>", …}}`. hubfly-analytics copies these files
+ * `{"version", "files": {"core.js": "<sha256 hex>", …}}`. aqs-analytics copies these files
  * byte for byte (`make tracker-sync`) and checks them against the manifest.
  *
  *   bun scripts/build-tracker.ts [outDir]

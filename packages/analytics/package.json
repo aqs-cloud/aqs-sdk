@@ -1,7 +1,7 @@
 {
-  "name": "@hubfly/analytics",
+  "name": "@aqs/analytics",
   "version": "1.0.0",
-  "description": "Cookieless web analytics for HubFly: the browser tracker, framework components and server-side events.",
+  "description": "Cookieless web analytics for AQS: the browser tracker, framework components and server-side events.",
   "homepage": "https://github.com/aqs-cloud/aqs-sdk/tree/main/packages/analytics#readme",
   "repository": {
     "type": "git",
@@ -11,7 +11,7 @@
   "bugs": {
     "url": "https://github.com/aqs-cloud/aqs-sdk/issues"
   },
-  "author": "Hubfly Cloud Platform",
+  "author": "AQS Cloud Platform",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -94,7 +94,7 @@
     "node": ">=18"
   },
   "keywords": [
-    "hubfly",
+    "aqs",
     "analytics",
     "web-analytics",
     "cookieless",
