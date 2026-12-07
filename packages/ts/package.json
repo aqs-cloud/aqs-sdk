@@ -1,8 +1,8 @@
 {
-  "name": "@hubfly/sdk",
+  "name": "@aqs/sdk",
   "version": "1.0.0",
-  "description": "Official TypeScript & Node.js SDK for Hubfly Cloud Platform API",
-  "author": "Hubfly Cloud Platform",
+  "description": "Official TypeScript & Node.js SDK for AQS Cloud Platform API",
+  "author": "AQS Cloud Platform",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",

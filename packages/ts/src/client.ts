@@ -1,5 +1,5 @@
 import type {
-  HubflyClientOptions,
+  AqsClientOptions,
   ApiResponse,
   ApiErrorResponse,
 } from './types.js';
@@ -26,9 +26,9 @@ import { MigrationBatchesModule, ProjectMovesModule } from './modules/migrations
 import { GlobalProjectsModule } from './modules/global-projects.js';
 
 /**
- * Custom Error thrown when Hubfly API returns an error response
+ * Custom Error thrown when AQS API returns an error response
  */
-export class HubflyApiError extends Error {
+export class AqsApiError extends Error {
   public readonly statusCode: number;
   public readonly meta?: unknown;
   public readonly rawResponse?: unknown;
@@ -43,7 +43,7 @@ export class HubflyApiError extends Error {
 
   constructor(message: string, statusCode: number, rawResponse?: unknown, meta?: unknown) {
     super(message);
-    this.name = 'HubflyApiError';
+    this.name = 'AqsApiError';
     this.statusCode = statusCode;
     this.rawResponse = rawResponse;
     this.meta = meta;
@@ -57,14 +57,14 @@ export class HubflyApiError extends Error {
     }
     const requestId = (meta as { requestId?: unknown } | undefined)?.requestId ?? envelope?.meta?.requestId;
     if (typeof requestId === 'string') this.requestId = requestId;
-    Object.setPrototypeOf(this, HubflyApiError.prototype);
+    Object.setPrototypeOf(this, AqsApiError.prototype);
   }
 }
 
 /**
- * Hubfly API Client
+ * AQS API Client
  */
-export class HubflyClient {
+export class AqsClient {
   public readonly baseUrl: string;
   private readonly token?: string;
   private readonly customFetch: typeof fetch;
@@ -93,16 +93,16 @@ export class HubflyClient {
   public readonly platformKeys: PlatformKeysModule;
   /** Managed Services: databases and realtime servers. */
   public readonly managed: ManagedModule;
-  /** HubFly Mail mailbox administration (mailboxes, people, identities, keys). */
+  /** AQS Mail mailbox administration (mailboxes, people, identities, keys). */
   public readonly mail: MailModule;
   /** Web Analytics: sites, reports, goals, funnels, segments, shared dashboards and ingest keys. */
   public readonly analytics: AnalyticsModule;
 
-  constructor(options: HubflyClientOptions = {}) {
-    this.baseUrl = (options.baseUrl || 'https://api.hubfly.space').replace(/\/$/, '');
+  constructor(options: AqsClientOptions = {}) {
+    this.baseUrl = (options.baseUrl || 'https://api.aqscloud.online').replace(/\/$/, '');
     
     // Resolve token from options or environment variable
-    const envToken = typeof process !== 'undefined' && process.env ? process.env.HUBFLY_TOKEN : undefined;
+    const envToken = typeof process !== 'undefined' && process.env ? process.env.AQS_TOKEN : undefined;
     this.token = options.token || envToken;
 
     this.customFetch = options.fetch || globalThis.fetch;
@@ -172,7 +172,7 @@ export class HubflyClient {
       reqHeaders['Authorization'] = `Bearer ${this.token}`;
     }
     if (this.subaccountId) {
-      reqHeaders['X-HubFly-Subaccount'] = this.subaccountId;
+      reqHeaders['X-AQS-Subaccount'] = this.subaccountId;
     }
 
     const controller = new AbortController();
@@ -205,19 +205,19 @@ export class HubflyClient {
             ? errResp.error
             : errResp?.error?.message || `HTTP ${response.status} Request Failed`;
 
-        throw new HubflyApiError(msg, response.status, resJson, errResp?.meta);
+        throw new AqsApiError(msg, response.status, resJson, errResp?.meta);
       }
 
       return resJson as ApiResponse<T>;
     } catch (err: any) {
       clearTimeout(timer);
-      if (err instanceof HubflyApiError) {
+      if (err instanceof AqsApiError) {
         throw err;
       }
       if (err.name === 'AbortError') {
-        throw new HubflyApiError(`Request timed out after ${this.timeout}ms`, 408);
+        throw new AqsApiError(`Request timed out after ${this.timeout}ms`, 408);
       }
-      throw new HubflyApiError(err.message || 'Network error connecting to Hubfly API', 0);
+      throw new AqsApiError(err.message || 'Network error connecting to AQS API', 0);
     }
   }
 }
