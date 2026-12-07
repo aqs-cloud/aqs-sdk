@@ -4,7 +4,7 @@
 
 Public channels need no authorization. Private and presence channels call an
 endpoint on your backend before subscribing. That endpoint checks your app's
-session and signs access with `HUBFLY_REALTIME_SECRET`.
+session and signs access with `AQS_REALTIME_SECRET`.
 
 ## Add an authorization endpoint
 
@@ -14,7 +14,7 @@ import with your existing authentication code.
 
 ```ts
 // app/api/realtime/auth/route.ts
-import { RealtimeServer } from '@hubfly/realtime/server';
+import { RealtimeServer } from '@aqs/realtime/server';
 import { getSession } from '@/lib/auth';
 
 export async function POST(request: Request) {
@@ -38,10 +38,10 @@ without it, any signed-in user can join any private or presence channel.
 On the client, add `authEndpoint` to your connection options:
 
 ```js
-import { Realtime } from '@hubfly/realtime';
+import { Realtime } from '@aqs/realtime';
 
 const realtime = new Realtime({
-  url: 'https://your-server.rt.hubfly.app',
+  url: 'https://your-server.rt.aqs.cloud',
   key: 'your-app-key',
   authEndpoint: '/api/realtime/auth',
 });

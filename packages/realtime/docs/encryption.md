@@ -17,7 +17,7 @@ endpoint controls which clients receive decryption keys.
 2. Store it in your backend environment with a key ID:
 
    ```dotenv
-   HUBFLY_REALTIME_E2E_KEYS=k1:your-generated-base64-key
+   AQS_REALTIME_E2E_KEYS=k1:your-generated-base64-key
    ```
 
    `RealtimeServer.fromEnv()` reads it automatically. Never put this master
@@ -27,10 +27,10 @@ endpoint controls which clients receive decryption keys.
    should read `private-encrypted-chat`. Enable encryption in the client:
 
    ```js
-   import { Realtime } from '@hubfly/realtime';
+   import { Realtime } from '@aqs/realtime';
 
    const realtime = new Realtime({
-     url: 'https://your-server.rt.hubfly.app',
+     url: 'https://your-server.rt.aqs.cloud',
      key: 'your-app-key',
      authEndpoint: '/api/realtime/auth',
      e2e: true,
@@ -45,7 +45,7 @@ endpoint controls which clients receive decryption keys.
 4. Publish from your backend after the client has subscribed:
 
    ```js
-   import { RealtimeServer } from '@hubfly/realtime/server';
+   import { RealtimeServer } from '@aqs/realtime/server';
 
    const realtime = RealtimeServer.fromEnv();
    await realtime.channel('private-encrypted-chat')
@@ -78,10 +78,10 @@ Put the new key first on every backend and retain the old key while old
 messages may still be read:
 
 ```dotenv
-HUBFLY_REALTIME_E2E_KEYS=k2:new-base64-key,k1:old-base64-key
+AQS_REALTIME_E2E_KEYS=k2:new-base64-key,k1:old-base64-key
 ```
 
-New messages use `k2`. The HubFly client refreshes authorization when it
+New messages use `k2`. The AQS client refreshes authorization when it
 encounters an unknown key; call `realtime.reauthorize()` to refresh immediately.
 Remove the old key after your retained history has expired. Pusher clients
 receive the current shared secret at their next authorization.
@@ -99,9 +99,9 @@ always reject plaintext.
 The service can still see channel names, users, connections, message sizes,
 and timing. It can drop or delay messages. Encryption does not protect against
 an attacker who controls your auth endpoint or master keys. If your backend
-runs on HubFly hosting, that hosting environment also holds your server keys.
+runs on AQS hosting, that hosting environment also holds your server keys.
 
 The client loads encryption helpers only when enabled. For environments
-without dynamic imports, pass `import * as e2e from '@hubfly/realtime/e2e'`
+without dynamic imports, pass `import * as e2e from '@aqs/realtime/e2e'`
 as `e2e: { module: e2e }`. React Native also needs a secure
 `crypto.getRandomValues` implementation, such as `react-native-get-random-values`.

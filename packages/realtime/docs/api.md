@@ -5,7 +5,7 @@
 ## Client
 
 ```ts
-import { Realtime } from '@hubfly/realtime';
+import { Realtime } from '@aqs/realtime';
 
 const realtime = new Realtime({ url, key });
 ```
@@ -20,7 +20,7 @@ const realtime = new Realtime({ url, key });
 | `authorizer`, `userAuthorizer` | Custom async authorization callbacks instead of endpoint URLs. |
 | `auth` | Extra `headers`, form `params`, and fetch `credentials` for auth requests. |
 | `e2e` | `true` or encryption options. Default: off. See [encryption](encryption.md). |
-| `transport` | `'auto'` (default), `'hubfly'`, or `'pusher'`. |
+| `transport` | `'auto'` (default), `'aqs'`, or `'pusher'`. |
 | `backoff` | Reconnect delays: `{ minMs: 1000, maxMs: 30000 }` by default. |
 | `connectTimeoutMs`, `pongTimeoutMs` | Connection/pong timeouts. Defaults: 10,000 / 30,000 ms. |
 | `activityTimeoutMs` | Idle time before pinging. Defaults to the server's activity timeout. |
@@ -39,7 +39,7 @@ const realtime = new Realtime({ url, key });
 | `on(event, handler)` / `off(event?, handler?)` | Handles direct/user messages and lifecycle events. |
 | `state` | `initialized`, `connecting`, `connected`, `reconnecting`, or `disconnected`. |
 | `id`, `socketId` | Current connection ID and underlying socket ID. E2E connection IDs contain a key: keep them private. |
-| `user`, `hubfly` | Current signed-in user; whether HubFly transport is active. |
+| `user`, `aqs` | Current signed-in user; whether AQS transport is active. |
 
 Channel `bind(event, handler)` / `unbind(event?, handler?)` are aliases of
 `on` / `off`. A channel also provides `name`, `subscribed`, `unsubscribe()`,
@@ -72,15 +72,15 @@ provides `count`, `me`, `get(id)`, and `each(callback)`.
 ## Server
 
 ```ts
-import { RealtimeServer } from '@hubfly/realtime/server';
+import { RealtimeServer } from '@aqs/realtime/server';
 
 const realtime = RealtimeServer.fromEnv();
 ```
 
-`fromEnv(env?, overrides?)` reads `HUBFLY_REALTIME_URL`, `_APP_ID`, `_KEY`,
+`fromEnv(env?, overrides?)` reads `AQS_REALTIME_URL`, `_APP_ID`, `_KEY`,
 `_SECRET`, and optional `_E2E_KEYS`. It falls back to `PUSHER_APP_ID`,
 `PUSHER_APP_KEY`, `PUSHER_APP_SECRET`, `PUSHER_HOST`, `PUSHER_PORT`, and
-`PUSHER_SCHEME` when the corresponding HubFly variables are absent.
+`PUSHER_SCHEME` when the corresponding AQS variables are absent.
 Workers should pass their `env` bindings explicitly.
 
 You can also construct `new RealtimeServer({ url, appId, key, secret })`.
@@ -141,7 +141,7 @@ body; do not parse it first.
 ```ts
 export async function POST(request: Request) {
   const { events } = await realtime.verifyWebhook(request);
-  // Deduplicate using request.headers.get('X-HubFly-Delivery-Id'),
+  // Deduplicate using request.headers.get('X-AQS-Delivery-Id'),
   // then process events in your application.
   console.log(events);
   return new Response(null, { status: 204 });
@@ -150,12 +150,12 @@ export async function POST(request: Request) {
 
 Delivery is at least once. The default signature tolerance is 300 seconds;
 requests more than 60 seconds in the future are rejected. Verification requires
-the HubFly signature and checks a Pusher signature when present.
+the AQS signature and checks a Pusher signature when present.
 
 ## Reconnection and recovery
 
-The default transport tries HubFly first and falls back to Pusher when
-unavailable. HubFly sessions resume within the configured detach TTL, preserving
+The default transport tries AQS first and falls back to Pusher when
+unavailable. AQS sessions resume within the configured detach TTL, preserving
 connection IDs and subscriptions and replaying buffered messages.
 
 If resume fails, the client obtains a new ID and resubscribes using channel
