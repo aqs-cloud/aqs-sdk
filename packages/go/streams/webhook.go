@@ -14,7 +14,7 @@ import (
 )
 
 // SignatureHeader is the header that carries a delivery's signature.
-const SignatureHeader = "HubFly-Signature"
+const SignatureHeader = "AQS-Signature"
 
 // DefaultWebhookTolerance is the largest |now − t| VerifyWebhook accepts by default.
 const DefaultWebhookTolerance = 5 * time.Minute
@@ -28,7 +28,7 @@ type WebhookError struct {
 	Reason string
 }
 
-func (e *WebhookError) Error() string { return "hubfly streams webhook: " + e.Reason }
+func (e *WebhookError) Error() string { return "aqs streams webhook: " + e.Reason }
 
 // WebhookOptions configure webhook verification.
 type WebhookOptions struct {
@@ -38,7 +38,7 @@ type WebhookOptions struct {
 	Now time.Time
 }
 
-// WebhookEvent is the body of a delivery (hubfly-stream docs/API.md "Webhook deliveries").
+// WebhookEvent is the body of a delivery (aqs-stream docs/API.md "Webhook deliveries").
 type WebhookEvent struct {
 	ID     string          `json:"id"`
 	Type   string          `json:"type"`
@@ -47,14 +47,14 @@ type WebhookEvent struct {
 	Data   json.RawMessage `json:"data,omitempty"`
 }
 
-// SignWebhook returns the HubFly-Signature value for body at time t. The node signs deliveries
+// SignWebhook returns the AQS-Signature value for body at time t. The node signs deliveries
 // itself; use it to test a receiver.
 func SignWebhook(secret string, body []byte, t time.Time) string {
 	ts := strconv.FormatInt(t.Unix(), 10)
 	return "t=" + ts + ",v1=" + hex.EncodeToString(webhookMAC(secret, ts, body))
 }
 
-// VerifyWebhook checks a HubFly-Signature header against the raw body: valid when any v1 value
+// VerifyWebhook checks a AQS-Signature header against the raw body: valid when any v1 value
 // matches (constant time) and the timestamp is within the tolerance. It returns nil or a
 // *WebhookError.
 func VerifyWebhook(secret string, body []byte, header string, opts WebhookOptions) error {
@@ -107,7 +107,7 @@ func VerifyWebhook(secret string, body []byte, header string, opts WebhookOption
 
 // WebhookHandler verifies each delivery, decodes it and calls fn. It answers 400 when the
 // signature or body is bad, 500 when fn fails (the node retries), and 204 otherwise. Deliveries
-// may repeat: use event.ID (also in HubFly-Event-Id) to ignore duplicates.
+// may repeat: use event.ID (also in AQS-Event-Id) to ignore duplicates.
 func WebhookHandler(secret string, opts WebhookOptions, fn func(r *http.Request, event WebhookEvent) error) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {

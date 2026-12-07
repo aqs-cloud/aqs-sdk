@@ -58,7 +58,7 @@ func TestWebhookHandler(t *testing.T) {
 		return nil
 	})
 	send := func(method, body, signature string) *httptest.ResponseRecorder {
-		r := httptest.NewRequest(method, "/hubfly/stream", strings.NewReader(body))
+		r := httptest.NewRequest(method, "/aqs/stream", strings.NewReader(body))
 		if signature != "" {
 			r.Header.Set(SignatureHeader, signature)
 		}
