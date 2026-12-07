@@ -14,5 +14,5 @@ export default defineConfig({
   target: 'es2020',
   // The client loads E2E code lazily from the package's own ./e2e entry (never bundled into
   // the core). tsconfig "paths" maps it to the source for tests and typechecking only.
-  external: ['@hubfly/realtime/e2e'],
+  external: ['@aqs/realtime/e2e'],
 });

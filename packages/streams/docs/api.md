@@ -2,7 +2,7 @@
 
 [Get started](../README.md)
 
-## `@hubfly/streams`
+## `@aqs/streams`
 
 ```ts
 const VERSION: string;
@@ -26,17 +26,17 @@ function playbackURLs(host: string, channel: string): PlaybackURLs;
 function withToken(url: string, token?: string): string; // adds ?token=
 ```
 
-`host` is the server host (`acme-tv.live.hubfly.app`), a verified custom
+`host` is the server host (`acme-tv.live.aqs.app`), a verified custom
 playback domain, or a full origin (`https://dev.localhost:18443`).
 
-## `@hubfly/streams/player`
+## `@aqs/streams/player`
 
-Importing the entry registers `<hubfly-player>` in browsers (and does nothing
+Importing the entry registers `<aqs-player>` in browsers (and does nothing
 in server renderers).
 
 ```ts
 function createPlayer(el: HTMLElement, options: PlayerOptions): Player;
-function defineHubflyPlayer(name?: string): void; // default 'hubfly-player'
+function defineAqsPlayer(name?: string): void; // default 'aqs-player'
 
 interface PlayerOptions {
   urls?: PlaybackURLs;   // or host + channel
@@ -70,7 +70,7 @@ The host element dispatches `statechange` (`CustomEvent<PlayerStateDetail>`)
 and carries `state` and `reason` attributes. The entry also re-exports
 `MediaError`, `playbackURLs`, `withToken` and the shared types.
 
-## `@hubfly/streams/publish`
+## `@aqs/streams/publish`
 
 ```ts
 function publish(options: PublishOptions): Promise<PublishHandle>;
@@ -103,7 +103,7 @@ type MediaErrorCode = 'unauthorized' | 'forbidden' | 'not_found' | 'conflict' | 
 | 409 | `conflict` | Another encoder is publishing on that role |
 | 503 | `unavailable` | The server is not accepting publishers |
 
-## `@hubfly/streams/server`
+## `@aqs/streams/server`
 
 ```ts
 function signPlaybackToken(
@@ -123,7 +123,7 @@ function signWebhook(secret: string, body: string, timestamp?: number): Promise<
 function verifyWebhook(
   secret: string,
   rawBody: string,
-  header: string | null | undefined,                 // HubFly-Signature
+  header: string | null | undefined,                 // AQS-Signature
   options?: { toleranceSeconds?: number; now?: number }, // default 300
 ): Promise<boolean>;
 

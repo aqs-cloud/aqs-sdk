@@ -5,7 +5,7 @@
       "bun"
     ],
     "paths": {
-      "@hubfly/realtime/e2e": [
+      "@aqs/realtime/e2e": [
         "./src/e2e/index.ts"
       ]
     }
