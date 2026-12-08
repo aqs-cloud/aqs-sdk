@@ -1,5 +1,5 @@
 /**
- * `@aqs/streams/player`: plays a AQS Managed Streams channel in the browser.
+ * `@aqs/streams/player`: plays an AQS Managed Streams channel in the browser.
  *
  * WebRTC (WHEP) first when the latency preference allows it; when WHEP is refused (session cap,
  * a source with B-frames, WebRTC disabled) or ICE fails, LL-HLS: native in Safari, otherwise
