@@ -194,7 +194,7 @@ export interface CreateManagedRealtimeAppResponse {
 export interface CreateManagedRealtimeBindingBody {
   appId: string;
   targetProjectId: string;
-  preset?: "aqs" | "laravel";
+  preset?: "aqs" | "laravel" | "hubfly";
   clientPrefix?: "none" | "NEXT_PUBLIC_" | "VITE_" | "PUBLIC_";
   keyId?: string;
 }
@@ -3389,7 +3389,7 @@ export interface ManagedRealtimeBinding {
   key: string | null;
   targetProjectId: string;
   targetProjectName: string;
-  preset: "aqs" | "laravel";
+  preset: "aqs" | "laravel" | "hubfly";
   clientPrefix: "none" | "NEXT_PUBLIC_" | "VITE_" | "PUBLIC_";
   envKeys: string[];
   createdAt: string;
