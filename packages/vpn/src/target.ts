@@ -1,5 +1,5 @@
 /**
- * The SDK's side of one target node, like aqs-vpn/internal/streams/client.go: a lazy HFPQ
+ * The SDK's side of one target node, like hubfly-vpn/internal/streams/client.go: a lazy HFPQ
  * exchange in stream mode (Init resent every 2 s, Reject 1 or 3 retried after 250 ms, 500 ms,
  * 1 s, 2 s, 15 s in all), one current session renewed before its hour is up while the old one
  * drains, and the open of streams on it.
