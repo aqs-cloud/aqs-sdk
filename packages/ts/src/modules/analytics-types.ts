@@ -374,7 +374,7 @@ export interface AnalyticsRoute {
   routeId: string;
   hostname: string;
   label: string;
-  source: "custom" | "box" | "aqs" | "load_balancer" | "box_gateway" | "load_balancer_custom";
+  source: "custom" | "box" | "hubfly" | "load_balancer" | "box_gateway" | "load_balancer_custom";
   siteId: string | null;
 }
 
@@ -435,7 +435,7 @@ export interface AnalyticsSite {
   retentionDays: number;
   identityMode: "cookieless" | "persistent";
   settings: AnalyticsSiteSettings;
-  source: "aqs_route" | "external";
+  source: "hubfly_route" | "external";
   route: AnalyticsSiteRoute | null;
   injectEnabled: boolean;
   injectExcludePaths: string[];
@@ -673,7 +673,7 @@ export type CreateProjectAnalyticsShareResponse = AnalyticsShare;
 /** Request object (first seen in createProjectAnalyticsSite body). */
 export interface CreateProjectAnalyticsSiteBody {
   name?: string;
-  source: "aqs_route" | "external";
+  source: "hubfly_route" | "external";
   domain?: string;
   domains?: string[];
   includeSubdomains?: boolean;
