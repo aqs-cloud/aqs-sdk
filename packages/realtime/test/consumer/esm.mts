@@ -3,7 +3,7 @@ import { Realtime, type MessageMeta, type RealtimeOptions } from '@aqs/realtime'
 import { RealtimeServer, type SendResult } from '@aqs/realtime/server';
 import { createClientE2E, deriveKey, parseKeyList, type V1Message } from '@aqs/realtime/e2e';
 
-const options: RealtimeOptions = { url: 'https://blue.rt.aqs.cloud', key: 'k', authEndpoint: '/auth', e2e: true };
+const options: RealtimeOptions = { url: 'https://blue.rt.rw1.aqscloud.online', key: 'k', authEndpoint: '/auth', e2e: true };
 const rt = new Realtime(options);
 rt.on('order.updated', (data: unknown, meta?: MessageMeta) => meta?.kind);
 rt.subscribe('presence-room').bind('pusher:member_added', (m: { id: string }) => m.id);
