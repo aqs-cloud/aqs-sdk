@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { MediaError, publish } from '../src/publish';
 import { FakePeerConnection, fakeFetch, flush, install } from './fakes';
 
-const URL_ = 'https://acme-tv.live.aqs.app/whip/sin_cam00001';
+const URL_ = 'https://acme-tv.live.example.com/whip/sin_cam00001';
 const KEY = 'sk_live_fixture_key';
 const CODECS = ['video/VP9', 'video/rtx', 'video/VP8', 'video/H264', 'audio/PCMU', 'audio/opus'].map((mimeType) => ({ mimeType }));
 const stream = {
