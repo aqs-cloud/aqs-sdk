@@ -1,11 +1,15 @@
-import type { AqsClient } from "../client.js";
+import { AqsApiError, type AqsClient } from "../client.js";
 import { ProjectMigrationsSubModule } from "./migrations.js";
 import type {
   ApiResponse,
   Project,
+  ProjectListPage,
+  ListProjectsQuery,
   CreateProjectParams,
   Container,
   CreateContainerParams,
+  ContainerEndpoint,
+  CreateContainerEndpointParams,
   Volume,
   CreateVolumeParams,
   EnvVar,
@@ -82,11 +86,24 @@ export class ContainersSubModule {
   public async create(
     params: CreateContainerParams,
   ): Promise<ApiResponse<Container>> {
+    const { projectId, image, environment, ...rest } = params;
+    const source = rest.source ?? (image ? { type: "docker" as const, dockerImage: image } : undefined);
+    if (!source) {
+      throw new AqsApiError("containers.create needs `image` or `source`", 400);
+    }
+    const environmentVariables =
+      rest.environmentVariables ??
+      environment?.map((v) => ({ key: v.key, value: v.value ?? "", isSecret: v.isSecret }));
     return this.client.request<Container>(
-      `/api/v1/projects/${params.projectId}/containers`,
+      `/api/v1/projects/${projectId}/containers/create`,
       {
         method: "POST",
-        body: params,
+        body: {
+          ...rest,
+          source,
+          resources: rest.resources ?? { cpu: 1, ram: 1024, storage: 4 },
+          ...(environmentVariables ? { environmentVariables } : {}),
+        },
       },
     );
   }
@@ -94,21 +111,59 @@ export class ContainersSubModule {
   public async delete(
     projectId: string,
     containerId: string,
-  ): Promise<ApiResponse<{ deleted: boolean }>> {
-    return this.client.request<{ deleted: boolean }>(
-      `/api/v1/projects/${projectId}/containers/${containerId}`,
+  ): Promise<ApiResponse<unknown>> {
+    return this.client.request<unknown>(
+      `/api/v1/projects/${projectId}/containers/${containerId}/remove`,
       {
         method: "DELETE",
       },
     );
   }
 
+  /** Start, stop or restart a container (`POST .../control`). */
+  public async control(
+    projectId: string,
+    containerId: string,
+    action: "start" | "stop" | "restart",
+  ): Promise<ApiResponse<unknown>> {
+    return this.client.request<unknown>(
+      `/api/v1/projects/${projectId}/containers/${containerId}/control`,
+      { method: "POST", body: { action } },
+    );
+  }
+
   public async restart(
     projectId: string,
     containerId: string,
-  ): Promise<ApiResponse<{ restarted: boolean }>> {
-    return this.client.request<{ restarted: boolean }>(
-      `/api/v1/projects/${projectId}/containers/${containerId}/restart`,
+  ): Promise<ApiResponse<unknown>> {
+    return this.control(projectId, containerId, "restart");
+  }
+
+  /**
+   * Publishes a container port. HTTP endpoints get a hostname under the
+   * region's suffix (on AQS Cloud `<subdomain>.cell.rw1.aqscloud.online`);
+   * TCP/UDP endpoints get a public port on the region's TCP host
+   * (`tcp.rw1.aqscloud.online`).
+   */
+  public async createEndpoint(
+    projectId: string,
+    containerId: string,
+    params: CreateContainerEndpointParams,
+  ): Promise<ApiResponse<ContainerEndpoint>> {
+    return this.client.request<ContainerEndpoint>(
+      `/api/v1/projects/${projectId}/containers/${containerId}/network/endpoints/create`,
+      { method: "POST", body: params },
+    );
+  }
+
+  /** Removes a published endpoint. */
+  public async removeEndpoint(
+    projectId: string,
+    containerId: string,
+    endpointId: string,
+  ): Promise<ApiResponse<unknown>> {
+    return this.client.request<unknown>(
+      `/api/v1/projects/${projectId}/containers/${containerId}/network/endpoints/${endpointId}/remove`,
       { method: "POST" },
     );
   }
@@ -802,7 +857,7 @@ export class ProjectTransfersSubModule {
 
   /**
    * Offers the project to an email address. The response is the same whether
-   * or not the address has a AQS account.
+   * or not the address has an AQS account.
    */
   public async create(
     projectId: string,
@@ -933,10 +988,12 @@ export class ProjectsModule {
   }
 
   /**
-   * List all projects for current account
+   * One page of the projects the caller can see (`{ items, page, pageSize, total, pageCount }`).
    */
-  public async list(): Promise<ApiResponse<Project[]>> {
-    return this.client.request<Project[]>("/api/v1/projects");
+  public async list(query: ListProjectsQuery = {}): Promise<ApiResponse<ProjectListPage>> {
+    return this.client.request<ProjectListPage>("/api/v1/projects", {
+      query: { ...query },
+    });
   }
 
   /**
@@ -952,9 +1009,15 @@ export class ProjectsModule {
   public async create(
     params: CreateProjectParams,
   ): Promise<ApiResponse<Project>> {
+    const { region, regionId, type, ...rest } = params;
+    const resolvedRegion = regionId ?? region;
     return this.client.request<Project>("/api/v1/projects/create", {
       method: "POST",
-      body: params,
+      body: {
+        ...rest,
+        type: type ?? "cell",
+        ...(resolvedRegion ? { regionId: resolvedRegion } : {}),
+      },
     });
   }
 
