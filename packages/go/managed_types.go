@@ -349,7 +349,7 @@ type CreateManagedRealtimeAppResponse struct {
 type CreateManagedRealtimeBindingBody struct {
 	AppID           string `json:"appId"`
 	TargetProjectID string `json:"targetProjectId"`
-	Preset          string `json:"preset,omitempty"`       // One of "aqs", "laravel".
+	Preset          string `json:"preset,omitempty"`       // One of "aqs", "laravel", "hubfly".
 	ClientPrefix    string `json:"clientPrefix,omitempty"` // One of "none", "NEXT_PUBLIC_", "VITE_", "PUBLIC_".
 	KeyID           string `json:"keyId,omitempty"`
 }
@@ -4633,7 +4633,7 @@ type ManagedRealtimeBinding struct {
 	Key               *string  `json:"key"`
 	TargetProjectID   string   `json:"targetProjectId"`
 	TargetProjectName string   `json:"targetProjectName"`
-	Preset            string   `json:"preset"`       // One of "aqs", "laravel".
+	Preset            string   `json:"preset"`       // One of "aqs", "laravel", "hubfly".
 	ClientPrefix      string   `json:"clientPrefix"` // One of "none", "NEXT_PUBLIC_", "VITE_", "PUBLIC_".
 	EnvKeys           []string `json:"envKeys"`
 	CreatedAt         string   `json:"createdAt"`
