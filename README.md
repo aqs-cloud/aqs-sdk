@@ -1,21 +1,87 @@
-# AQS Multi-Language SDK (`aqs-sdk`)
+# AQS Cloud SDK (`aqs-sdk`)
 
-Official client SDK monorepo for the **AQS Cloud Platform API** (`https://api.aqscloud.online`). Programmatically manage containers, workloads, GPU instances, custom domains, organizations, billing, and automated deployments.
+Official client SDK monorepo for the **AQS Cloud API** (`https://api.aqscloud.online`). Manage
+projects, cells (containers), managed databases, managed realtime servers, domains, organizations,
+sub-accounts and billing from TypeScript or Go.
+
+---
+
+## What works on AQS Cloud today
+
+The SDK covers the whole Dashboard API. The region is Kigali (`kgl-1`); this is what it serves:
+
+| Product | On AQS today | In the SDK |
+| :--- | :--- | :--- |
+| Cells (containers) | Yes | `client.projects.containers` / `client.Projects` |
+| Managed Databases | Yes | `client.managed` / `client.Managed` |
+| Managed Realtime | Yes (`<name>.rt.rw1.aqscloud.online`) | `client.managed.realtime`, `@aqs/realtime`, Go `.../packages/go/realtime` |
+| Storage (S3) | Yes: `https://s3.aqscloud.online`, media `https://media.aqscloud.online` | Not in this SDK; use any S3 client |
+| Box (VMs) | Yes, from the Dashboard | Not in this SDK |
+| Web Analytics | Not yet | `client.analytics`, `@aqs/analytics` |
+| Streams | Not yet | `client.managed.streams`, `@aqs/streams`, Go `.../packages/go/streams` |
+| GPU | Not yet | `client.gpu` |
+| Mail (mailboxes) | Not yet | `client.mail`, `MailboxClient`, Go `mailbox` |
+| VPN | Not yet | `@aqs/vpn` |
+
+Calls for a product marked "Not yet" fail on AQS until it is switched on there.
 
 ---
 
 ## Packages
 
-| Language | Directory | Module / Package Name | Status |
+| Language | Directory | Package / module | Status |
 | :--- | :--- | :--- | :--- |
-| **TypeScript / Node.js** | [`packages/ts`](packages/ts) | `@aqs/sdk` | Production Ready |
-| **Go** | [`packages/go`](packages/go) | `github.com/aqs-cloud/aqs-sdk/go` | Production Ready |
+| **TypeScript / Node.js**: API client | [`packages/ts`](packages/ts) | `@aqs/sdk` | Production Ready |
+| **Go**: API client | [`packages/go`](packages/go) | `github.com/aqs-cloud/aqs-sdk/packages/go` (package `aqs`) | Production Ready |
 | **AQS Realtime (TypeScript)**: client, server, E2E | [`packages/realtime`](packages/realtime) | `@aqs/realtime` (`/server`, `/e2e`) | Preview |
-| **AQS Realtime (Go)**: server | [`packages/go/realtime`](packages/go/realtime) | `github.com/aqs-cloud/aqs-sdk/go/realtime` (nested module) | Preview |
-| **AQS Web Analytics**: browser tracker and events API | [`packages/analytics`](packages/analytics) | `@aqs/analytics` | Preview |
-| **AQS Streams (TypeScript)**: player, WHIP publishing, tokens, webhooks | [`packages/streams`](packages/streams) | `@aqs/streams` (`/player`, `/publish`, `/server`) | Preview |
-| **AQS Streams (Go)**: playback tokens, webhooks | [`packages/go/streams`](packages/go/streams) | `github.com/aqs-cloud/aqs-sdk/go/streams` (nested module) | Preview |
-| **AQS space VPN**: post-quantum encrypted `fetch` and sockets to VPN nodes from serverless and edge code | [`packages/vpn`](packages/vpn) | `@aqs/vpn` (`/node`) | Preview |
+| **AQS Realtime (Go)**: server | [`packages/go/realtime`](packages/go/realtime) | `github.com/aqs-cloud/aqs-sdk/packages/go/realtime` (nested module) | Preview |
+| **AQS Web Analytics**: browser tracker and events API | [`packages/analytics`](packages/analytics) | `@aqs/analytics` | Preview, not on AQS yet |
+| **AQS Streams (TypeScript)**: player, WHIP publishing, tokens, webhooks | [`packages/streams`](packages/streams) | `@aqs/streams` (`/player`, `/publish`, `/server`) | Preview, not on AQS yet |
+| **AQS Streams (Go)**: playback tokens, webhooks | [`packages/go/streams`](packages/go/streams) | `github.com/aqs-cloud/aqs-sdk/packages/go/streams` (nested module) | Preview, not on AQS yet |
+| **AQS Cloud VPN**: encrypted `fetch` and sockets to VPN nodes from serverless and edge code | [`packages/vpn`](packages/vpn) | `@aqs/vpn` (`/node`) | Preview, not on AQS yet |
+
+The Go modules live under `packages/go` in this repository, so their import paths include
+`packages/`. The nested modules are versioned with their own tags (`packages/go/vX.Y.Z`,
+`packages/go/realtime/vX.Y.Z`, `packages/go/streams/vX.Y.Z`).
+
+---
+
+## Configuration
+
+| Environment variable | Used by | Meaning |
+| :--- | :--- | :--- |
+| `AQS_TOKEN` | `@aqs/sdk`, Go client | API token when none is passed in code |
+| `AQS_API_URL` | `@aqs/sdk`, Go client | API base URL (default `https://api.aqscloud.online`) |
+| `AQS_REALTIME_URL`, `AQS_REALTIME_APP_ID`, `AQS_REALTIME_KEY`, `AQS_REALTIME_SECRET` | `RealtimeServer.fromEnv()`, Go realtime | Your realtime server and app credentials |
+| `AQS_REALTIME_E2E_KEYS` | realtime E2E | End-to-end encryption master keys |
+| `AQS_ANALYTICS_HOST`, `AQS_ANALYTICS_INGEST_KEY` | `@aqs/analytics/server` | Analytics collector and ingest key |
+| `AQS_STREAM_URL`, `AQS_STREAM_PLAYBACK_KEY_ID`, `AQS_STREAM_PLAYBACK_KEY_SECRET`, `AQS_STREAM_WEBHOOK_SECRET` | `@aqs/streams`, Go streams | Streams (not on AQS yet) |
+| `AQS_VPN_KEY`, `AQS_VPN_HUB` | `@aqs/vpn` | VPN SDK key (not on AQS yet) |
+| `AQS_MAILBOX_KEY` | `MailboxClient` | Mailbox API key (not on AQS yet) |
+
+Keep tokens and secrets in your environment or secret store, never in source.
+
+### AQS wire names
+
+The SDK sends the AQS names. AQS Cloud's API proxy passes `X-AQS-*` request headers and drops
+every `X-Hubfly-*` one, so only the AQS names work against `https://api.aqscloud.online`.
+
+| What | AQS Cloud |
+| :--- | :--- |
+| API request headers | `X-AQS-Subaccount`, `X-AQS-Access-Key`, `X-AQS-Key-Id`, `X-AQS-Token` |
+| Dashboard webhook headers | `X-AQS-Event-Id`, `X-AQS-Timestamp`, `X-AQS-Event`, `X-AQS-Signature`; User-Agent `AQS-Cloud-Webhooks/1.0` |
+| Realtime webhook headers | `X-Pusher-Key`, `X-Pusher-Signature`, `X-AQS-Signature` (`t=<unix s>,v1=<hex>`), `X-AQS-Delivery-Id` (dedupe on it); User-Agent `aqs-realtime-webhooks/1` |
+| Realtime paths | `/aqs/v1/…`, REST `/apps/{app_id}/aqs/v1/…` |
+| Realtime protocol events | `aqs:hello`, `aqs:ack`, `aqs:reconnect`, `aqs:resumed`; `"aqs"` member in frames; `protocol: "aqs"` |
+| Realtime E2E events | `aqs.e2e`, `client-aqs.e2e` |
+| Realtime client query | `client=aqs-js` |
+| Realtime webhook events | `aqs.connection_opened`, `aqs.connection_closed`, `aqs.user_online`, `aqs.user_offline`, `aqs.message_delivered`, `aqs.test` |
+| Analytics browser global, first-party path | `window.aqs`, `/.aqs/a` |
+| Edge response headers | `X-AQS-Cache`, `X-AQS-Edge`, `X-AQS-Request-Id` |
+
+Some API values keep their original spelling because the AQS engine uses them on the wire: the
+domain type `hubfly`, the analytics source `hubfly_route`, and the realtime binding preset, which
+accepts `aqs` and `hubfly`.
 
 ---
 
@@ -32,7 +98,7 @@ bun add @aqs/sdk
 import { AqsClient } from '@aqs/sdk';
 
 const client = new AqsClient({
-  token: 'YOUR_API_TOKEN', // or set process.env.AQS_TOKEN
+  token: process.env.AQS_TOKEN, // the default when omitted
 });
 
 // List projects
@@ -49,7 +115,7 @@ const container = await client.projects.containers.create({
 
 ### Go
 ```bash
-go get github.com/aqs-cloud/aqs-sdk/go
+go get github.com/aqs-cloud/aqs-sdk/packages/go
 ```
 
 ```go
@@ -59,12 +125,13 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
-	"github.com/aqs-cloud/aqs-sdk/go"
+	aqs "github.com/aqs-cloud/aqs-sdk/packages/go"
 )
 
 func main() {
-	client := aqs.NewClient(aqs.WithToken("YOUR_API_TOKEN"))
+	client := aqs.NewClient(aqs.WithToken(os.Getenv("AQS_TOKEN")))
 
 	ctx := context.Background()
 	projects, err := client.Projects.List(ctx)
@@ -80,8 +147,9 @@ func main() {
 
 ### AQS Realtime
 Managed, Pusher-compatible WebSockets with resume, recovery, direct messages and end-to-end
-encryption. See [`packages/realtime`](packages/realtime/README.md) (browser, Next.js, Node/Bun/Workers,
-Laravel Echo, E2E) and [`packages/go/realtime`](packages/go/realtime/README.md).
+encryption. Your server's address is shown in the Dashboard (`<name>.rt.rw1.aqscloud.online`). See
+[`packages/realtime`](packages/realtime/README.md) (browser, Next.js, Node/Bun/Workers, Laravel Echo,
+E2E) and [`packages/go/realtime`](packages/go/realtime/README.md).
 
 ```typescript
 import { Realtime } from '@aqs/realtime';                // browser
@@ -94,45 +162,14 @@ rt.subscribe('private-orders').bind('order.created', (order) => render(order));
 await RealtimeServer.fromEnv().channel('private-orders').publish('order.created', { id: 42 });
 ```
 
-### AQS Streams
-Live video and audio: a player that picks WebRTC, LL-HLS or HLS, browser publishing over WHIP, and
-playback tokens and webhook verification for your backend. See [`packages/streams`](packages/streams/README.md)
-and [`packages/go/streams`](packages/go/streams/README.md).
-
-```html
-<script type="module">import '@aqs/streams/player';</script>
-<aqs-player host="acme-tv.live.aqs.app" channel="sch_main0001" autoplay muted></aqs-player>
-```
-
-```typescript
-import { signPlaybackToken } from '@aqs/streams/server';   // your backend
-const token = await signPlaybackToken({ id: keyId, secret: keySecret }, { ch: 'sch_main0001' }, { ttlSeconds: 3600 });
-```
-
-Stream servers, inputs, channels, destinations, schedules and keys are managed through
-`aqs.managed.streams` (TypeScript) and `client.Managed.Streams` (Go).
-
-### AQS space VPN
-End-to-end encrypted, post-quantum streams from serverless and edge code (Vercel, Cloudflare Workers,
-Deno, Bun, Node) to services behind the nodes of a VPN network, through the hub's relay. No WireGuard
-inside: the SDK joins as an SDK node and reaches only what a link allows. See
-[`packages/vpn`](packages/vpn/README.md).
-
-```typescript
-import { connect } from '@aqs/vpn';
-const vpn = await connect({ key: process.env.AQS_VPN_KEY });
-const res = await vpn.fetch('http://billing-api:8080/invoices');
-```
-
 ### Managed Services (Databases + Realtime) through the Dashboard API
-`@aqs/sdk` (`aqs.managed`) and the Go SDK (`client.Managed`) manage databases and realtime
+`@aqs/sdk` (`client.managed`) and the Go SDK (`client.Managed`) manage databases and realtime
 servers: lifecycle, operations, metrics, network, alerts, the database-specific endpoints, and every
 realtime endpoint (apps, keys, webhooks, publish/send, channels, connections, history, insights, usage,
-inspector, bindings). See [`packages/ts`](packages/ts/README.md#5-managed-services-databases-and-realtime-servers)
-and [`packages/go`](packages/go/README.md#4-managed-services-databases-and-realtime-servers).
+inspector, bindings). See [`packages/ts`](packages/ts/README.md) and [`packages/go`](packages/go/README.md).
 
 ```typescript
-const { data } = await aqs.managed.realtime.send(projectId, instanceId, appId, {
+const { data } = await client.managed.realtime.send(projectId, instanceId, appId, {
   event: 'ping', data: { hello: 'world' }, userId: 'user_1',
 });
 console.log(data.counts); // { delivered, buffered, queued, offline }
@@ -143,65 +180,37 @@ Their request and response types are generated from the Dashboard's `openapi.jso
 `packages/go/managed_types.go`; do not edit them by hand). The same script generates the Web Analytics
 types (`analytics-types.ts`, `analytics_types.go`).
 
-### Web Analytics through the Dashboard API
-`@aqs/sdk` (`aqs.analytics`) and the Go SDK (`client.Analytics`) manage Web Analytics: sites
-(external websites or domains served on AQS), install snippets, reports (aggregate, timeseries,
-breakdown, realtime, goals, funnels, journeys, Web Vitals, errors, props), exports, usage and the event
-cap, goals, funnels, segments, shared dashboard links and ingest keys. Browsers send events with the
-[`@aqs/analytics`](packages/analytics) tracker. See
-[`packages/ts`](packages/ts/README.md#7-web-analytics) and
-[`packages/go`](packages/go/README.md#6-web-analytics).
+### Not on AQS yet
+The SDK already has these; they work once AQS Cloud switches the product on:
 
-```typescript
-const { data } = await aqs.analytics.sites.query(projectId, siteId, {
-  type: 'breakdown', dim: 'page', range: { period: '30d' }, metrics: ['visitors', 'pageviews'],
-});
-for (const row of data.results) console.log(row.value, row.values.visitors);
-```
-
-### Mailboxes (AQS Mail)
-`aqs.mail` / `client.Mail` administer mailboxes, people, sender identities, branding, storage and
-Mailbox API keys through the Dashboard API. `MailboxClient` (TypeScript) and the
-[`mailbox`](packages/go/mailbox) Go package read and send mail on the Mail node
-(`https://mail.hubmail.space/client/v1`) with a Mailbox API key (`hfmb_…`). See
-[`packages/ts`](packages/ts/README.md#6-mailboxes-aqs-mail) and
-[`packages/go`](packages/go/README.md#5-mailboxes-aqs-mail).
-
-```typescript
-const mailbox = new MailboxClient({ apiKey: process.env.AQS_MAILBOX_KEY! });
-for await (const thread of mailbox.threads.iterate({ unread: true })) console.log(thread.subject);
-```
+- **Web Analytics**: `client.analytics` / `client.Analytics` (sites, reports, goals, funnels,
+  exports) and the [`@aqs/analytics`](packages/analytics) browser tracker.
+- **Streams**: [`@aqs/streams`](packages/streams) (player, WHIP publishing, playback tokens,
+  webhooks), [`packages/go/streams`](packages/go/streams), and `client.managed.streams`.
+- **VPN**: [`@aqs/vpn`](packages/vpn), encrypted `fetch` and sockets from serverless and edge code
+  to services behind VPN nodes.
+- **GPU** (`client.gpu`) and **Mail** (`client.mail`, `MailboxClient`, Go `mailbox`).
 
 ---
 
 ## Monorepo Commands
 
 ```bash
-# Build both TypeScript and Go SDKs
-make build
+make help            # every target
+make install         # bun install (workspaces)
+make build           # build every package: ts, go, realtime, go-realtime, analytics, streams, go-streams, vpn
+make test            # test every package
+make build-ts        # one package: build-<pkg> / test-<pkg>
 
-# Run tests across all SDKs
-make test
-
-# Build TypeScript SDK only
-make build-ts
-
-# Build Go SDK only
-make build-go
-
-# AQS Realtime: build/test @aqs/realtime, test the Go realtime module
-make build-realtime test-realtime test-go-realtime
-
-# Managed Services and Web Analytics: regenerate types from ../aqscloud-dashboard/openapi.json
-# (or OPENAPI_PATH), then check that every operation has a TS and Go method and the types are in sync.
-# A spec without analytics routes leaves the analytics types as they are.
-make generate-managed
-make verify-spec-managed
-make verify-spec-analytics
+# Check the SDK against the Dashboard's ../aqscloud-dashboard/openapi.json (OPENAPI_PATH overrides):
+make verify-spec            # coverage report for all operations
+make verify-spec-managed    # strict: every managed operation covered, generated types in sync
+make verify-spec-analytics  # strict: every Web Analytics operation covered, generated types in sync
+make generate-managed       # regenerate the managed + analytics types (TS + Go) from the spec
 ```
 
 ---
 
 ## License
 
-Internal & Proprietary to AQS Cloud Platform.
+Internal & Proprietary to AQS Cloud.
