@@ -43,7 +43,7 @@ describe('inject', () => {
 
   test('external host, src override and an existing tag', async () => {
     const { inject, scriptUrl } = await import('../src/index');
-    expect(scriptUrl({ site: SITE, host: 'https://hfa.eu-north.aqs.app/' })).toBe(`https://hfa.eu-north.aqs.app/s/${SITE}.js`);
+    expect(scriptUrl({ site: SITE, host: 'https://hfa.rw1.aqscloud.online/' })).toBe(`https://hfa.rw1.aqscloud.online/s/${SITE}.js`);
     expect(scriptUrl({ site: '', src: '/js/a.js' })).toBe('/js/a.js');
     expect(() => scriptUrl({ site: 'hfa_WRONG' })).toThrow(TypeError);
 
@@ -113,8 +113,8 @@ describe('framework entries', () => {
     for (const entry of ['../src/react', '../src/next']) {
       g.document = fakeDocument();
       const { Analytics, track } = await import(entry);
-      expect(Analytics({ site: SITE, host: 'https://hfa.eu-north.aqs.app' })).toBeNull();
-      expect(g.document.appended[0].src).toBe(`https://hfa.eu-north.aqs.app/s/${SITE}.js`);
+      expect(Analytics({ site: SITE, host: 'https://hfa.rw1.aqscloud.online' })).toBeNull();
+      expect(g.document.appended[0].src).toBe(`https://hfa.rw1.aqscloud.online/s/${SITE}.js`);
       expect(typeof track).toBe('function');
     }
   });
