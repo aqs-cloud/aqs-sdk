@@ -6,7 +6,7 @@ package aqs
 // Every request and response type comes from analytics_types.go, which
 // scripts/generate-managed.ts generates from the Dashboard's openapi.json.
 // Reading sites, reports, exports and usage needs project:read; every change
-// needs project:edit, and sites on AQS domains (Source "aqs_route") also
+// needs project:edit, and sites on AQS domains (Source "hubfly_route") also
 // need network:manage. The monthly event cap needs billing:manage. Browsers
 // send events with the @aqs/analytics tracker, not this package.
 
@@ -104,7 +104,7 @@ func (s *AnalyticsService) Usage(ctx context.Context, projectID string) (*Respon
 }
 
 // Routes lists the domains the project serves through AQS that a
-// aqs_route site can track (project:read).
+// hubfly_route site can track (project:read).
 func (s *AnalyticsService) Routes(ctx context.Context, projectID string) (*Response[ListProjectAnalyticsRoutesResponse], error) {
 	return listProjectAnalyticsRoutes(ctx, s.client, projectID)
 }
@@ -130,7 +130,7 @@ func (s *AnalyticsSitesService) List(ctx context.Context, projectID string) ([]A
 
 // Create creates a site (project:edit). Source "external" tracks any website
 // whose Domain/Domains are verified custom domains of the caller;
-// "aqs_route" tracks a domain the project serves (RouteType and RouteID
+// "hubfly_route" tracks a domain the project serves (RouteType and RouteID
 // from Routes, needs network:manage) and can inject the script. The response
 // carries Install.Snippet.
 func (s *AnalyticsSitesService) Create(ctx context.Context, projectID string, body CreateProjectAnalyticsSiteBody) (*Response[CreateProjectAnalyticsSiteResponse], error) {
