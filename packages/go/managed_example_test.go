@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/aqs-cloud/aqs-sdk/go"
+	"github.com/aqs-cloud/aqs-sdk/packages/go"
 )
 
 // Creates a realtime server, waits for it, then publishes and sends events.
@@ -60,7 +60,7 @@ func ExampleManagedRealtimeService() {
 
 // Creates a 100 Mbps stream server with a first input, then mints a test
 // playback token for one channel. Production tokens are signed on your own
-// server with github.com/aqs-cloud/aqs-sdk/go/streams.
+// server with github.com/aqs-cloud/aqs-sdk/packages/go/streams.
 func ExampleManagedStreamsService() {
 	client := aqs.NewClient() // AQS_TOKEN
 	ctx := context.Background()
