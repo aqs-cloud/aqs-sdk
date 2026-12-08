@@ -1,4 +1,4 @@
-# AQS Realtime Go server SDK (`github.com/aqs-cloud/aqs-sdk/go/realtime`)
+# AQS Realtime Go server SDK (`github.com/aqs-cloud/aqs-sdk/packages/go/realtime`)
 
 The server side of **AQS Realtime**, AQS's managed WebSocket service (Pusher Channels
 protocol 7 plus the AQS v1 extensions, with built-in end-to-end encryption). It signs the
@@ -9,7 +9,7 @@ webhooks and encrypts payloads with your own keys. Browsers and apps connect wit
 This is a separate Go module (Go 1.25+, one dependency: `golang.org/x/crypto`).
 
 ```bash
-go get github.com/aqs-cloud/aqs-sdk/go/realtime
+go get github.com/aqs-cloud/aqs-sdk/packages/go/realtime
 ```
 
 ## Quick start
@@ -22,7 +22,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/aqs-cloud/aqs-sdk/go/realtime"
+	"github.com/aqs-cloud/aqs-sdk/packages/go/realtime"
 )
 
 func main() {
