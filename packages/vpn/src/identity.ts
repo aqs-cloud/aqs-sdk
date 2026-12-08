@@ -20,7 +20,7 @@ import {
 } from './crypto';
 import { VpnError } from './errors';
 
-export const SIG_CONTEXT = 'aqs-vpn sig v1';
+export const SIG_CONTEXT = 'hubfly-vpn sig v1'; // wire protocol, defined by the VPN server: do not rebrand
 export const CLOCK_SKEW_MS = 60_000;
 export const TYP = {
   hubCert: 'hfvpn.hub_cert.v1',
@@ -199,7 +199,7 @@ export interface NetworkMap {
 
 // ---- root -------------------------------------------------------------------------------
 
-/** The root public key built into this package (aqs-vpn/internal/identity/root.json). */
+/** The root public key built into this package (hubfly-vpn/internal/identity/root.json). */
 export const EMBEDDED_ROOT: RootKey = {
   v: 1,
   kid: '7c51a13da3bad61a',
