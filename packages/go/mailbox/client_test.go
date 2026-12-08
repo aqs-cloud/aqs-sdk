@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aqs-cloud/aqs-sdk/go/mailbox"
+	"github.com/aqs-cloud/aqs-sdk/packages/go/mailbox"
 )
 
 type recorded struct {
