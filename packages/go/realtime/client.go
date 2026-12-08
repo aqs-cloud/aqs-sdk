@@ -25,7 +25,7 @@ import (
 // Version of this package.
 const Version = "0.1.0"
 
-// Client talks to one app of a AQS Realtime instance: Pusher-signed REST, the AQS
+// Client talks to one app of an AQS Realtime instance: Pusher-signed REST, the AQS
 // endpoints, channel/user authorization, webhooks and end-to-end encryption. Set URL, AppID,
 // Key and Secret (or use FromEnv). A Client is safe for concurrent use; do not copy it after
 // first use.
