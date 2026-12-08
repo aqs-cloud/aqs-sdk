@@ -1,6 +1,6 @@
 /**
  * @aqs/vpn: end-to-end encrypted, post-quantum streams from serverless and edge code to the
- * nodes of a AQS space VPN network, through the hub's relay WebSocket. No WireGuard: the SDK
+ * nodes of an AQS Cloud VPN network, through the hub's relay WebSocket. No WireGuard: the SDK
  * joins as a node of kind `sdk`, runs HFPQ in stream mode with each target node's agent and
  * sends multiplexed sealed streams; the relay sees node ids and ciphertext only.
  *
@@ -591,7 +591,7 @@ class Client implements Vpn {
 
 async function locate(key: string, f: FetchLike, signal?: AbortSignal): Promise<string> {
   const m = KEY_RE.exec(key);
-  if (!m) throw new VpnError('enroll_refused', 'not a AQS space VPN key (hfvk_…)', 'key_invalid');
+  if (!m) throw new VpnError('enroll_refused', 'not an AQS Cloud VPN key (hfvk_…)', 'key_invalid');
   const res = await f(`${DEFAULT_LOCATOR}/v1/locate?lookup=${m[1]}`, { signal });
   if (!res.ok) throw new VpnError('hub', `the locator could not find the hub of this key (${res.status}); set AQS_VPN_HUB`, String(res.status));
   const { hub_url } = (await res.json()) as { hub_url?: string };
