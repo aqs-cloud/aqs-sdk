@@ -4,6 +4,14 @@ Cookieless, privacy-friendly web analytics for sites on AQS or anywhere else.
 Pageviews, custom events, engagement, Web Vitals and JS errors, without cookies
 or a consent banner.
 
+> **Not available on AQS Cloud yet.** Web Analytics is not switched on in any
+> AQS region (Kigali, `rw1`, included): the Dashboard has no Analytics tab,
+> there is no collector at `hfa.rw1.aqscloud.online`, and `/.aqs/a/*` on a
+> domain hosted on AQS answers 404. Nothing this package sends is recorded
+> until it is. The package is kept ready for that day: the wire names below
+> (`window.aqs`, `/.aqs/a`, `AQS_ANALYTICS_*`, `POST /api/v1/events` with a
+> `Bearer hfak_…` key) are the ones AQS will serve.
+
 ```sh
 npm install @aqs/analytics
 ```
@@ -19,12 +27,12 @@ In the [AQS Dashboard](https://dashboard.aqscloud.online), open a project's
 **Analytics** tab (or create an **Analytics** project for a site hosted
 elsewhere) and add a site. Copy its site ID (`hfa_…`). Sites hosted elsewhere
 also need their region's collector host, shown next to the site ID:
-`https://hfa.<region>.aqs.app`.
+`https://hfa.<region>.aqscloud.online`.
 
 ### Script tag
 
 ```html
-<script defer src="https://hfa.<region>.aqs.app/s/hfa_xxxxxxxxxxxxxxxx.js"></script>
+<script defer src="https://hfa.<region>.aqscloud.online/s/hfa_xxxxxxxxxxxxxxxx.js"></script>
 ```
 
 On a domain hosted on AQS, use the first-party path instead:
@@ -43,7 +51,7 @@ are queued and sent once the script runs:
 ```js
 import { inject, track } from '@aqs/analytics';
 
-inject({ site: 'hfa_xxxxxxxxxxxxxxxx', host: 'https://hfa.<region>.aqs.app' });
+inject({ site: 'hfa_xxxxxxxxxxxxxxxx', host: 'https://hfa.<region>.aqscloud.online' });
 
 track('Signup', { props: { plan: 'pro' } });
 ```
@@ -66,7 +74,7 @@ export function App() {
   return (
     <>
       <Routes />
-      <Analytics site="hfa_xxxxxxxxxxxxxxxx" host="https://hfa.<region>.aqs.app" />
+      <Analytics site="hfa_xxxxxxxxxxxxxxxx" host="https://hfa.<region>.aqscloud.online" />
     </>
   );
 }
@@ -86,7 +94,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         {children}
-        <Analytics site="hfa_xxxxxxxxxxxxxxxx" host="https://hfa.<region>.aqs.app" />
+        <Analytics site="hfa_xxxxxxxxxxxxxxxx" host="https://hfa.<region>.aqscloud.online" />
       </body>
     </html>
   );
@@ -99,7 +107,7 @@ export default function RootLayout({ children }) {
 import { createApp } from 'vue';
 import { analytics } from '@aqs/analytics/vue';
 
-createApp(App).use(analytics({ site: 'hfa_xxxxxxxxxxxxxxxx', host: 'https://hfa.<region>.aqs.app' })).mount('#app');
+createApp(App).use(analytics({ site: 'hfa_xxxxxxxxxxxxxxxx', host: 'https://hfa.<region>.aqscloud.online' })).mount('#app');
 ```
 
 In Nuxt, install it from a client-only plugin (`plugins/analytics.client.ts`).
@@ -111,7 +119,7 @@ In Nuxt, install it from a client-only plugin (`plugins/analytics.client.ts`).
 <script>
   import { injectAnalytics } from '@aqs/analytics/svelte';
 
-  injectAnalytics({ site: 'hfa_xxxxxxxxxxxxxxxx', host: 'https://hfa.<region>.aqs.app' });
+  injectAnalytics({ site: 'hfa_xxxxxxxxxxxxxxxx', host: 'https://hfa.<region>.aqscloud.online' });
 </script>
 
 <slot />
@@ -125,7 +133,7 @@ options:
 | Option | Default | |
 |---|---|---|
 | `site` | | Site ID, `hfa_…`. |
-| `host` | `/.aqs/a` | Where the script and events go. Sites hosted elsewhere use `https://hfa.<region>.aqs.app`. |
+| `host` | `/.aqs/a` | Where the script and events go. Sites hosted elsewhere use `https://hfa.<region>.aqscloud.online`. |
 | `src` | | Full script URL. Overrides `site` and `host`. |
 
 What the script tracks (outbound links, downloads, forms, 404s, Web Vitals,
@@ -197,7 +205,7 @@ import { AnalyticsServer } from '@aqs/analytics/server';
 
 const analytics = new AnalyticsServer({
   key: process.env.AQS_ANALYTICS_INGEST_KEY,
-  host: 'https://hfa.<region>.aqs.app',
+  host: 'https://hfa.<region>.aqscloud.online',
 });
 // or: AnalyticsServer.fromEnv() reads AQS_ANALYTICS_INGEST_KEY and AQS_ANALYTICS_HOST
 
