@@ -44,7 +44,7 @@ export interface AqsClientOptions {
    */
   token?: string;
   /**
-   * Base URL for AQS API. Defaults to "https://api.aqscloud.online"
+   * Base URL for AQS Cloud API. Defaults to the AQS_API_URL env variable, else "https://api.aqscloud.online"
    */
   baseUrl?: string;
   /**
@@ -127,22 +127,84 @@ export interface CreateTokenParams {
 // ==========================================
 // Projects & Containers Models
 // ==========================================
+/** A project as `GET /api/v1/projects/{projectId}` and `POST /api/v1/projects/create` return it. */
 export interface Project {
   id: string;
   name: string;
-  organizationId?: string;
-  region: string;
-  status: "active" | "suspended" | "deleted";
+  type?: "cell" | "box" | "storage" | "mail" | "managed" | "analytics";
+  organizationId?: string | null;
+  /** Region id (list items and create responses). */
+  regionId?: string;
+  /** Region details (`GET /api/v1/projects/{projectId}`). */
+  region?: {
+    id: string;
+    name: string;
+    location: string;
+    primaryProvider: string;
+    /** E.g. `cell.rw1.aqscloud.online`. */
+    publicDomainSuffix: string | null;
+  };
+  status: "provisioning" | "provisioning_failed" | "healthy" | "warning" | "stopped" | "hibernating" | (string & {});
   /** The global project (`gpj_…`) this hidden regional child belongs to; null for classic projects. */
   globalProjectId?: string | null;
   createdAt: string;
   updatedAt: string;
+  [key: string]: unknown;
 }
 
+/** One row of `GET /api/v1/projects`. */
+export interface ProjectListItem extends Project {
+  regionId: string;
+  regionName?: string;
+  regionLocation?: string;
+  ownership?: "organization" | "personal" | "shared";
+  containerCount?: number;
+  runningContainers?: number;
+  boxCount?: number;
+  managedInstanceCount?: number;
+  hourlyCost?: number | string;
+  monthlyCost?: number | string;
+}
+
+/** Response of `GET /api/v1/projects`: one page of projects. */
+export interface ProjectListPage {
+  items: ProjectListItem[];
+  summary?: Record<string, unknown>;
+  page: number;
+  pageSize: number;
+  total: number;
+  pageCount: number;
+}
+
+/** Query of `GET /api/v1/projects`. */
+export interface ListProjectsQuery {
+  page?: number;
+  pageSize?: number;
+  limit?: number;
+  query?: string;
+  filter?: string;
+  status?: string;
+  regionId?: string;
+  organizationId?: string;
+  groupId?: string;
+  sort?: string;
+}
+
+/** Body of `POST /api/v1/projects/create`. */
 export interface CreateProjectParams {
   name: string;
-  organizationId?: string;
+  /** Project type; defaults to `"cell"`. */
+  type?: "cell" | "box" | "storage" | "mail" | "managed" | "analytics";
+  /** Region id, e.g. `reg_kgl1` (Kigali). Required for cell, box and storage. */
+  regionId?: string;
+  /** @deprecated Use `regionId`. */
   region?: string;
+  /** For `type: "managed"`. */
+  managedService?: "database" | "realtime" | "stream";
+  organizationId?: string;
+  groupId?: string;
+  budget?: string;
+  envVars?: Array<{ key: string; value: string; isSecret?: boolean }>;
 }
 
 export interface PortMapping {
@@ -177,32 +239,93 @@ export interface ContainerRuntime {
   autoScaleMode?: string;
 }
 
+/** A container (Cell) as `GET /api/v1/projects/{projectId}/containers/{containerId}` returns it. */
 export interface Container {
   id: string;
   name: string;
   projectId: string;
   projectName?: string;
-  status: "RUNNING" | "STOPPED" | "BUILDING" | "CRASHED";
-  sourceType: string;
-  sourceImageDisplay: string;
-  actualImageDisplay?: string;
-  resources?: ContainerResources;
+  kind?: "service" | "job";
+  tier?: "shared" | "dedicated_sleepable" | "dedicated_24x7" | "auto_scaling" | "docker-os";
+  status: "pending" | "building" | "stopped" | "deleting" | "error" | "running" | "deploying" | "sleeping";
+  source?: { type: string; dockerImage?: string; [key: string]: unknown };
+  resources?: { cpu: number; ram: number; storage: number; [key: string]: unknown };
   runtime?: ContainerRuntime;
-  ports?: PortMapping[];
-  volumes?: VolumeMount[];
-  environment?: EnvVar[];
-  restartPolicy?: string;
+  networking?: Record<string, unknown>;
+  primaryNetworkAlias?: unknown;
+  region?: unknown;
+  volumeMounts?: Array<{ volumeId: string; mountPoint: string; readOnly?: boolean; [key: string]: unknown }>;
+  environmentVariables?: EnvVar[];
+  restartPolicy?: unknown;
+  labels?: Record<string, string>;
+  canControl?: boolean;
+  canUpdate?: boolean;
+  canDelete?: boolean;
   createdAt?: string;
+  updatedAt?: string;
 }
 
+/** Body of `POST .../containers/{containerId}/network/endpoints/create`. */
+export interface CreateContainerEndpointParams {
+  /** Container port to publish. */
+  port: number;
+  protocol?: "http" | "tcp" | "udp";
+  /** HTTP only: the label before the region suffix (default derived from the container name). */
+  subdomain?: string;
+  isWildcard?: boolean;
+  httpConfig?: {
+    ssl?: boolean;
+    forceSsl?: boolean;
+    templates?: Array<"security-headers" | "basic-caching">;
+    extraConfig?: string;
+    proxySetHeader?: Record<string, string>;
+    cloudflareEnabled?: boolean;
+  };
+}
+
+/** A published endpoint. */
+export interface ContainerEndpoint {
+  endpointId: string;
+  /** E.g. `web.cell.rw1.aqscloud.online`. */
+  hostname: string;
+  tunnelUrl: string | null;
+}
+
+/**
+ * Body of `POST /api/v1/projects/{projectId}/containers/create`. `image` and
+ * `environment` are shorthands for `source` and `environmentVariables`;
+ * `resources` defaults to 1 vCPU, 1024 MB RAM, 4 GB storage.
+ */
 export interface CreateContainerParams {
   projectId: string;
   name: string;
-  image: string;
-  ports?: PortMapping[];
+  /** Docker image, e.g. `nginx:alpine` (shorthand for `source`). */
+  image?: string;
+  source?: { type: "docker"; dockerImage: string; registryCredentialId?: string };
+  kind?: "service" | "job";
+  tier?: "shared" | "dedicated_sleepable" | "dedicated_24x7" | "auto_scaling" | "docker-os";
+  /** cpu in vCPU, ram in MB, storage in GB. */
+  resources?: { cpu: number; ram: number; storage: number };
+  runtime?: {
+    autoSleep?: boolean;
+    autoScale?: boolean;
+    is24x7?: boolean;
+    autoScaleMode?: "vertical" | "horizontal";
+    autoScaleMaxCpu?: number;
+    autoScaleMaxRam?: number;
+  };
+  ports?: Array<{ protocol: "http" | "tcp" | "udp"; container: number; publicPort?: number }>;
+  /** Shorthand for `environmentVariables`. */
   environment?: EnvVar[];
-  volumes?: VolumeMount[];
-  resources?: ContainerResources;
+  environmentVariables?: Array<{ key: string; value: string; isSecret?: boolean }>;
+  volumeMounts?: Array<{ volumeId: string; mountPoint: string; readOnly?: boolean }>;
+  process?: { command?: string[]; entrypoint?: string[]; workingDir?: string };
+  healthcheck?: { test: string[]; interval?: string; timeout?: string; startPeriod?: string; retries?: number };
+  restartPolicy?: { name: "always" | "no" | "unless-stopped" | "on-failure"; maximumRetryCount?: number };
+  security?: { dropCapabilities?: string[]; addCapabilities?: string[]; seccompProfile?: string; noNewPrivileges?: boolean };
+  labels?: Record<string, string>;
+  networkAliases?: string[];
+  networkAliasId?: string;
 }
 
 // ==========================================
