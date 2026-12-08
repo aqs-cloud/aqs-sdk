@@ -19,7 +19,7 @@ func (s *OrganizationsService) Get(ctx context.Context, orgID string) (*Response
 }
 
 func (s *OrganizationsService) Create(ctx context.Context, name string) (*Response[Organization], error) {
-	return Request[Organization](ctx, s.client, "POST", "/api/v1/organizations", map[string]string{
+	return Request[Organization](ctx, s.client, "POST", "/api/v1/organizations/create", map[string]string{
 		"name": name,
 	})
 }
