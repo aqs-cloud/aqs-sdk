@@ -729,10 +729,12 @@ describe.skipIf(!enabled)('live: users', () => {
     const PusherJS = mod.default?.default ?? mod.default ?? mod;
     const s = server();
     const u = new URL(URL_);
+    const tls = u.protocol === 'https:' || u.protocol === 'wss:';
     const pusher = new PusherJS(MAIN.key, {
       wsHost: u.hostname,
       wsPort: Number(u.port || 80),
-      forceTLS: false,
+      wssPort: Number(u.port || 443),
+      forceTLS: tls,
       enabledTransports: ['ws'],
       cluster: 'aqs',
       disableStats: true,
