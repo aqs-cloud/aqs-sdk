@@ -1,3 +1,3 @@
-module github.com/aqs-cloud/aqs-sdk/go/streams
+module github.com/aqs-cloud/aqs-sdk/packages/go/streams
 
 go 1.25.0
