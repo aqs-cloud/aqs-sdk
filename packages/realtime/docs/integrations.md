@@ -88,7 +88,7 @@ key, and secret with your AQS app's values.
 import Pusher from 'pusher-js';
 
 const pusher = new Pusher('your-app-key', {
-  wsHost: 'your-server.rt.aqs.cloud',
+  wsHost: 'your-server.rt.rw1.aqscloud.online',
   wssPort: 443,
   forceTLS: true,
   enabledTransports: ['ws', 'wss'],
@@ -104,7 +104,7 @@ BROADCAST_CONNECTION=pusher
 PUSHER_APP_ID=your-app-id
 PUSHER_APP_KEY=your-app-key
 PUSHER_APP_SECRET=your-app-secret
-PUSHER_HOST=your-server.rt.aqs.cloud
+PUSHER_HOST=your-server.rt.rw1.aqscloud.online
 PUSHER_PORT=443
 PUSHER_SCHEME=https
 ```
