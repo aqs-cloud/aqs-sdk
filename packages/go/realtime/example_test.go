@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/aqs-cloud/aqs-sdk/go/realtime"
+	"github.com/aqs-cloud/aqs-sdk/packages/go/realtime"
 )
 
 // The documented Pusher example: key 278d425bdf160c739803, secret 7ad3773142a6692b25b8.
 func ExampleClient_AuthorizeChannel() {
-	rt := &realtime.Client{URL: "https://blue-river.rt.aqs.cloud", AppID: "1", Key: "278d425bdf160c739803", Secret: "7ad3773142a6692b25b8"}
+	rt := &realtime.Client{URL: "https://blue-river.rt.rw1.aqscloud.online", AppID: "1", Key: "278d425bdf160c739803", Secret: "7ad3773142a6692b25b8"}
 	auth, err := rt.AuthorizeChannel("1234.1234", "private-foobar", nil)
 	if err != nil {
 		panic(err)
@@ -29,7 +29,7 @@ func ExampleParseConnectionID() {
 
 func ExampleFromEnvFunc() {
 	env := map[string]string{
-		"AQS_REALTIME_URL":    "https://blue-river.rt.aqs.cloud",
+		"AQS_REALTIME_URL":    "https://blue-river.rt.rw1.aqscloud.online",
 		"AQS_REALTIME_APP_ID": "1000001",
 		"AQS_REALTIME_KEY":    "k3n9x2m4q8w1e7r5t6y0",
 		"AQS_REALTIME_SECRET": "secret",
@@ -39,7 +39,7 @@ func ExampleFromEnvFunc() {
 		panic(err)
 	}
 	fmt.Println(rt.URL, rt.AppID)
-	// Output: https://blue-river.rt.aqs.cloud 1000001
+	// Output: https://blue-river.rt.rw1.aqscloud.online 1000001
 }
 
 func ExampleParseKeyList() {
