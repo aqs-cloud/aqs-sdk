@@ -551,8 +551,8 @@ func TestClientValidation(t *testing.T) {
 			t.Errorf("accepted %+v", c)
 		}
 	}
-	c := &Client{URL: "wss://a.rt.aqs.cloud/", AppID: "1", Key: "k", Secret: "s"}
-	if u, err := c.baseURL(); err != nil || u != "https://a.rt.aqs.cloud" {
+	c := &Client{URL: "wss://a.rt.rw1.aqscloud.online/", AppID: "1", Key: "k", Secret: "s"}
+	if u, err := c.baseURL(); err != nil || u != "https://a.rt.rw1.aqscloud.online" {
 		t.Errorf("baseURL %q %v", u, err)
 	}
 	if _, err := (&Client{URL: "https://x", AppID: "1", Key: "k", Secret: "s", EncryptionKeys: "k1:AAAA"}).AuthorizeChannel("1.2", "private-a", nil); err == nil {
