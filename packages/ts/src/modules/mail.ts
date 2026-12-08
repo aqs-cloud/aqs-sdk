@@ -2,7 +2,8 @@ import type { AqsClient } from '../client.js';
 import type { ApiResponse } from '../types.js';
 import type { MailboxRole } from './mailbox.js';
 
-// AQS Mail mailbox administration on the Dashboard API:
+// Mail mailbox administration on the Dashboard API (not available on AQS
+// Cloud: these calls return errors there):
 // /api/v1/projects/{projectId}/mail/… with the normal AQS API token.
 // Reading mail happens on the Mail node with a Mailbox API key; see
 // MailboxClient in ./mailbox.ts.
