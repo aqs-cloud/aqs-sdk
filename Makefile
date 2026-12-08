@@ -2,13 +2,13 @@
 
 help:
 	@echo "AQS SDK Monorepo - Available Targets:"
-	@echo "  make install     - Install node dependencies for TypeScript SDK"
-	@echo "  make build       - Build both TypeScript and Go SDKs"
-	@echo "  make test        - Test both TypeScript and Go SDKs"
-	@echo "  make build-ts    - Build TypeScript SDK"
-	@echo "  make test-ts     - Run TypeScript SDK tests"
-	@echo "  make build-go    - Build Go SDK"
-	@echo "  make test-go     - Run Go SDK tests"
+	@echo "  make install     - Install node dependencies for every workspace package (bun install at the root)"
+	@echo "  make build       - Build every package (ts, go, realtime, go-realtime, analytics, streams, go-streams, vpn)"
+	@echo "  make test        - Test every package"
+	@echo "  make build-ts    - Build @aqs/sdk (packages/ts)"
+	@echo "  make test-ts     - Test @aqs/sdk (bun test)"
+	@echo "  make build-go    - Build the Go module (packages/go)"
+	@echo "  make test-go     - Test the Go module (packages/go)"
 	@echo "  make build-realtime    - Build @aqs/realtime (packages/realtime)"
 	@echo "  make test-realtime     - Test @aqs/realtime (typecheck + bun test)"
 	@echo "  make build-go-realtime - Build the Go realtime module (packages/go/realtime)"
@@ -22,14 +22,14 @@ help:
 	@echo "  make build-vpn         - Build @aqs/vpn (packages/vpn)"
 	@echo "  make test-vpn          - Test @aqs/vpn (typecheck + vector sync check + bun test)"
 	@echo "  make vectors-vpn       - Copy aqs-vpn/testdata/vectors into packages/vpn/test/vectors"
-	@echo "  make verify-spec - Verify SDK alignment against aqscloud-dashboard openapi.json"
+	@echo "  make verify-spec - Coverage report against ../aqscloud-dashboard/openapi.json (OPENAPI_PATH overrides)"
 	@echo "  make generate-managed    - Regenerate the Managed Services and Web Analytics types (TS + Go) from openapi.json"
 	@echo "  make verify-spec-managed - Strict check: every managed operation covered, generated types in sync"
 	@echo "  make verify-spec-analytics - Strict check: every Web Analytics operation covered, generated types in sync"
 	@echo "  make clean       - Clean build artifacts"
 
 install:
-	cd packages/ts && bun install
+	bun install
 
 build-ts:
 	cd packages/ts && bun run build
@@ -106,4 +106,4 @@ build: build-ts build-go build-realtime build-go-realtime build-analytics build-
 test: test-ts test-go test-realtime test-go-realtime test-analytics test-streams test-go-streams test-vpn
 
 clean:
-	rm -rf packages/ts/dist packages/ts/node_modules packages/realtime/dist packages/analytics/dist packages/streams/dist packages/vpn/dist
+	rm -rf node_modules packages/*/node_modules packages/ts/dist packages/realtime/dist packages/analytics/dist packages/streams/dist packages/vpn/dist
