@@ -1,4 +1,4 @@
-# AQS Go SDK (`aqs-sdk/go`)
+# AQS Go SDK (`github.com/aqs-cloud/aqs-sdk/packages/go`)
 
 Official Go client library for **AQS Cloud Platform API** (`https://api.aqscloud.online`). Provides idiomatic, strongly-typed interfaces with full `context.Context` support for managing projects, containers, volumes, GPU instances, custom domains, and organizations.
 
@@ -7,8 +7,28 @@ Official Go client library for **AQS Cloud Platform API** (`https://api.aqscloud
 ## Installation
 
 ```bash
-go get github.com/aqs-cloud/aqs-sdk/go
+go get github.com/aqs-cloud/aqs-sdk/packages/go
 ```
+
+The module lives in `packages/go` of the `aqs-cloud/aqs-sdk` repository, so that is its import
+path; the package name is `aqs`. Nested modules: `.../packages/go/realtime`, `.../packages/go/streams`.
+
+### Configuration
+
+| Setting | Option | Environment |
+|---|---|---|
+| API token (`Authorization: Bearer`) | `aqs.WithToken` | `AQS_TOKEN` |
+| API base URL (default `https://api.aqscloud.online`) | `aqs.WithBaseURL` | `AQS_API_URL` |
+| Act for a subaccount (`X-AQS-Subaccount`) | `aqs.WithSubaccount` | — |
+
+Requests carry `User-Agent: aqs-sdk-go/<version>`.
+
+### What AQS Cloud offers today
+
+Region `reg_kgl1` (Kigali): Cells, Managed Databases (PostgreSQL, MySQL, libSQL), Managed Realtime
+and Storage. GPU, Mail, Managed Streams and VPN are not offered on AQS yet: their services exist in
+this SDK (shared API surface) but the API answers them as unavailable. Some wire values keep their
+original names and must be sent as they are, e.g. analytics site source `"hubfly_route"`.
 
 ---
 
@@ -22,7 +42,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/aqs-cloud/aqs-sdk/go"
+	"github.com/aqs-cloud/aqs-sdk/packages/go"
 )
 
 func main() {
@@ -39,7 +59,7 @@ func main() {
 		log.Fatalf("Failed to list projects: %v", err)
 	}
 
-	for _, p := range projects.Data {
+	for _, p := range projects.Data.Items {
 		fmt.Printf("Project: %s (ID: %s)\n", p.Name, p.ID)
 	}
 }
@@ -185,14 +205,14 @@ defer session.Close()
 `TerminateConnection`, `ListConnections` and `Publish` (`ExcludeSocketID`) remove it before the request
 is built (`aqs.ToSocketID` does the same), and `Send` refuses plaintext to such an id locally with
 `MANAGED_REALTIME_E2E_CONNECTION_ID`. Send sealed messages from your own server with
-[`github.com/aqs-cloud/aqs-sdk/go/realtime`](realtime/README.md).
+[`github.com/aqs-cloud/aqs-sdk/packages/go/realtime`](realtime/README.md).
 
 ### 5. Mailboxes (AQS Mail)
 
 AQS Mail keeps mail in mailboxes that share the Mail project's storage pool (1 GB by default).
 `client.Mail` (Dashboard API, your AQS token) administers mailboxes, address delivery, people,
-sender identities, branding, storage, AI settings and Mailbox API keys. The
-[`mailbox`](mailbox) package talks to the Mail node (`https://mail.hubmail.space/client/v1`) with a
+sender identities, branding, storage, AI settings and Mailbox API keys. Mail is not offered on AQS yet. The
+[`mailbox`](mailbox) package talks to a Mail node (default `https://mail.hubmail.space/client/v1`, change it with `mailbox.WithBaseURL`) with a
 Mailbox API key (`hfmb_…`) to read and send mail.
 
 **1. Create a key in the Dashboard.** Scopes are `read`, `organize` and `send`; roles per mailbox are
@@ -211,7 +231,7 @@ key, err := client.Mail.MailboxKeys.Create(ctx, projectID, aqs.CreateMailMailbox
 **2. Read the inbox and 3. send a reply.**
 
 ```go
-import "github.com/aqs-cloud/aqs-sdk/go/mailbox"
+import "github.com/aqs-cloud/aqs-sdk/packages/go/mailbox"
 
 mb := mailbox.NewClient(os.Getenv("AQS_MAILBOX_KEY"))
 
@@ -326,7 +346,7 @@ created on demand with `EnsureChild`; create resources with the usual services a
 ```go
 project, err := client.GlobalProjects.Create(ctx, aqs.CreateGlobalProjectParams{Name: "shop"})
 child, err := client.GlobalProjects.EnsureChild(ctx, project.Data.ID,
-	aqs.EnsureGlobalProjectChildParams{Type: "cell", RegionID: "eu1"})
+	aqs.EnsureGlobalProjectChildParams{Type: "cell", RegionID: "reg_kgl1"})
 // child.Data.ProjectID is the regional project to deploy Cells into.
 bill, err := client.GlobalProjects.Billing(ctx, project.Data.ID) // live cost by region and resource
 ```
