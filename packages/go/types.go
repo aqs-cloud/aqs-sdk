@@ -45,25 +45,62 @@ type RegisterParams struct {
 	Name     string `json:"name,omitempty"`
 }
 
+// UserProfile is the data of GET /api/v1/auth/profile.
 type UserProfile struct {
-	ID        string    `json:"id"`
-	Email     string    `json:"email"`
-	Name      string    `json:"name,omitempty"`
-	AvatarURL string    `json:"avatarUrl,omitempty"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID              string    `json:"id"`
+	Email           string    `json:"email"`
+	Name            string    `json:"name,omitempty"`
+	Image           string    `json:"image,omitempty"`
+	EmailVerifiedAt *string   `json:"emailVerifiedAt,omitempty"`
+	CreatedAt       time.Time `json:"createdAt"`
+	HasPassword     bool      `json:"hasPassword"`
+	OwnedProjects   int       `json:"ownedProjects"`
+	SharedProjects  int       `json:"sharedProjects"`
+	LinkedProviders int       `json:"linkedProviders"`
+	CLITokens       int       `json:"cliTokens"`
 }
 
+// Me is the data of GET /api/v1/auth/me: the signed-in user and the account
+// state the dashboard needs (BalanceCents is in US cents).
+type Me struct {
+	ID                      string         `json:"id"`
+	Email                   string         `json:"email"`
+	Name                    string         `json:"name"`
+	Picture                 string         `json:"picture,omitempty"`
+	BalanceCents            float64        `json:"balanceCents"`
+	InitialDepositConfirmed bool           `json:"initialDepositConfirmed"`
+	RestartDepositRequired  bool           `json:"restartDepositRequired"`
+	InvitedMember           bool           `json:"invitedMember"`
+	Impersonation           map[string]any `json:"impersonation,omitempty"`
+}
+
+// APIToken is one personal access token in GET /api/v1/auth/tokens. Empty
+// Scopes means the token has the user's full access.
 type APIToken struct {
 	ID          string     `json:"id"`
 	Name        string     `json:"name"`
-	TokenMasked string     `json:"tokenMasked"`
-	CreatedAt   time.Time  `json:"createdAt"`
+	TokenPrefix string     `json:"tokenPrefix"`
+	Scopes      []string   `json:"scopes"`
+	ProjectIDs  []string   `json:"projectIds"`
+	LastUsedAt  *time.Time `json:"lastUsedAt,omitempty"`
 	ExpiresAt   *time.Time `json:"expiresAt,omitempty"`
+	CreatedAt   time.Time  `json:"createdAt"`
 }
 
+// CreatedAPIToken is the data of POST /api/v1/auth/tokens/create. Token is the
+// secret, returned only once.
+type CreatedAPIToken struct {
+	ID          string `json:"id"`
+	Token       string `json:"token"`
+	TokenPrefix string `json:"tokenPrefix"`
+}
+
+// CreateTokenParams: Scopes are project permissions (empty = full access),
+// ProjectIDs limits the token to those projects (empty = all).
 type CreateTokenParams struct {
-	Name          string `json:"name"`
-	ExpiresInDays int    `json:"expiresInDays,omitempty"`
+	Name       string   `json:"name,omitempty"`
+	Scopes     []string `json:"scopes,omitempty"`
+	ProjectIDs []string `json:"projectIds,omitempty"`
 }
 
 type Subaccount struct {
@@ -101,24 +138,60 @@ type CreateSubaccountParams struct {
 // Project & Container Models
 // ==========================================
 
+// Project is a project as GET /api/v1/projects (items), GET
+// /api/v1/projects/:projectId and POST /api/v1/projects/create return it.
+// List items carry RegionID/RegionName; Get carries Region; Create carries
+// RegionID. Type is one of "cell", "box", "storage", "mail", "managed",
+// "analytics".
 type Project struct {
-	ID             string    `json:"id"`
-	Name           string    `json:"name"`
-	OrganizationID string    `json:"organizationId,omitempty"`
-	Region         string    `json:"region"`
-	Status         string    `json:"status"`
-	CreatedAt      time.Time `json:"createdAt"`
-	UpdatedAt      time.Time `json:"updatedAt"`
+	ID             string         `json:"id"`
+	Name           string         `json:"name"`
+	Type           string         `json:"type"`
+	NetworkName    string         `json:"networkName,omitempty"`
+	Status         string         `json:"status"`
+	Ownership      string         `json:"ownership,omitempty"`
+	OrganizationID string         `json:"organizationId,omitempty"`
+	GroupID        string         `json:"groupId,omitempty"`
+	RegionID       string         `json:"regionId,omitempty"`
+	RegionName     string         `json:"regionName,omitempty"`
+	Region         *ProjectRegion `json:"region,omitempty"`
+	Budget         string         `json:"budget,omitempty"`
+	HourlyCost     string         `json:"hourlyCost,omitempty"`
+	MonthlyCost    string         `json:"monthlyCost,omitempty"`
+	CreatedAt      time.Time      `json:"createdAt"`
+	UpdatedAt      *time.Time     `json:"updatedAt,omitempty"`
 
 	// GlobalProjectID is the global project (gpj_…) this hidden regional child
 	// belongs to; nil for classic projects.
 	GlobalProjectID *string `json:"globalProjectId,omitempty"`
 }
 
+// ProjectRegion is the region object of GET /api/v1/projects/:projectId.
+type ProjectRegion struct {
+	ID                 string  `json:"id"`
+	Name               string  `json:"name"`
+	Location           string  `json:"location"`
+	PrimaryProvider    string  `json:"primaryProvider"`
+	PublicDomainSuffix *string `json:"publicDomainSuffix,omitempty"`
+}
+
+// ProjectList is the data of GET /api/v1/projects.
+type ProjectList struct {
+	Items   []Project      `json:"items"`
+	Summary map[string]any `json:"summary,omitempty"`
+}
+
+// CreateProjectParams is the body of POST /api/v1/projects/create. Type is
+// required by the API; Create sends "cell" when it is empty. RegionID comes
+// from Regions.List (AQS: "reg_kgl1").
 type CreateProjectParams struct {
 	Name           string `json:"name"`
+	Type           string `json:"type"`
+	RegionID       string `json:"regionId,omitempty"`
+	ManagedService string `json:"managedService,omitempty"`
 	OrganizationID string `json:"organizationId,omitempty"`
-	Region         string `json:"region,omitempty"`
+	GroupID        string `json:"groupId,omitempty"`
+	Budget         string `json:"budget,omitempty"`
 }
 
 type PortMapping struct {
@@ -804,12 +877,14 @@ type ProjectHistory struct {
 // Region & Template Models
 // ==========================================
 
+// Region is one item of GET /api/v1/regions. Products says what the region
+// offers (keys "cell", "box", "storage", "mail", "stream", "analytics").
 type Region struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Code      string `json:"code"`
-	Country   string `json:"country"`
-	Available bool   `json:"available"`
+	ID              string          `json:"id"`
+	Name            string          `json:"name"`
+	Location        string          `json:"location"`
+	PrimaryProvider string          `json:"primaryProvider"`
+	Products        map[string]bool `json:"products"`
 }
 
 type Template struct {
@@ -876,9 +951,13 @@ type GpuInstance struct {
 // System Models
 // ==========================================
 
+// SystemHealth is the data of GET /api/v1/system/health.
 type SystemHealth struct {
-	Status        string `json:"status"`
-	Version       string `json:"version"`
-	UptimeSeconds int64  `json:"uptimeSeconds"`
-	Timestamp     string `json:"timestamp"`
+	Service     string         `json:"service"`
+	Environment string         `json:"environment"`
+	Version     string         `json:"version"`
+	Status      string         `json:"status"`
+	UptimeMs    int64          `json:"uptimeMs"`
+	Timestamp   string         `json:"timestamp"`
+	Checks      map[string]any `json:"checks,omitempty"`
 }
