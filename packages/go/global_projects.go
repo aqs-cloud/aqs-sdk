@@ -138,7 +138,7 @@ type EnsureGlobalProjectChildParams struct {
 	// RegionID is required for cell, box and storage.
 	RegionID string `json:"regionId,omitempty"`
 	// ManagedService (database, realtime or stream) for Type "managed":
-	// AQS space places managed services, not a region.
+	// AQS Cloud places managed services, not a region.
 	ManagedService string `json:"managedService,omitempty"`
 }
 
