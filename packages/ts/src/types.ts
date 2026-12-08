@@ -227,6 +227,14 @@ export interface EnvVar {
   isSecret?: boolean;
 }
 
+/** Result of `projects.updateEnv`. */
+export interface UpdateEnvResult {
+  success: boolean;
+  count: number;
+  /** Containers redeployed with the new variables. */
+  redeployed: number;
+}
+
 export interface ContainerResources {
   cpuLimit?: number;
   memoryMb?: number;
@@ -646,6 +654,22 @@ export interface Volume {
   createdAt: string;
 }
 
+/** A volume as listed in the project details (`volumes.list`). */
+export interface ProjectVolume {
+  id: string;
+  name: string;
+  description: string | null;
+  /** Decimal string, e.g. "10". */
+  sizeGb: string;
+  performanceMode: string | null;
+  hourlyCost: string;
+  monthlyCost: string;
+  status: "creating" | "resizing" | "available" | "attached" | "deleting" | "error";
+  readOnly: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CreateVolumeParams {
   projectId: string;
   name: string;
@@ -978,20 +1002,32 @@ export interface Template {
 // ==========================================
 // Organizations & Teams Models
 // ==========================================
+export type OrganizationRole = "owner" | "admin" | "developer" | "operator" | "billing" | "viewer";
+
+/** An organization as `organizations.list` / `get` / `create` return it. */
 export interface Organization {
   id: string;
   name: string;
   slug: string;
-  ownerId: string;
+  type?: string;
+  /** Your role in it (list and get). */
+  role?: OrganizationRole;
+  initialDepositConfirmed?: boolean;
   createdAt: string;
 }
 
+/** A member from `GET /organizations/:organizationId/team`. */
 export interface OrgMember {
+  /** Same as `userId` (kept for compatibility). */
   id: string;
   userId: string;
+  name: string | null;
   email: string;
-  role: "owner" | "admin" | "member";
+  image: string | null;
+  role: OrganizationRole;
   joinedAt: string;
+  isCurrentUser: boolean;
+  groups?: unknown[];
 }
 
 // ==========================================
@@ -1013,24 +1049,43 @@ export interface CreateDomainParams {
 // ==========================================
 // GPU Computing Models
 // ==========================================
+/** A GPU instance from `GET /projects/:projectId/gpu` (`instances`). */
 export interface GpuInstance {
   id: string;
+  projectId: string;
+  ownerUserId: string;
+  ownerName: string | null;
+  manageable: boolean;
+  provider: string;
+  providerInstanceId: string;
+  providerOfferId: string | null;
   name: string;
-  gpuType: string;
-  gpuCount: number;
-  status: "RUNNING" | "PROVISIONING" | "STOPPED";
-  ipAddress?: string;
+  status: string;
+  configuration: Record<string, unknown>;
+  resources: Record<string, unknown>;
+  networking: Record<string, unknown>;
+  providerHourlyPrice: number;
+  markupMultiplier: number;
+  billableHourlyPrice: number;
+  currency: string;
+  lastSyncedAt: string | null;
   createdAt: string;
+  updatedAt: string;
 }
 
 // ==========================================
 // System Models
 // ==========================================
+/** `GET /api/v1/system/health`. */
 export interface SystemHealth {
-  status: "ok" | "degraded" | "down";
+  service: string;
+  environment: string;
   version: string;
-  uptimeSeconds: number;
+  testingenv: string;
+  status: "healthy";
+  uptimeMs: number;
   timestamp: string;
+  checks?: { runtime: string; docs: string };
 }
 
 // Region migrations. Writes accept only unrestricted personal access tokens or browser sessions.
