@@ -73,6 +73,18 @@ func TestWebhookHandler(t *testing.T) {
 	if got.Type != "channel.live" || got.Tenant != "msi_abc12345" || string(got.Data) != `{"channel":"sch_main0001"}` {
 		t.Fatalf("event = %+v", got)
 	}
+	if SignatureHeader != "HubFly-Signature" {
+		t.Fatalf("SignatureHeader = %q, the stream server sends HubFly-Signature", SignatureHeader)
+	}
+	{
+		r := httptest.NewRequest(http.MethodPost, "/aqs/stream", strings.NewReader(body))
+		r.Header.Set(AQSSignatureHeader, SignWebhook(secret, []byte(body), time.Now()))
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusNoContent {
+			t.Fatalf("AQS-Signature fallback: %d %s", w.Code, w.Body)
+		}
+	}
 	tests := []struct {
 		name, method, body, signature string
 		code                          int
