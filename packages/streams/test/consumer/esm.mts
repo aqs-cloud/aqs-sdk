@@ -4,7 +4,7 @@ import { createPlayer, defineAqsPlayer, MediaError, type Player, type PlayerStat
 import { publish, type PublishHandle, type PublishState } from '@aqs/streams/publish';
 import { PlaybackTokenError, signPlaybackToken, signWebhook, verifyPlaybackToken, verifyWebhook, type PlaybackClaims } from '@aqs/streams/server';
 
-const urls: PlaybackURLs = playbackURLs('acme-tv.live.aqs.app', 'sch_main0001');
+const urls: PlaybackURLs = playbackURLs('acme-tv.live.example.com', 'sch_main0001');
 export const hls: string = withToken(urls.hls, 't');
 export function mount(el: HTMLElement): Player {
   const player = createPlayer(el, { urls, token: 't', latency: 'webrtc', autoplay: true, muted: true });
