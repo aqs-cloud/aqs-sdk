@@ -26,7 +26,7 @@ function playbackURLs(host: string, channel: string): PlaybackURLs;
 function withToken(url: string, token?: string): string; // adds ?token=
 ```
 
-`host` is the server host (`acme-tv.live.aqs.app`), a verified custom
+`host` is the server host (`acme-tv.live.example.com`), a verified custom
 playback domain, or a full origin (`https://dev.localhost:18443`).
 
 ## `@aqs/streams/player`
@@ -123,7 +123,7 @@ function signWebhook(secret: string, body: string, timestamp?: number): Promise<
 function verifyWebhook(
   secret: string,
   rawBody: string,
-  header: string | null | undefined,                 // AQS-Signature
+  header: string | null | undefined,                 // HubFly-Signature
   options?: { toleranceSeconds?: number; now?: number }, // default 300
 ): Promise<boolean>;
 
