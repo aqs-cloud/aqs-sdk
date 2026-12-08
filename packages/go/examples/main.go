@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/aqs-cloud/aqs-sdk/go"
+	"github.com/aqs-cloud/aqs-sdk/packages/go"
 )
 
 func main() {
@@ -22,7 +22,7 @@ func main() {
 	if err != nil {
 		fmt.Printf("Health check error: %v\n", err)
 	} else {
-		fmt.Printf("System Status: %s (Uptime: %d seconds)\n", health.Data.Status, health.Data.UptimeSeconds)
+		fmt.Printf("System Status: %s (Uptime: %d s)\n", health.Data.Status, health.Data.UptimeMs/1000)
 	}
 
 	// 2. List Projects
@@ -32,8 +32,8 @@ func main() {
 		return
 	}
 
-	fmt.Printf("Found %d Projects:\n", len(projects.Data))
-	for _, p := range projects.Data {
-		fmt.Printf(" - [%s] %s (Region: %s)\n", p.ID, p.Name, p.Region)
+	fmt.Printf("Found %d Projects:\n", len(projects.Data.Items))
+	for _, p := range projects.Data.Items {
+		fmt.Printf(" - [%s] %s (Region: %s)\n", p.ID, p.Name, p.RegionName)
 	}
 }
