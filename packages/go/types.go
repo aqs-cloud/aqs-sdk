@@ -244,14 +244,61 @@ type Container struct {
 	CreatedAt          string              `json:"createdAt,omitempty"`
 }
 
+// CreateContainerParams is the body of POST /projects/:projectId/containers/create.
 type CreateContainerParams struct {
-	ProjectID   string              `json:"projectId"`
-	Name        string              `json:"name"`
-	Image       string              `json:"image"`
-	Ports       []PortMapping       `json:"ports,omitempty"`
-	Environment []EnvVar            `json:"environment,omitempty"`
-	Volumes     []VolumeMount       `json:"volumes,omitempty"`
-	Resources   *ContainerResources `json:"resources,omitempty"`
+	ProjectID string `json:"-"`
+	Name      string `json:"name"`
+	// Image is shorthand for Source{Type: "docker", DockerImage: Image}.
+	Image  string           `json:"-"`
+	Source *ContainerSource `json:"source,omitempty"`
+	Kind   string           `json:"kind,omitempty"` // "service" or "job"
+	// Tier: "shared", "dedicated_sleepable", "dedicated_24x7", "auto_scaling" or "docker-os".
+	Tier string `json:"tier,omitempty"`
+	// Resources defaults to 1 vCPU, 1024 MB RAM, 4 GB storage.
+	Resources *ContainerCreateResources `json:"resources,omitempty"`
+	Runtime   *ContainerRuntime         `json:"runtime,omitempty"`
+	Ports     []PortMapping             `json:"ports,omitempty"`
+	// Environment is shorthand for EnvironmentVariables.
+	Environment          []EnvVar               `json:"-"`
+	EnvironmentVariables []ContainerEnvVar      `json:"environmentVariables,omitempty"`
+	VolumeMounts         []ContainerVolumeMount `json:"volumeMounts,omitempty"`
+	Labels               map[string]string      `json:"labels,omitempty"`
+}
+
+type ContainerSource struct {
+	Type                 string `json:"type"` // "docker"
+	DockerImage          string `json:"dockerImage"`
+	RegistryCredentialID string `json:"registryCredentialId,omitempty"`
+}
+
+// ContainerCreateResources: CPU in vCPU, RAM in MB, storage in GB.
+type ContainerCreateResources struct {
+	CPU     float64 `json:"cpu"`
+	RAM     float64 `json:"ram"`
+	Storage float64 `json:"storage"`
+}
+
+type ContainerEnvVar struct {
+	Key      string `json:"key"`
+	Value    string `json:"value"`
+	IsSecret bool   `json:"isSecret,omitempty"`
+}
+
+type ContainerVolumeMount struct {
+	VolumeID   string `json:"volumeId"`
+	MountPoint string `json:"mountPoint"`
+	ReadOnly   bool   `json:"readOnly,omitempty"`
+}
+
+// ContainerControlResult is the data of POST .../containers/:containerId/control.
+type ContainerControlResult struct {
+	Status string `json:"status"` // "running" or "stopped"
+}
+
+// ContainerRemoveResult is the data of DELETE .../containers/:containerId/remove.
+type ContainerRemoveResult struct {
+	Success   bool   `json:"success"`
+	ProjectID string `json:"projectId"`
 }
 
 // ==========================================
@@ -552,13 +599,30 @@ type CreateTunnelParams struct {
 // ==========================================
 
 type Volume struct {
-	ID         string            `json:"id"`
-	Name       string            `json:"name"`
-	SizeGB     int               `json:"sizeGb"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// SizeGB is a decimal string, e.g. "10" (the API sends a string).
+	SizeGB     string            `json:"sizeGb"`
 	MountPoint string            `json:"mountPoint,omitempty"`
 	Status     string            `json:"status"`
 	Labels     map[string]string `json:"labels,omitempty"`
 	CreatedAt  time.Time         `json:"createdAt"`
+}
+
+// ProjectVolume is a volume as the project details list it (Volumes.List).
+type ProjectVolume struct {
+	ID              string  `json:"id"`
+	Name            string  `json:"name"`
+	Description     *string `json:"description"`
+	SizeGB          string  `json:"sizeGb"` // decimal string, e.g. "10"
+	PerformanceMode *string `json:"performanceMode"`
+	HourlyCost      string  `json:"hourlyCost"`
+	MonthlyCost     string  `json:"monthlyCost"`
+	// Status: creating, resizing, available, attached, deleting or error.
+	Status    string    `json:"status"`
+	ReadOnly  bool      `json:"readOnly"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
 }
 
 type CreateVolumeParams struct {
@@ -901,19 +965,26 @@ type Template struct {
 // ==========================================
 
 type Organization struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	Slug      string    `json:"slug"`
-	OwnerID   string    `json:"ownerId"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+	Type string `json:"type,omitempty"`
+	// Role is your role in it: owner, admin, developer, operator, billing or viewer.
+	Role                    string    `json:"role,omitempty"`
+	InitialDepositConfirmed bool      `json:"initialDepositConfirmed,omitempty"`
+	CreatedAt               time.Time `json:"createdAt"`
 }
 
+// OrgMember is a member from GET /organizations/:organizationId/team.
 type OrgMember struct {
-	ID       string    `json:"id"`
-	UserID   string    `json:"userId"`
-	Email    string    `json:"email"`
-	Role     string    `json:"role"`
-	JoinedAt time.Time `json:"joinedAt"`
+	ID            string    `json:"id"` // same as UserID
+	UserID        string    `json:"userId"`
+	Name          *string   `json:"name"`
+	Email         string    `json:"email"`
+	Image         *string   `json:"image"`
+	Role          string    `json:"role"`
+	JoinedAt      time.Time `json:"joinedAt"`
+	IsCurrentUser bool      `json:"isCurrentUser"`
 }
 
 // ==========================================
@@ -937,14 +1008,28 @@ type CreateDomainParams struct {
 // GPU Models
 // ==========================================
 
+// GpuInstance is an instance from GET /projects/:projectId/gpu (instances).
 type GpuInstance struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	GpuType   string    `json:"gpuType"`
-	GpuCount  int       `json:"gpuCount"`
-	Status    string    `json:"status"`
-	IPAddress string    `json:"ipAddress,omitempty"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID                  string         `json:"id"`
+	ProjectID           string         `json:"projectId"`
+	OwnerUserID         string         `json:"ownerUserId"`
+	OwnerName           *string        `json:"ownerName"`
+	Manageable          bool           `json:"manageable"`
+	Provider            string         `json:"provider"`
+	ProviderInstanceID  string         `json:"providerInstanceId"`
+	ProviderOfferID     *string        `json:"providerOfferId"`
+	Name                string         `json:"name"`
+	Status              string         `json:"status"`
+	Configuration       map[string]any `json:"configuration,omitempty"`
+	Resources           map[string]any `json:"resources,omitempty"`
+	Networking          map[string]any `json:"networking,omitempty"`
+	ProviderHourlyPrice float64        `json:"providerHourlyPrice"`
+	MarkupMultiplier    float64        `json:"markupMultiplier"`
+	BillableHourlyPrice float64        `json:"billableHourlyPrice"`
+	Currency            string         `json:"currency"`
+	LastSyncedAt        *time.Time     `json:"lastSyncedAt"`
+	CreatedAt           time.Time      `json:"createdAt"`
+	UpdatedAt           time.Time      `json:"updatedAt"`
 }
 
 // ==========================================
