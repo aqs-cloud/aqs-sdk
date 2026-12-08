@@ -8,10 +8,10 @@
 // # Playback tokens
 //
 // A playback token is a compact JWS (HS256) signed with a playback key of the stream server
-// (aqs-stream docs/PLAYBACK.md "Playback tokens"). Mint one per viewer on your backend and
+// (hubfly-stream docs/PLAYBACK.md "Playback tokens"). Mint one per viewer on your backend and
 // hand it to the player:
 //
-//	key := streams.PlaybackKey{ID: os.Getenv("AQS_STREAM_PLAYBACK_KEY_ID"), Secret: os.Getenv("AQS_STREAM_PLAYBACK_KEY_SECRET")}
+//	key := streams.PlaybackKey{ID: os.Getenv("HUBFLY_STREAM_PLAYBACK_KEY_ID"), Secret: os.Getenv("HUBFLY_STREAM_PLAYBACK_KEY_SECRET")}
 //	token, err := streams.SignPlaybackToken(key, streams.PlaybackClaims{
 //		Channel: "sch_main0001",
 //		Expires: time.Now().Add(time.Hour).Unix(),
@@ -23,7 +23,7 @@
 //
 // # Webhooks
 //
-// Every delivery carries AQS-Signature: t=<unix>,v1=<hex HMAC-SHA256>. Verify the raw body
+// Every delivery carries HubFly-Signature: t=<unix>,v1=<hex HMAC-SHA256>. Verify the raw body
 // with VerifyWebhook, or let WebhookHandler do it:
 //
 //	http.Handle("/aqs/stream", streams.WebhookHandler(os.Getenv("AQS_STREAM_WEBHOOK_SECRET"), streams.WebhookOptions{},
@@ -33,5 +33,5 @@
 //		}))
 //
 // testdata/playback.json and testdata/webhook-signatures.json are byte copies of the shared
-// vectors in aqs-stream/testdata; the TypeScript SDK passes the same cases.
+// vectors in hubfly-stream/testdata; the TypeScript SDK passes the same cases.
 package streams
