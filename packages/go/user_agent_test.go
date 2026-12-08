@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/aqs-cloud/aqs-sdk/go"
+	"github.com/aqs-cloud/aqs-sdk/packages/go"
 )
 
 func TestRequestSendsUserAgent(t *testing.T) {
