@@ -16,16 +16,16 @@ async function main() {
 
     // 2. List Projects
     const projects = await client.projects.list();
-    console.log('Projects Count:', projects.data.length);
+    console.log('Projects Count:', projects.data.total);
 
     // 3. Create a Container Deployment
-    if (projects.data.length > 0) {
-      const projId = projects.data[0].id;
+    if (projects.data.items.length > 0) {
+      const projId = projects.data.items[0].id;
       const newContainer = await client.projects.containers.create({
         projectId: projId,
         name: 'web-api-node',
         image: 'node:18-alpine',
-        ports: [{ container: 3000, protocol: 'tcp' }],
+        ports: [{ container: 3000, protocol: 'http' }],
         environment: [{ key: 'NODE_ENV', value: 'production' }],
       });
       console.log('Deployed Container:', newContainer.data);
