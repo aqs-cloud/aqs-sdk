@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/aqs-cloud/aqs-sdk/go/streams"
+	"github.com/aqs-cloud/aqs-sdk/packages/go/streams"
 )
 
 func ExampleSignPlaybackToken() {
-	// In a real backend: os.Getenv("AQS_STREAM_PLAYBACK_KEY_ID") and _SECRET.
+	// In a real backend: os.Getenv("HUBFLY_STREAM_PLAYBACK_KEY_ID") and _SECRET.
 	key := streams.PlaybackKey{ID: "spk_key00001", Secret: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"}
 	token, err := streams.SignPlaybackToken(key, streams.PlaybackClaims{
 		Channel: "sch_main0001",
