@@ -1,12 +1,13 @@
 package realtime_test
 
 // A minimal RFC 6455 client for the live tests (text frames, ping/pong, close), so the module
-// needs no WebSocket dependency. It plays the browser side of a AQS Realtime connection.
+// needs no WebSocket dependency. It plays the browser side of an AQS Realtime connection.
 
 import (
 	"bufio"
 	"crypto/rand"
 	"crypto/sha1"
+	"crypto/tls"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
@@ -83,11 +84,21 @@ func dialHello(t *testing.T, base, key string, hello map[string]any) *liveSocket
 	if aqs {
 		path = "/aqs/v1/app/" + key
 	}
+	secure := u.Scheme == "https" || u.Scheme == "wss"
 	host := u.Host
 	if u.Port() == "" {
-		host += ":80"
+		if secure {
+			host += ":443"
+		} else {
+			host += ":80"
+		}
 	}
-	conn, err := net.DialTimeout("tcp", host, 5*time.Second)
+	var conn net.Conn
+	if secure {
+		conn, err = tls.DialWithDialer(&net.Dialer{Timeout: 5 * time.Second}, "tcp", host, &tls.Config{ServerName: u.Hostname()})
+	} else {
+		conn, err = net.DialTimeout("tcp", host, 5*time.Second)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
