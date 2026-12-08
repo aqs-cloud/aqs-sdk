@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createPlayer, defineAqsPlayer, type Player, type PlayerStateDetail } from '../src/player';
 import { Clock, FakeElement, FakeMedia, FakePeerConnection, fakeDocument, fakeFetch, flush, install } from './fakes';
 
-const HOST = 'https://acme-tv.live.aqs.app';
+const HOST = 'https://acme-tv.live.example.com';
 const CH = 'sch_main0001';
 const TOKEN = 'tok.en.value';
 
