@@ -25,6 +25,11 @@ import { AnalyticsModule } from './modules/analytics.js';
 import { MigrationBatchesModule, ProjectMovesModule } from './modules/migrations.js';
 import { GlobalProjectsModule } from './modules/global-projects.js';
 
+/** SDK version, sent as `User-Agent: aqs-js/<version>` outside browsers. */
+export const VERSION = '1.0.0';
+/** The User-Agent value this SDK sends (server runtimes only; browsers keep their own). */
+export const USER_AGENT = `aqs-js/${VERSION}`;
+
 /**
  * Custom Error thrown when AQS API returns an error response
  */
@@ -99,10 +104,11 @@ export class AqsClient {
   public readonly analytics: AnalyticsModule;
 
   constructor(options: AqsClientOptions = {}) {
-    this.baseUrl = (options.baseUrl || 'https://api.aqscloud.online').replace(/\/$/, '');
-    
+    const env = typeof process !== 'undefined' && process.env ? process.env : undefined;
+    this.baseUrl = (options.baseUrl || env?.AQS_API_URL || 'https://api.aqscloud.online').replace(/\/$/, '');
+
     // Resolve token from options or environment variable
-    const envToken = typeof process !== 'undefined' && process.env ? process.env.AQS_TOKEN : undefined;
+    const envToken = env?.AQS_TOKEN;
     this.token = options.token || envToken;
 
     this.customFetch = options.fetch || globalThis.fetch;
@@ -167,6 +173,11 @@ export class AqsClient {
       Accept: 'application/json',
       ...headers,
     };
+
+    // Browsers forbid setting User-Agent; send it only from server runtimes.
+    if (typeof window === 'undefined' && !reqHeaders['User-Agent']) {
+      reqHeaders['User-Agent'] = USER_AGENT;
+    }
 
     if (this.token) {
       reqHeaders['Authorization'] = `Bearer ${this.token}`;
