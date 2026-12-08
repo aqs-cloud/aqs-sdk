@@ -110,19 +110,44 @@ func (s *ContainersService) Get(ctx context.Context, projectID, containerID stri
 	return Request[Container](ctx, s.client, "GET", path, nil)
 }
 
+// Create creates a container (POST .../containers/create). Image is shorthand
+// for a docker Source and Environment for EnvironmentVariables; Resources
+// defaults to 1 vCPU, 1024 MB RAM and 4 GB storage.
 func (s *ContainersService) Create(ctx context.Context, params CreateContainerParams) (*Response[Container], error) {
-	path := fmt.Sprintf("/api/v1/projects/%s/containers", params.ProjectID)
+	if params.Source == nil {
+		if params.Image == "" {
+			return nil, &APIError{StatusCode: 400, Message: "Containers.Create needs Image or Source"}
+		}
+		params.Source = &ContainerSource{Type: "docker", DockerImage: params.Image}
+	}
+	if params.Resources == nil {
+		params.Resources = &ContainerCreateResources{CPU: 1, RAM: 1024, Storage: 4}
+	}
+	if params.EnvironmentVariables == nil && params.Environment != nil {
+		for _, v := range params.Environment {
+			params.EnvironmentVariables = append(params.EnvironmentVariables, ContainerEnvVar{Key: v.Key, Value: v.Value, IsSecret: v.IsSecret})
+		}
+	}
+	path := fmt.Sprintf("/api/v1/projects/%s/containers/create", url.PathEscape(params.ProjectID))
 	return Request[Container](ctx, s.client, "POST", path, params)
 }
 
-func (s *ContainersService) Delete(ctx context.Context, projectID, containerID string) (*Response[map[string]bool], error) {
-	path := fmt.Sprintf("/api/v1/projects/%s/containers/%s", projectID, containerID)
-	return Request[map[string]bool](ctx, s.client, "DELETE", path, nil)
+// Delete removes a container (DELETE .../containers/:containerId/remove).
+func (s *ContainersService) Delete(ctx context.Context, projectID, containerID string) (*Response[ContainerRemoveResult], error) {
+	path := fmt.Sprintf("/api/v1/projects/%s/containers/%s/remove", url.PathEscape(projectID), url.PathEscape(containerID))
+	return Request[ContainerRemoveResult](ctx, s.client, "DELETE", path, nil)
 }
 
-func (s *ContainersService) Restart(ctx context.Context, projectID, containerID string) (*Response[map[string]bool], error) {
-	path := fmt.Sprintf("/api/v1/projects/%s/containers/%s/restart", projectID, containerID)
-	return Request[map[string]bool](ctx, s.client, "POST", path, nil)
+// Control starts, stops or restarts a container (POST .../control); action is
+// "start", "stop" or "restart".
+func (s *ContainersService) Control(ctx context.Context, projectID, containerID, action string) (*Response[ContainerControlResult], error) {
+	path := fmt.Sprintf("/api/v1/projects/%s/containers/%s/control", url.PathEscape(projectID), url.PathEscape(containerID))
+	return Request[ContainerControlResult](ctx, s.client, "POST", path, map[string]string{"action": action})
+}
+
+// Restart restarts a container (Control with "restart").
+func (s *ContainersService) Restart(ctx context.Context, projectID, containerID string) (*Response[ContainerControlResult], error) {
+	return s.Control(ctx, projectID, containerID, "restart")
 }
 
 // --- Load Balancers ---
@@ -221,9 +246,21 @@ func (s *PortsService) Remove(ctx context.Context, projectID, reservationID stri
 
 // --- Volumes ---
 
-func (s *VolumesService) List(ctx context.Context, projectID string) (*Response[[]Volume], error) {
-	path := fmt.Sprintf("/api/v1/projects/%s/volumes", projectID)
-	return Request[[]Volume](ctx, s.client, "GET", path, nil)
+// List lists the project's volumes. The API has no volume list route; this
+// reads volumes from the project details (GET /api/v1/projects/:projectId).
+func (s *VolumesService) List(ctx context.Context, projectID string) (*Response[[]ProjectVolume], error) {
+	path := fmt.Sprintf("/api/v1/projects/%s", url.PathEscape(projectID))
+	res, err := Request[struct {
+		Volumes []ProjectVolume `json:"volumes"`
+	}](ctx, s.client, "GET", path, nil)
+	if err != nil {
+		return nil, err
+	}
+	volumes := res.Data.Volumes
+	if volumes == nil {
+		volumes = []ProjectVolume{}
+	}
+	return &Response[[]ProjectVolume]{OK: res.OK, Data: volumes, Meta: res.Meta}, nil
 }
 
 func (s *VolumesService) Create(ctx context.Context, params CreateVolumeParams) (*Response[Volume], error) {
