@@ -681,7 +681,7 @@ func (c *Client) dispatch(ctx context.Context, n int, opts *SendOptions, build f
 type ConnectionStatus struct {
 	SocketID string `json:"socket_id"`
 	Online   bool   `json:"online"`
-	// State is "connected" (or "detached" while a AQS session waits to be resumed).
+	// State is "connected" (or "detached" while an AQS session waits to be resumed).
 	State string `json:"state,omitempty"`
 	// UserID is the signed-in user ("" when not signed in).
 	UserID      string `json:"user_id,omitempty"`
