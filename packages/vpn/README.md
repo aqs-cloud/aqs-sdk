@@ -1,7 +1,7 @@
 # @aqs/vpn
 
 End-to-end encrypted, post-quantum streams from your code to services behind the nodes of a
-[AQS space VPN](https://aqscloud.online) network: `fetch` to an internal API, a socket to a database
+[AQS Cloud VPN](https://aqscloud.online) network: `fetch` to an internal API, a socket to a database
 that listens only on localhost. It runs on Node 20+, Bun, Deno, Vercel (Node and Edge) and Cloudflare
 Workers.
 
@@ -20,14 +20,22 @@ const res = await vpn.fetch("http://billing-api:8080/invoices");
 
 `AQS_VPN_HUB` (shown next to the key in the Dashboard) tells the SDK which hub to use; without it
 the SDK asks `https://vpn.aqscloud.online/v1/locate` for the hub of the key. Set `AQS_VPN_HUB` as the
-Dashboard shows it.
+Dashboard shows it: the Dashboard snippet always sets it, and no locator answers on AQS Cloud yet.
+
+## Availability on AQS Cloud
+
+The VPN is **not yet enabled on AQS Cloud**: there are no AQS VPN hubs, the locator
+`vpn.aqscloud.online` does not answer, and networks cannot be created in the AQS Dashboard. This
+package is ready for when it is switched on. Nothing here has been tested against AQS Cloud.
+
+The wire protocol is shared with the VPN server software (`hubfly-vpn`) and keeps its names: keys are
+`hfvk_…`, the signature context is `hubfly-vpn sig v1`, the key exchange is `HFPQ1`. The test vectors
+in `test/vectors` are byte copies of `hubfly-vpn/testdata/vectors` (`VECTORS_DIR=… bun run vectors:check`).
 
 ## Status
 
-AQS space VPN is an invite-only beta, live since 2026-12-04. There is no public signup yet.
-
 `@aqs/vpn` is **not on npm yet**. A build that embeds the production root key exists but is not
-published. Until it is, ask AQS space for the package file. A build from this repository embeds the
+published. Until it is, ask AQS Cloud for the package file. A build from this repository embeds the
 development root, so it cannot join production networks (`vpn.status().devRoot` is `true`).
 
 ## Get a key
@@ -167,18 +175,18 @@ Timers are unref'd, so an idle client never keeps a process alive; call `vpn.clo
 
 - Maps, certificates and the hub's key are trusted only when their signatures (Ed25519 **and**
   ML-DSA-65) verify under the root key built into this package; TLS to the hub is not what makes them
-  trusted. This repository embeds the development root of `aqs-vpn`; the release build embeds the
+  trusted. This repository embeds the development root of `hubfly-vpn`; the release build embeds the
   production root and refuses any root override.
 - Stream keys come from HFPQ (hybrid: breaking it needs breaking both X25519 and ML-KEM-1024), live in
   memory only, and a session is replaced before it is one hour old. HFPQ is under outside review.
-- See `aqs-vpn/docs/PROTOCOL.md` (sections 7, 9.5 and 12) and `docs/SECURITY.md`.
+- See `hubfly-vpn/docs/PROTOCOL.md` (sections 7, 9.5 and 12) and `docs/SECURITY.md`.
 
 ## Development
 
 ```sh
 bun run typecheck && bun test     # unit, vectors (both crypto backends), end to end with a fake hub
 bun run build                     # dist/
-bun run vectors:sync              # copy aqs-vpn/testdata/vectors (vectors:check compares)
+bun run vectors:sync              # copy hubfly-vpn/testdata/vectors (vectors:check compares)
 make test-vpn                     # from aqs-sdk/
 ```
 
