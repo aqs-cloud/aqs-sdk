@@ -1,6 +1,6 @@
 {
   "schema": "hfvpn.vectors.streams.v1",
-  "description": "SDK stream channel (aqs-vpn/docs/PROTOCOL.md section 12). All binary values are standard base64. The session id and the two keys are those of the `stream` case of hfpq.json. A record is kind(1)=2 || session(16) || counter(8, big-endian) || ChaCha20-Poly1305(key of the direction, nonce = 4 zero bytes || counter, aad = the first 25 bytes, plaintext = one frame). A frame is type(1) flags(1)=0 stream_id(4, big-endian) payload. The initiator seals with key_i2r, the responder with key_r2i; counters start at 0 in each direction. `invalid` lists messages a receiver that expects `expected_counter` in that direction must refuse. Test keys only.",
+  "description": "SDK stream channel (hubfly-vpn/docs/PROTOCOL.md section 12). All binary values are standard base64. The session id and the two keys are those of the `stream` case of hfpq.json. A record is kind(1)=2 || session(16) || counter(8, big-endian) || ChaCha20-Poly1305(key of the direction, nonce = 4 zero bytes || counter, aad = the first 25 bytes, plaintext = one frame). A frame is type(1) flags(1)=0 stream_id(4, big-endian) payload. The initiator seals with key_i2r, the responder with key_r2i; counters start at 0 in each direction. `invalid` lists messages a receiver that expects `expected_counter` in that direction must refuse. Test keys only.",
   "hfpq_case": "stream",
   "session": "cgmLXJqxBPBiLveQHJTiuA==",
   "key_i2r": "nD+skD7nLPaL7uM1kRNEm4NBP07DGNNOA6FJOn8K8KI=",
