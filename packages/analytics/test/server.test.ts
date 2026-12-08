@@ -18,7 +18,7 @@ function fake(respond: (body: any) => { status?: number; body?: unknown } = (b) 
 describe('AnalyticsServer', () => {
   test('track sends one event with snake_case fields and the bearer key', async () => {
     const f = fake();
-    const a = new AnalyticsServer({ key: KEY, host: 'https://hfa.eu-north.aqs.app/', fetch: f.fetch });
+    const a = new AnalyticsServer({ key: KEY, host: 'https://hfa.rw1.aqscloud.online/', fetch: f.fetch });
     const res = await a.track('Purchase', {
       url: 'https://example.com/checkout',
       props: { plan: 'pro' },
@@ -33,7 +33,7 @@ describe('AnalyticsServer', () => {
     expect(res).toEqual({ accepted: 1, rejected: 0 });
     expect(f.calls).toHaveLength(1);
     const c = f.calls[0];
-    expect(c.url).toBe('https://hfa.eu-north.aqs.app/api/v1/events');
+    expect(c.url).toBe('https://hfa.rw1.aqscloud.online/api/v1/events');
     expect(c.init.method).toBe('POST');
     expect(c.init.headers).toMatchObject({ authorization: `Bearer ${KEY}`, 'content-type': 'application/json' });
     expect(c.body).toEqual({
@@ -69,7 +69,7 @@ describe('AnalyticsServer', () => {
 
   test('API errors carry the status', async () => {
     const f = fake(() => ({ status: 401, body: { error: 'invalid ingest key' } }));
-    const a = new AnalyticsServer({ key: KEY, host: 'https://hfa.eu-north.aqs.app', fetch: f.fetch });
+    const a = new AnalyticsServer({ key: KEY, host: 'https://hfa.rw1.aqscloud.online', fetch: f.fetch });
     const err = await a.track('X', { url: 'https://example.com/' }).catch((e) => e);
     expect(err).toBeInstanceOf(AnalyticsApiError);
     expect([err.status, err.message]).toEqual([401, 'AQS Analytics API: invalid ingest key']);
@@ -88,7 +88,7 @@ describe('AnalyticsServer', () => {
 
   test('fromEnv', () => {
     const f = fake();
-    expect(AnalyticsServer.fromEnv({ AQS_ANALYTICS_INGEST_KEY: KEY, AQS_ANALYTICS_HOST: 'https://hfa.eu-north.aqs.app' }, { fetch: f.fetch })).toBeInstanceOf(AnalyticsServer);
+    expect(AnalyticsServer.fromEnv({ AQS_ANALYTICS_INGEST_KEY: KEY, AQS_ANALYTICS_HOST: 'https://hfa.rw1.aqscloud.online' }, { fetch: f.fetch })).toBeInstanceOf(AnalyticsServer);
     expect(() => AnalyticsServer.fromEnv({})).toThrow('AQS_ANALYTICS_INGEST_KEY, AQS_ANALYTICS_HOST');
   });
 });
