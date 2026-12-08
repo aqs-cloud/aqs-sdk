@@ -1,4 +1,5 @@
-// AQS Mail mailbox client API: the regional Mail node's `/client/v1`.
+// Mail mailbox client API: the regional Mail node's `/client/v1`.
+// Mail is not available on AQS Cloud; this client is kept for Mail nodes elsewhere.
 //
 // Customers call it directly with a Mailbox API key (`hfmb_…`) created in the
 // Dashboard (`client.mail.mailboxKeys.create()`). A key carries scopes
@@ -312,7 +313,10 @@ export interface MailboxSendInput extends MailboxComposeInput {
 export interface MailboxClientOptions {
   /** A Mailbox API key (`hfmb_…`). */
   apiKey: string;
-  /** The Mail node. Defaults to "https://mail.hubmail.space". */
+  /**
+   * The Mail node. Defaults to "https://mail.hubmail.space" (Hubfly space's
+   * Mail node): Mail is not available on AQS Cloud.
+   */
   baseUrl?: string;
   /** Custom fetch (proxies, tests). */
   fetch?: typeof fetch;
@@ -730,7 +734,7 @@ export class MailboxBlockedApi {
 }
 
 /**
- * Client of a AQS Mail node's mailbox API, authenticated with a Mailbox
+ * Client of an AQS Mail node's mailbox API, authenticated with a Mailbox
  * API key. Every non-2xx answer throws a {@link MailboxApiError}.
  *
  * ```ts
