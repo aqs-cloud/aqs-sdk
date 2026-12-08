@@ -35,7 +35,7 @@ const E2E_ID = V.connection_ids[0].id as string;
 
 function server(extra: Partial<RealtimeServerOptions> = {}, handler?: Parameters<typeof fakeFetch>[0]) {
   const ff = fakeFetch(handler);
-  const rt = new RealtimeServer({ url: 'https://blue-river.rt.aqs.cloud', appId: '1000001', key: KEY, secret: SECRET, fetch: ff.fetch, ...extra });
+  const rt = new RealtimeServer({ url: 'https://blue-river.rt.rw1.aqscloud.online', appId: '1000001', key: KEY, secret: SECRET, fetch: ff.fetch, ...extra });
   return { rt, calls: ff.calls };
 }
 
@@ -593,7 +593,7 @@ describe('verifyWebhook', () => {
 describe('construction and fromEnv', () => {
   test('url normalization and validation', () => {
     const base = { appId: '1', key: 'k', secret: 's' };
-    expect(new RealtimeServer({ ...base, url: 'wss://a.rt.aqs.cloud/' }).url).toBe('https://a.rt.aqs.cloud');
+    expect(new RealtimeServer({ ...base, url: 'wss://a.rt.rw1.aqscloud.online/' }).url).toBe('https://a.rt.rw1.aqscloud.online');
     expect(new RealtimeServer({ ...base, url: 'http://127.0.0.1:6001' }).url).toBe('http://127.0.0.1:6001');
     expect(() => new RealtimeServer({ ...base, url: 'ftp://x' })).toThrow();
     expect(() => new RealtimeServer({ ...base, url: 'nope' })).toThrow();
@@ -605,21 +605,21 @@ describe('construction and fromEnv', () => {
 
   test('canonical names', () => {
     const rt = RealtimeServer.fromEnv({
-      AQS_REALTIME_URL: 'https://blue.rt.aqs.cloud',
+      AQS_REALTIME_URL: 'https://blue.rt.rw1.aqscloud.online',
       AQS_REALTIME_APP_ID: '1000001',
       AQS_REALTIME_KEY: KEY,
       AQS_REALTIME_SECRET: SECRET,
       AQS_REALTIME_E2E_KEYS: KEYS,
     });
-    expect([rt.url, rt.appId, rt.key, rt.encryption]).toEqual(['https://blue.rt.aqs.cloud', '1000001', KEY, true]);
+    expect([rt.url, rt.appId, rt.key, rt.encryption]).toEqual(['https://blue.rt.rw1.aqscloud.online', '1000001', KEY, true]);
   });
 
   test('Laravel/Pusher fallbacks and overrides', () => {
     const rt = RealtimeServer.fromEnv(
-      { PUSHER_HOST: 'blue.rt.aqs.cloud', PUSHER_PORT: '443', PUSHER_SCHEME: 'https', PUSHER_APP_ID: '7', PUSHER_APP_KEY: 'pk', PUSHER_APP_SECRET: 'ps' },
+      { PUSHER_HOST: 'blue.rt.rw1.aqscloud.online', PUSHER_PORT: '443', PUSHER_SCHEME: 'https', PUSHER_APP_ID: '7', PUSHER_APP_KEY: 'pk', PUSHER_APP_SECRET: 'ps' },
       { timeoutMs: 5 },
     );
-    expect([rt.url, rt.appId, rt.key, rt.encryption]).toEqual(['https://blue.rt.aqs.cloud', '7', 'pk', false]);
+    expect([rt.url, rt.appId, rt.key, rt.encryption]).toEqual(['https://blue.rt.rw1.aqscloud.online', '7', 'pk', false]);
     expect(RealtimeServer.fromEnv({ PUSHER_HOST: '127.0.0.1', PUSHER_PORT: '6001', PUSHER_SCHEME: 'http', PUSHER_APP_ID: '7', PUSHER_APP_KEY: 'k', PUSHER_APP_SECRET: 's' }).url).toBe(
       'http://127.0.0.1:6001',
     );
@@ -635,7 +635,7 @@ describe('construction and fromEnv', () => {
     const saved = { ...process.env };
     try {
       Object.assign(process.env, {
-        AQS_REALTIME_URL: 'https://env.rt.aqs.cloud',
+        AQS_REALTIME_URL: 'https://env.rt.rw1.aqscloud.online',
         AQS_REALTIME_APP_ID: '42',
         AQS_REALTIME_KEY: 'kk',
         AQS_REALTIME_SECRET: 'ss',
@@ -652,7 +652,7 @@ describe('secret hygiene', () => {
     const { inspect } = await import('node:util');
     const { rt } = server({ encryptionKeys: KEYS });
     const json = JSON.stringify(rt);
-    expect(JSON.parse(json)).toEqual({ url: 'https://blue-river.rt.aqs.cloud', appId: '1000001', key: KEY, secret: '[redacted]', encryption: true });
+    expect(JSON.parse(json)).toEqual({ url: 'https://blue-river.rt.rw1.aqscloud.online', appId: '1000001', key: KEY, secret: '[redacted]', encryption: true });
     for (const out of [json, inspect(rt), inspect(rt, { showHidden: true, depth: 10 }), inspect({ nested: [rt] }), `${rt}`]) {
       expect(out).not.toContain(SECRET);
       for (const m of masters) expect(out).not.toContain(Buffer.from(m.key).toString('base64'));
