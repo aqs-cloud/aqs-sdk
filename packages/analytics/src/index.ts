@@ -15,7 +15,7 @@ export interface InjectOptions {
   /**
    * Where the script and events go. Default `/.aqs/a`, the first-party path HubProxy serves on
    * domains hosted on AQS. Sites hosted elsewhere use their region's collector,
-   * `https://hfa.<region>.aqs.app`.
+   * `https://hfa.<region>.aqscloud.online`.
    */
   host?: string;
   /** Full script URL; overrides `site` and `host` (for a self-hosted or proxied copy). */
