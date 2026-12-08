@@ -24,9 +24,17 @@ import { AqsClient } from '@aqs/sdk';
 
 const aqs = new AqsClient({
   token: 'YOUR_API_BEARER_TOKEN', // Defaults to process.env.AQS_TOKEN if omitted
-  baseUrl: 'https://api.aqscloud.online', // Default
+  baseUrl: 'https://api.aqscloud.online', // Default (or process.env.AQS_API_URL)
+  subaccountId: 'sub_123', // Optional: sends X-AQS-Subaccount on every request
 });
 ```
+
+What runs on AQS Cloud today (region `reg_kgl1`, Kigali): Cells (containers, served at
+`<name>.cell.rw1.aqscloud.online`, TCP ports on `tcp.rw1.aqscloud.online`), Managed Databases
+(PostgreSQL, MySQL, libSQL at `<name>.db.rw1.aqscloud.online`), Managed Realtime
+(`<name>.rt.rw1.aqscloud.online`), Box and Storage (S3). Prices in API responses are in USD. Mail, Managed
+Streams, GPU, VPN and Web Analytics are not offered on AQS Cloud: their modules stay in the SDK and their calls
+return errors there.
 
 ---
 
@@ -34,13 +42,14 @@ const aqs = new AqsClient({
 
 ### 1. Projects & Workloads
 ```typescript
-// List projects
-const projects = await aqs.projects.list();
+// List projects (paged: { items, page, pageSize, total, pageCount })
+const { data: page } = await aqs.projects.list({ pageSize: 50 });
 
 // Create new project
 const newProject = await aqs.projects.create({
   name: 'my-production-app',
-  region: 'us-east',
+  type: 'cell',
+  regionId: 'reg_kgl1', // Kigali
 });
 ```
 
@@ -54,12 +63,20 @@ const container = await aqs.projects.containers.create({
   projectId: 'proj_123',
   name: 'frontend-service',
   image: 'nginx:alpine',
-  ports: [{ container: 80, protocol: 'tcp' }],
+  ports: [{ container: 80, protocol: 'http' }],
   environment: [
     { key: 'ENV', value: 'production' },
-    { key: 'API_URL', value: 'https://api.aqscloud.online' },
+    { key: 'API_URL', value: 'https://api.example.com' },
   ],
 });
+
+// Publish port 80: https://frontend-service.cell.rw1.aqscloud.online
+const { data: endpoint } = await aqs.projects.containers.createEndpoint('proj_123', container.data.id, {
+  port: 80,
+  protocol: 'http',
+  subdomain: 'frontend-service',
+});
+console.log(endpoint.hostname);
 
 // Restart container
 await aqs.projects.containers.restart('proj_123', 'cont_456');
@@ -100,6 +117,12 @@ try {
 | `aqs.managed.instances` | Both services: `list`, `get`, `create`, `update`, `delete`, `start`, `stop`, `restart`, `resize`, `upgrade`, operations (`waitForOperation`), `metrics`, `logs`, `audit`, network, alerts, deletion protection |
 | `aqs.managed.databases` | PostgreSQL, MySQL and libSQL: credentials, bindings, databases, users, extensions, exports/imports, config, insights, sessions, SQL, schema, table rows, tokens, shell |
 | `aqs.managed.realtime` | AQS Realtime: apps, keys, webhooks (+ deliveries), `publish`, `send`, channels, connections, terminate, history, insights, usage, inspector token/recent, bindings, connection details |
+
+Managed instances live in a managed project: `aqs.projects.create({ name, type: 'managed',
+managedService: 'database' })` (or `'realtime'`). Database creates need an explicit `version` from
+`catalog().engines[].versions` (the API rejects a missing one with `MANAGED_VERSION_UNSUPPORTED`);
+realtime falls back to the catalog default. On AQS Cloud, databases are served at
+`<name>.db.rw1.aqscloud.online` and realtime servers at `<name>.rt.rw1.aqscloud.online`.
 
 All request and response types (`ManagedInstance`, `ManagedRealtimeApp`, `ManagedRealtimeKey`, …) are
 generated from the Dashboard's `openapi.json`. Each method's JSDoc names the permission it needs:
@@ -198,14 +221,19 @@ to use another implementation. Refusals reject with `RealtimeInspectorError` (`c
 The types and the operation table are regenerated with `make generate-managed`, and
 `make verify-spec-managed` checks them against the spec (see the root README).
 
-### 6. Mailboxes (AQS Mail)
+### 6. Mailboxes (Mail)
+
+> **Not available on AQS Cloud.** Mail is not offered on AQS Cloud today. `aqs.mail` calls return
+> errors there, and `MailboxClient` still defaults to the Hubfly space Mail node
+> (`https://mail.hubmail.space`); pass `baseUrl` to point it at another Mail node. The section below
+> documents the modules for platforms that run Mail.
 
 AQS Mail keeps mail in mailboxes that share the Mail project's storage pool (1 GB by default).
 There are two clients:
 
 - `aqs.mail` (Dashboard API, your AQS token) administers mailboxes, address delivery, people,
   sender identities, branding, storage, AI settings and Mailbox API keys.
-- `MailboxClient` (the Mail node, `https://mail.hubmail.space/client/v1`) reads and sends mail with a
+- `MailboxClient` (the Mail node's `/client/v1`, default `https://mail.hubmail.space`) reads and sends mail with a
   Mailbox API key (`hfmb_…`). Its responses keep the node's snake_case field names.
 
 **1. Create a key in the Dashboard.** A key has scopes (`read`, `organize`, `send`) and a role per
@@ -300,6 +328,9 @@ dispatch). Raw messages and attachments download as `MailboxFile` (`data: ArrayB
 
 ### 7. Web Analytics
 
+> **Not available on AQS Cloud** today (no analytics pipeline in the Kigali region); the module is
+> kept for when it is.
+
 `aqs.analytics` manages cookieless Web Analytics. A site belongs to a Cell, Box or standalone
 Analytics project and lives in its region. Browsers send events with the
 [`@aqs/analytics`](../analytics) tracker (or the snippet each site returns); this module manages
@@ -328,7 +359,7 @@ try {
 const { data: routes } = await aqs.analytics.routes(projectId);
 const route = routes.find((r) => r.hostname === 'app.example.com')!;
 await aqs.analytics.sites.create(projectId, {
-  source: 'aqs_route', domain: route.hostname, routeType: route.routeType, routeId: route.routeId,
+  source: 'hubfly_route', domain: route.hostname, routeType: route.routeType, routeId: route.routeId,
 });
 ```
 
@@ -386,7 +417,7 @@ child's id.
 
 ```typescript
 const project = await aqs.globalProjects.create({ name: 'shop' });
-const child = await aqs.globalProjects.ensureChild(project.data.id, { type: 'cell', regionId: 'eu1' });
+const child = await aqs.globalProjects.ensureChild(project.data.id, { type: 'cell', regionId: 'reg_kgl1' });
 await aqs.projects.containers.create({ projectId: child.data.projectId, name: 'web', image: 'nginx:alpine' });
 
 const bill = await aqs.globalProjects.billing(project.data.id); // live cost by region and resource
