@@ -4,7 +4,7 @@
  *
  * ```ts
  * const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
- * const handle = await publish({ url: 'https://acme-tv.live.aqs.app/whip/sin_cam00001', token: streamKey, stream });
+ * const handle = await publish({ url: 'https://acme-tv.live.example.com/whip/sin_cam00001', token: streamKey, stream });
  * handle.addEventListener('statechange', () => console.log(handle.state));
  * await handle.stop();
  * ```
