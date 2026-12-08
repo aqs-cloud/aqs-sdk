@@ -1,7 +1,7 @@
 {
   "name": "@aqs/vpn",
   "version": "0.1.0",
-  "description": "AQS space VPN SDK: end-to-end encrypted, post-quantum streams (fetch and sockets) to nodes of a AQS space VPN network, from serverless and edge code.",
+  "description": "AQS Cloud VPN SDK: end-to-end encrypted, post-quantum streams (fetch and sockets) to nodes of an AQS Cloud VPN network, from serverless and edge code.",
   "homepage": "https://github.com/aqs-cloud/aqs-sdk/tree/main/packages/vpn#readme",
   "repository": {
     "type": "git",
