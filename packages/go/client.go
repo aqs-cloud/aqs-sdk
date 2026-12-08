@@ -181,6 +181,10 @@ func NewClient(opts ...Option) *Client {
 	if envToken := os.Getenv("AQS_TOKEN"); envToken != "" {
 		c.token = envToken
 	}
+	// AQS_API_URL overrides the base URL (as for the aqs CLI); WithBaseURL wins.
+	if envURL := os.Getenv("AQS_API_URL"); envURL != "" {
+		c.baseURL = strings.TrimRight(envURL, "/")
+	}
 
 	for _, opt := range opts {
 		opt(c)
