@@ -14,7 +14,7 @@ export interface AnalyticsServerOptions {
   /** Site ingest key, `hfak_…` (`AQS_ANALYTICS_INGEST_KEY`). Secret: keep it on the server. */
   key: string;
   /**
-   * Collector base URL (`AQS_ANALYTICS_HOST`): `https://hfa.<region>.aqs.app`, or
+   * Collector base URL (`AQS_ANALYTICS_HOST`): `https://hfa.<region>.aqscloud.online`, or
    * `https://<your domain>/.aqs/a` on a domain hosted on AQS.
    */
   host: string;
