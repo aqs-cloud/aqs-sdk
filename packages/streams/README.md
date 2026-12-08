@@ -17,12 +17,27 @@ npm install hls.js
 | `@aqs/streams/publish` | browser | `publish()`: camera, screen or canvas to a WHIP input |
 | `@aqs/streams/server` | Node 18+, Bun, Deno, Workers | `signPlaybackToken`, `verifyPlaybackToken`, `signWebhook`, `verifyWebhook` |
 
+## Availability on AQS Cloud
+
+Managed Streams is **not yet enabled on AQS Cloud**: the Kigali region (`reg_kgl1`) has the
+`stream` product switched off and the Dashboard does not offer it. This package is ready for when it
+is switched on. Nothing here has been tested against AQS Cloud. Hosts in the examples
+(`acme-tv.live.example.com`) are placeholders: use the host shown on your server's **Playback** tab.
+
+Webhook deliveries are signed by the stream server, whose header names are shared with Hubfly
+space: `HubFly-Signature`, `HubFly-Event-Id`, `HubFly-Event-Type`, `HubFly-Delivery-Id`. Read those
+names (the AQS Dashboard's test delivery uses them too).
+
+A Dashboard binding writes the server into your container as `HUBFLY_STREAM_URL`,
+`HUBFLY_STREAM_PLAYBACK_KEY_ID`, `HUBFLY_STREAM_PLAYBACK_KEY_SECRET` (and `HUBFLY_STREAM_CHANNEL`,
+`HUBFLY_STREAM_HLS`): these are the names the AQS engine uses today, so the examples read them.
+
 ## Get started
 
 In the [AQS Dashboard](https://dashboard.aqscloud.online), create a Stream
 server. It comes with an input (your encoder sends to it) and a channel (your
 viewers watch it). Copy the channel's id and the server host, for example
-`acme-tv.live.aqs.app`, from the channel's **Playback** tab.
+`acme-tv.live.example.com`, from the channel's **Playback** tab.
 
 ### 1. Embed the player
 
@@ -31,7 +46,7 @@ viewers watch it). Copy the channel's id and the server host, for example
   import '@aqs/streams/player';
 </script>
 
-<aqs-player host="acme-tv.live.aqs.app" channel="sch_main0001" autoplay muted></aqs-player>
+<aqs-player host="acme-tv.live.example.com" channel="sch_main0001" autoplay muted></aqs-player>
 ```
 
 Or from code:
@@ -40,7 +55,7 @@ Or from code:
 import { createPlayer } from '@aqs/streams/player';
 
 const player = createPlayer(document.querySelector('#player'), {
-  host: 'acme-tv.live.aqs.app',
+  host: 'acme-tv.live.example.com',
   channel: 'sch_main0001',
   autoplay: true,
   muted: true,
@@ -67,9 +82,9 @@ Set the channel's access to **Token**, create a playback key on the server's
 writes it into your container:
 
 ```dotenv
-AQS_STREAM_URL=https://acme-tv.live.aqs.app
-AQS_STREAM_PLAYBACK_KEY_ID=spk_key00001
-AQS_STREAM_PLAYBACK_KEY_SECRET=your-playback-key-secret
+HUBFLY_STREAM_URL=https://acme-tv.live.example.com
+HUBFLY_STREAM_PLAYBACK_KEY_ID=spk_key00001
+HUBFLY_STREAM_PLAYBACK_KEY_SECRET=your-playback-key-secret
 ```
 
 Mint a short-lived token per viewer on your server:
@@ -80,7 +95,7 @@ import { signPlaybackToken } from '@aqs/streams/server';
 export async function GET(request) {
   // Check your own session first: only signed-in viewers get a token.
   const token = await signPlaybackToken(
-    { id: process.env.AQS_STREAM_PLAYBACK_KEY_ID, secret: process.env.AQS_STREAM_PLAYBACK_KEY_SECRET },
+    { id: process.env.HUBFLY_STREAM_PLAYBACK_KEY_ID, secret: process.env.HUBFLY_STREAM_PLAYBACK_KEY_SECRET },
     { ch: 'sch_main0001', sub: 'viewer-42' },
     { ttlSeconds: 3600 },
   );
@@ -91,7 +106,7 @@ export async function GET(request) {
 and give it to the player:
 
 ```html
-<aqs-player host="acme-tv.live.aqs.app" channel="sch_main0001" token="eyJhbGciOi…"></aqs-player>
+<aqs-player host="acme-tv.live.example.com" channel="sch_main0001" token="eyJhbGciOi…"></aqs-player>
 ```
 
 Changing the `token` attribute reconnects with the new token. A session that
@@ -110,7 +125,7 @@ import { verifyWebhook } from '@aqs/streams/server';
 
 export async function POST(request) {
   const raw = await request.text();
-  const ok = await verifyWebhook(process.env.AQS_STREAM_WEBHOOK_SECRET, raw, request.headers.get('AQS-Signature'));
+  const ok = await verifyWebhook(process.env.AQS_STREAM_WEBHOOK_SECRET, raw, request.headers.get('HubFly-Signature'));
   if (!ok) return new Response('invalid signature', { status: 400 });
 
   const event = JSON.parse(raw); // {"id":"evt_…","type":"channel.live","at":"…","tenant":"msi_…","data":{…}}
@@ -121,7 +136,7 @@ export async function POST(request) {
 
 Signatures older or newer than 300 seconds are refused (`toleranceSeconds`
 changes that). Answer with a 2xx within 10 seconds; failed deliveries are
-retried for about 8 hours. Use `AQS-Event-Id` to ignore repeats.
+retried for about 8 hours. Use `HubFly-Event-Id` to ignore repeats.
 
 ### 4. Go live from the browser
 
@@ -135,7 +150,7 @@ const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280,
 
 try {
   const broadcast = await publish({
-    url: 'https://acme-tv.live.aqs.app/whip/sin_cam00001',
+    url: 'https://acme-tv.live.example.com/whip/sin_cam00001',
     token: streamKey,
     stream,
     maxBitrateKbps: 4500,
@@ -206,4 +221,4 @@ beyond a 200 ms fade, which `prefers-reduced-motion` turns off.
 - Manage servers, inputs, channels and keys from code with
   [`@aqs/sdk`](../ts) (`aqs.managed.streams`) or the
   [CLI](https://github.com/aqs-cloud/aqs-cli) (`aqs stream`).
-- Go backends: [`github.com/aqs-cloud/aqs-sdk/go/streams`](../go/streams).
+- Go backends: [`github.com/aqs-cloud/aqs-sdk/packages/go/streams`](../go/streams).
