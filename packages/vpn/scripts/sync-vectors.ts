@@ -1,5 +1,5 @@
 /**
- * Copies the Go implementation's test vectors (aqs-vpn/testdata/vectors) into test/vectors,
+ * Copies the Go implementation's test vectors (hubfly-vpn/testdata/vectors) into test/vectors,
  * byte for byte; `--check` only compares and fails when a copy is stale. VECTORS_DIR overrides
  * the source directory.
  */
@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 export const VECTOR_FILES = ['hfpq.json', 'certs.json', 'streams.json', 'canonical.json'];
 const here = join(import.meta.dir, '..');
-const src = process.env.VECTORS_DIR ?? join(here, '..', '..', '..', 'aqs-vpn', 'testdata', 'vectors');
+const src = process.env.VECTORS_DIR ?? join(here, '..', '..', '..', 'hubfly-vpn', 'testdata', 'vectors');
 const dst = join(here, 'test', 'vectors');
 const check = process.argv.includes('--check');
 
