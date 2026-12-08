@@ -24,7 +24,7 @@ import type {
 // Every request and response type comes from analytics-types.ts, which
 // scripts/generate-managed.ts generates from the Dashboard's openapi.json.
 // Reading sites, reports, exports and usage needs project:read; every change
-// needs project:edit, and sites on AQS domains (`source: "aqs_route"`)
+// needs project:edit, and sites on AQS domains (`source: "hubfly_route"`)
 // also need network:manage. The monthly event cap needs billing:manage.
 // Browsers send events with the `@aqs/analytics` tracker, not this module.
 
@@ -148,7 +148,7 @@ export class AnalyticsModule {
     return callAnalytics(this.client, 'getProjectAnalyticsUsage', { projectId });
   }
 
-  /** Domains the project serves through AQS that a `aqs_route` site can track (project:read). */
+  /** Domains the project serves through AQS that a `hubfly_route` site can track (project:read). */
   public routes(projectId: string) {
     return callAnalytics(this.client, 'listProjectAnalyticsRoutes', { projectId });
   }
@@ -176,7 +176,7 @@ export class AnalyticsSitesSubModule {
   /**
    * Creates a site (project:edit). `source: "external"` tracks any website
    * whose `domain`/`domains` are verified custom domains of the caller;
-   * `source: "aqs_route"` tracks a domain the project serves (pass
+   * `source: "hubfly_route"` tracks a domain the project serves (pass
    * `routeType` and `routeId` from {@link AnalyticsModule.routes}, needs
    * network:manage) and can inject the script. The response carries
    * `install.snippet`.
