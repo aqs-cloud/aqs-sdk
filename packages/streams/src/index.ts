@@ -48,7 +48,7 @@ export interface ChannelStatus {
 }
 
 /**
- * The playback URLs of a channel from the server host (`acme-tv.live.aqs.app`, a verified
+ * The playback URLs of a channel from the server host (`acme-tv.live.example.com`, a verified
  * custom playback domain, or a full origin such as `https://dev.localhost:18443`) and the
  * channel id. Outputs that are disabled on the channel answer 404.
  */
