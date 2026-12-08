@@ -10,23 +10,23 @@ func envFunc(m map[string]string) func(string) string { return func(k string) st
 func TestFromEnvCanonicalNames(t *testing.T) {
 	keys, _ := vectorKeys(t)
 	c, err := FromEnvFunc(envFunc(map[string]string{
-		"AQS_REALTIME_URL":      "https://blue.rt.aqs.cloud",
+		"AQS_REALTIME_URL":      "https://blue.rt.rw1.aqscloud.online",
 		"AQS_REALTIME_APP_ID":   "1000001",
 		"AQS_REALTIME_KEY":      "k3n9x2m4q8w1e7r5t6y0",
 		"AQS_REALTIME_SECRET":   "s",
 		"AQS_REALTIME_E2E_KEYS": keys,
 	}))
-	if err != nil || c.URL != "https://blue.rt.aqs.cloud" || c.AppID != "1000001" || c.EncryptionKeys != keys {
+	if err != nil || c.URL != "https://blue.rt.rw1.aqscloud.online" || c.AppID != "1000001" || c.EncryptionKeys != keys {
 		t.Fatalf("%+v %v", c, err)
 	}
 }
 
 func TestFromEnvPusherFallbacks(t *testing.T) {
 	c, err := FromEnvFunc(envFunc(map[string]string{
-		"PUSHER_HOST": "blue.rt.aqs.cloud", "PUSHER_PORT": "443", "PUSHER_SCHEME": "https",
+		"PUSHER_HOST": "blue.rt.rw1.aqscloud.online", "PUSHER_PORT": "443", "PUSHER_SCHEME": "https",
 		"PUSHER_APP_ID": "7", "PUSHER_APP_KEY": "pk", "PUSHER_APP_SECRET": "ps",
 	}))
-	if err != nil || c.URL != "https://blue.rt.aqs.cloud" || c.AppID != "7" || c.Key != "pk" || c.Secret != "ps" {
+	if err != nil || c.URL != "https://blue.rt.rw1.aqscloud.online" || c.AppID != "7" || c.Key != "pk" || c.Secret != "ps" {
 		t.Fatalf("%+v %v", c, err)
 	}
 	c, err = FromEnvFunc(envFunc(map[string]string{
@@ -50,7 +50,7 @@ func TestFromEnvErrors(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "32 bytes") {
 		t.Errorf("bad keys: %v", err)
 	}
-	t.Setenv("AQS_REALTIME_URL", "https://env.rt.aqs.cloud")
+	t.Setenv("AQS_REALTIME_URL", "https://env.rt.rw1.aqscloud.online")
 	t.Setenv("AQS_REALTIME_APP_ID", "42")
 	t.Setenv("AQS_REALTIME_KEY", "kk")
 	t.Setenv("AQS_REALTIME_SECRET", "ss")
