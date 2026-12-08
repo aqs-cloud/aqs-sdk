@@ -20,7 +20,7 @@ Replace the URL and public app key with the values from your Realtime app.
 import { Realtime } from '@aqs/realtime';
 
 const realtime = new Realtime({
-  url: 'https://your-server.rt.aqs.cloud',
+  url: 'https://your-server.rt.rw1.aqscloud.online',
   key: 'your-app-key',
 });
 
@@ -47,7 +47,7 @@ Save these values in a backend `.env` file. Dashboard app bindings and
 AI Builder can set the environment variables for you.
 
 ```dotenv
-AQS_REALTIME_URL=https://your-server.rt.aqs.cloud
+AQS_REALTIME_URL=https://your-server.rt.rw1.aqscloud.online
 AQS_REALTIME_APP_ID=your-app-id
 AQS_REALTIME_KEY=your-app-key
 AQS_REALTIME_SECRET=your-app-secret
