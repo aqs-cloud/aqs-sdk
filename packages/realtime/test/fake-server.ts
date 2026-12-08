@@ -1,5 +1,5 @@
 /**
- * In-process fake of a AQS Realtime instance (Bun WebSocket server on 127.0.0.1:0). Tests
+ * In-process fake of an AQS Realtime instance (Bun WebSocket server on 127.0.0.1:0). Tests
  * drive it frame by frame: wait for a connection, read client frames, send server frames.
  */
 import type { Server, ServerWebSocket } from 'bun';
