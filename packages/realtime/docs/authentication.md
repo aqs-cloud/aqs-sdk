@@ -41,7 +41,7 @@ On the client, add `authEndpoint` to your connection options:
 import { Realtime } from '@aqs/realtime';
 
 const realtime = new Realtime({
-  url: 'https://your-server.rt.aqs.cloud',
+  url: 'https://your-server.rt.rw1.aqscloud.online',
   key: 'your-app-key',
   authEndpoint: '/api/realtime/auth',
 });
