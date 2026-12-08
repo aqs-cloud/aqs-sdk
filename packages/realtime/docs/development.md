@@ -20,7 +20,7 @@ interoperability, encryption, package exports, and bundle size.
 Live tests skip unless these variables point to a test Realtime app:
 
 ```dotenv
-AQS_REALTIME_TEST_URL=https://your-test-server.rt.aqs.cloud
+AQS_REALTIME_TEST_URL=https://your-test-server.rt.rw1.aqscloud.online
 AQS_REALTIME_TEST_APP_ID=your-app-id
 AQS_REALTIME_TEST_KEY=your-app-key
 AQS_REALTIME_TEST_SECRET=your-app-secret
