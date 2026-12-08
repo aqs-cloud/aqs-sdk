@@ -30,7 +30,7 @@ const token = await server.signPlaybackToken(${JSON.stringify({ id: key.id, secr
 const claims = await server.verifyPlaybackToken(token, ${JSON.stringify(playback.keys)}, { channel: ${JSON.stringify(vector.channel)}, now: ${playback.now} });
 console.log(JSON.stringify({
   version: streams.VERSION,
-  hls: streams.playbackURLs('acme-tv.live.aqs.app', 'sch_main0001').hls,
+  hls: streams.playbackURLs('acme-tv.live.example.com', 'sch_main0001').hls,
   player: typeof player.createPlayer,
   publish: typeof pub.publish,
   same: token === ${JSON.stringify(vector.token)},
@@ -40,7 +40,7 @@ console.log(JSON.stringify({
 
 const expected = {
   version: '0.1.0',
-  hls: 'https://acme-tv.live.aqs.app/hls/sch_main0001/index.m3u8',
+  hls: 'https://acme-tv.live.example.com/hls/sch_main0001/index.m3u8',
   player: 'function',
   publish: 'function',
   same: true,
