@@ -165,7 +165,10 @@ func (s *ManagedInstancesService) Get(ctx context.Context, projectID, instanceID
 // Create creates a database or realtime server (database:admin, or
 // realtime:admin when Service is "realtime"). Quote the price first with
 // Managed.EstimatePrice and pass its hourly total as QuotedHourlyTotal; reuse
-// IdempotencyKey when retrying. Wait for OperationID with WaitForOperation. A
+// IdempotencyKey when retrying. Databases need Version (an id from
+// Managed.Catalog, e.g. MySQL "8.4"); realtime picks its default. Wait for
+// OperationID with WaitForOperation. Delete is asynchronous: delete the
+// project only once its instances are gone (else 409 PROJECT_NOT_EMPTY). A
 // realtime InitialApp returns its public key only; reveal the secret with
 // Managed.Realtime.RevealKey.
 func (s *ManagedInstancesService) Create(ctx context.Context, projectID string, body CreateManagedInstanceBody) (*Response[CreateManagedInstanceResponse], error) {
