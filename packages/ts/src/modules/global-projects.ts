@@ -108,7 +108,7 @@ export interface EnsureGlobalProjectChildParams {
   type: GlobalProjectChildType;
   /** Required for cell, box and storage. */
   regionId?: string;
-  /** For `type: "managed"`: AQS space places managed services, not a region. */
+  /** For `type: "managed"`: AQS Cloud places managed services, not a region. */
   managedService?: GlobalManagedService;
 }
 
@@ -166,7 +166,7 @@ export interface GlobalCanvasRegion {
   name: string;
   location: string | null;
   display: { lat: number; lon: number; city: string | null; countryCode: string | null } | null;
-  /** Latency probe slug: `https://htm-<slug>.aqscloud.online/health`. */
+  /** Latency probe slug the Dashboard uses for region latency checks (`htm-<slug>`). */
   probeSlug: string | null;
   products: { cell: boolean; box: boolean; storage: boolean };
   /** Region paused for new actions (capacity full). */
