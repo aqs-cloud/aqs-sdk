@@ -193,7 +193,7 @@ export interface SendResult {
 export interface ConnectionStatus {
   socket_id: string;
   online: boolean;
-  /** `connected` (or `detached` while a AQS session waits to be resumed). */
+  /** `connected` (or `detached` while an AQS session waits to be resumed). */
   state?: string;
   /** The signed-in user, or null. */
   user_id?: string | null;
