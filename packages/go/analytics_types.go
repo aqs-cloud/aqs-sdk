@@ -524,7 +524,7 @@ type AnalyticsRoute struct {
 	RouteID   string  `json:"routeId"`
 	Hostname  string  `json:"hostname"`
 	Label     string  `json:"label"`
-	Source    string  `json:"source"` // One of "custom", "box", "aqs", "load_balancer", "box_gateway", "load_balancer_custom".
+	Source    string  `json:"source"` // One of "custom", "box", "hubfly", "load_balancer", "box_gateway", "load_balancer_custom".
 	SiteID    *string `json:"siteId"`
 }
 
@@ -585,7 +585,7 @@ type AnalyticsSite struct {
 	RetentionDays       float64               `json:"retentionDays"`
 	IdentityMode        string                `json:"identityMode"` // One of "cookieless", "persistent".
 	Settings            AnalyticsSiteSettings `json:"settings"`
-	Source              string                `json:"source"` // One of "aqs_route", "external".
+	Source              string                `json:"source"` // One of "hubfly_route", "external".
 	Route               *AnalyticsSiteRoute   `json:"route"`
 	InjectEnabled       bool                  `json:"injectEnabled"`
 	InjectExcludePaths  []string              `json:"injectExcludePaths"`
@@ -926,7 +926,7 @@ type CreateProjectAnalyticsShareResponse = AnalyticsShare
 // CreateProjectAnalyticsSiteBody is an object of the Web Analytics API (first seen in createProjectAnalyticsSite body).
 type CreateProjectAnalyticsSiteBody struct {
 	Name               string                      `json:"name,omitempty"`
-	Source             string                      `json:"source"` // One of "aqs_route", "external".
+	Source             string                      `json:"source"` // One of "hubfly_route", "external".
 	Domain             string                      `json:"domain,omitempty"`
 	Domains            []string                    `json:"domains,omitempty"`
 	IncludeSubdomains  *bool                       `json:"includeSubdomains,omitempty"`
