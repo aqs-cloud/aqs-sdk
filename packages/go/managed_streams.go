@@ -136,7 +136,7 @@ func (s *ManagedStreamsService) GetChannelPlayback(ctx context.Context, projectI
 	return getManagedStreamChannelPlayback(ctx, s.client, projectID, instanceID, channelID)
 }
 
-// CreatePlaybackToken: Returns a secret: a test playback token (at most 24 h) signed with the newest active playback key. Mint production tokens on your own server with streams.SignPlaybackToken (github.com/aqs-cloud/aqs-sdk/go/streams) (stream:operate).
+// CreatePlaybackToken: Returns a secret: a test playback token (at most 24 h) signed with the newest active playback key. Mint production tokens on your own server with streams.SignPlaybackToken (github.com/aqs-cloud/aqs-sdk/packages/go/streams) (stream:operate).
 func (s *ManagedStreamsService) CreatePlaybackToken(ctx context.Context, projectID, instanceID, channelID string, body CreateManagedStreamPlaybackTokenBody) (*Response[CreateManagedStreamPlaybackTokenResponse], error) {
 	return createManagedStreamPlaybackToken(ctx, s.client, projectID, instanceID, channelID, body)
 }
@@ -305,7 +305,7 @@ func (s *ManagedStreamsService) ListWebhooks(ctx context.Context, projectID, ins
 	return listManagedStreamWebhooks(ctx, s.client, projectID, instanceID)
 }
 
-// CreateWebhook: Returns a secret: creates a webhook; the whsec_ secret is returned once. Verify deliveries with streams.VerifyWebhook (github.com/aqs-cloud/aqs-sdk/go/streams) (stream:admin).
+// CreateWebhook: Returns a secret: creates a webhook; the whsec_ secret is returned once. Verify deliveries with streams.VerifyWebhook (github.com/aqs-cloud/aqs-sdk/packages/go/streams) (stream:admin).
 func (s *ManagedStreamsService) CreateWebhook(ctx context.Context, projectID, instanceID string, body CreateManagedStreamWebhookBody) (*Response[CreateManagedStreamWebhookResponse], error) {
 	return createManagedStreamWebhook(ctx, s.client, projectID, instanceID, body)
 }
