@@ -67,9 +67,9 @@ type ProjectTransfersService struct {
 	client *Client
 }
 
-// List returns all projects
-func (s *ProjectsService) List(ctx context.Context) (*Response[[]Project], error) {
-	return Request[[]Project](ctx, s.client, "GET", "/api/v1/projects", nil)
+// List returns the caller's projects (Data.Items) and a summary.
+func (s *ProjectsService) List(ctx context.Context) (*Response[ProjectList], error) {
+	return Request[ProjectList](ctx, s.client, "GET", "/api/v1/projects", nil)
 }
 
 // Get returns project details by ID
@@ -78,8 +78,11 @@ func (s *ProjectsService) Get(ctx context.Context, projectID string) (*Response[
 	return Request[Project](ctx, s.client, "GET", path, nil)
 }
 
-// Create creates a new project
+// Create creates a new project (Type defaults to "cell").
 func (s *ProjectsService) Create(ctx context.Context, params CreateProjectParams) (*Response[Project], error) {
+	if params.Type == "" {
+		params.Type = "cell"
+	}
 	return Request[Project](ctx, s.client, "POST", "/api/v1/projects/create", params)
 }
 
@@ -278,7 +281,7 @@ func (s *ProjectTransfersService) CreateOTP(ctx context.Context, projectID, reci
 }
 
 // Create offers the project to an email address. The response is the same
-// whether or not the address has a AQS account.
+// whether or not the address has an AQS account.
 func (s *ProjectTransfersService) Create(ctx context.Context, projectID string, params CreateProjectTransferParams) (*Response[ProjectTransferView], error) {
 	path := fmt.Sprintf("/api/v1/projects/%s/transfer/create", url.PathEscape(projectID))
 	return Request[ProjectTransferView](ctx, s.client, "POST", path, params)
