@@ -1,4 +1,4 @@
-export { AqsClient, AqsApiError } from './client.js';
+export { AqsClient, AqsApiError, VERSION, USER_AGENT } from './client.js';
 export * from './types.js';
 export { AuthModule } from './modules/auth.js';
 export {
