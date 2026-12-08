@@ -32,7 +32,8 @@ import (
 	"time"
 )
 
-// DefaultBaseURL is the public AQS Mail node.
+// DefaultBaseURL is the public Mail node the shared code defaults to. AQS Cloud
+// does not offer Mail yet; pass WithBaseURL once it does.
 const DefaultBaseURL = "https://mail.hubmail.space"
 
 // Error codes worth branching on (APIError.Code); see IsErrorCode.
