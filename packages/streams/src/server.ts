@@ -193,7 +193,7 @@ export async function verifyPlaybackToken(
 }
 
 /**
- * Builds a `AQS-Signature` header value (`t=<unix>,v1=<hex>`) for `body`. The node signs
+ * Builds a `HubFly-Signature` header value (`t=<unix>,v1=<hex>`) for `body`. The node signs
  * deliveries itself; use this to test your receiver.
  */
 export async function signWebhook(secret: string, body: string, timestamp: number = unixNow()): Promise<string> {
@@ -202,12 +202,12 @@ export async function signWebhook(secret: string, body: string, timestamp: numbe
 
 /**
  * Verifies a webhook delivery: `rawBody` must be the exact bytes received (not a re-encoded
- * object), `header` the `AQS-Signature` value. True when any `v1` matches and the timestamp
+ * object), `header` the `HubFly-Signature` value. True when any `v1` matches and the timestamp
  * is within the tolerance (300 s by default).
  *
  * ```ts
  * const raw = await request.text();
- * if (!(await verifyWebhook(process.env.AQS_WEBHOOK_SECRET!, raw, request.headers.get('AQS-Signature')))) {
+ * if (!(await verifyWebhook(process.env.AQS_WEBHOOK_SECRET!, raw, request.headers.get('HubFly-Signature')))) {
  *   return new Response('bad signature', { status: 400 });
  * }
  * ```
