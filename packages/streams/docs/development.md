@@ -31,7 +31,7 @@ player imports it only when LL-HLS needs it.
 ## Test vectors
 
 `test/vectors/playback.json` and `test/vectors/webhook-signatures.json` are
-byte copies of `aqs-stream/testdata/tokens/playback.json` and
+byte copies of `hubfly-stream/testdata/tokens/playback.json` and
 `testdata/webhooks/signature.json`. Never edit them by hand: regenerate in
-aqs-stream and copy. `make -C aqs-stream vectors-sync-check` compares
+hubfly-stream and copy. `make -C hubfly-stream vectors-sync-check` compares
 every copy.
