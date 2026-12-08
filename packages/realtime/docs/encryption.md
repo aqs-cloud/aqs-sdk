@@ -30,7 +30,7 @@ endpoint controls which clients receive decryption keys.
    import { Realtime } from '@aqs/realtime';
 
    const realtime = new Realtime({
-     url: 'https://your-server.rt.aqs.cloud',
+     url: 'https://your-server.rt.rw1.aqscloud.online',
      key: 'your-app-key',
      authEndpoint: '/api/realtime/auth',
      e2e: true,
