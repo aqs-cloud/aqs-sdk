@@ -11,8 +11,10 @@ import type {
   ContainerEndpoint,
   CreateContainerEndpointParams,
   Volume,
+  ProjectVolume,
   CreateVolumeParams,
   EnvVar,
+  UpdateEnvResult,
   LoadBalancer,
   CreateLoadBalancerParams,
   UpdateLoadBalancerParams,
@@ -703,10 +705,15 @@ export class TunnelsSubModule {
 export class VolumesSubModule {
   constructor(private readonly client: AqsClient) {}
 
-  public async list(projectId: string): Promise<ApiResponse<Volume[]>> {
-    return this.client.request<Volume[]>(
-      `/api/v1/projects/${projectId}/volumes`,
+  /**
+   * Lists the project's volumes. The API has no volume list route; this reads
+   * `volumes` from the project details (`GET /api/v1/projects/:projectId`).
+   */
+  public async list(projectId: string): Promise<ApiResponse<ProjectVolume[]>> {
+    const res = await this.client.request<{ volumes?: ProjectVolume[] }>(
+      `/api/v1/projects/${projectId}`,
     );
+    return { ...res, data: res.data.volumes ?? [] };
   }
 
   public async get(
@@ -1049,7 +1056,7 @@ export class ProjectsModule {
   /**
    * List volumes attached to a project (convenience shortcut)
    */
-  public async listVolumes(projectId: string): Promise<ApiResponse<Volume[]>> {
+  public async listVolumes(projectId: string): Promise<ApiResponse<ProjectVolume[]>> {
     return this.volumes.list(projectId);
   }
 
@@ -1070,15 +1077,26 @@ export class ProjectsModule {
   }
 
   /**
-   * Update project environment variables
+   * Replace the project's environment variables (`POST .../env/update`).
+   * Variables left out are removed; running containers are redeployed.
    */
   public async updateEnv(
     projectId: string,
     env: EnvVar[],
-  ): Promise<ApiResponse<EnvVar[]>> {
-    return this.client.request<EnvVar[]>(`/api/v1/projects/${projectId}/env`, {
-      method: "PUT",
-      body: { environment: env },
-    });
+  ): Promise<ApiResponse<UpdateEnvResult>> {
+    return this.client.request<UpdateEnvResult>(
+      `/api/v1/projects/${projectId}/env/update`,
+      {
+        method: "POST",
+        body: {
+          envVars: env.map((v) => ({
+            ...(v.id ? { id: v.id } : {}),
+            key: v.key,
+            value: v.value ?? "",
+            isSecret: v.isSecret ?? false,
+          })),
+        },
+      },
+    );
   }
 }
