@@ -56,8 +56,8 @@ describe('config and first pageview', () => {
   });
 
   test('derives the endpoint for the external collector host and honours config e', async () => {
-    const ext = await start({ scriptSrc: `https://hfa.eu-north.aqs.app/s/${SITE}.js?v=2` });
-    expect(ext.sent[0].url).toBe('https://hfa.eu-north.aqs.app/e');
+    const ext = await start({ scriptSrc: `https://hfa.rw1.aqscloud.online/s/${SITE}.js?v=2` });
+    expect(ext.sent[0].url).toBe('https://hfa.rw1.aqscloud.online/e');
     const custom = await start({ config: { e: 'https://stats.example.com/collect' } });
     expect(custom.sent[0].url).toBe('https://stats.example.com/collect');
   });
@@ -66,7 +66,7 @@ describe('config and first pageview', () => {
     const b = await start({
       config: null,
       scriptSrc: 'https://example.com/js/analytics.js',
-      attrs: { 'data-site': SITE, 'data-api': 'https://hfa.eu-north.aqs.app/e', 'data-o': 'true', 'data-x': '/admin/**,/drafts/*' },
+      attrs: { 'data-site': SITE, 'data-api': 'https://hfa.rw1.aqscloud.online/e', 'data-o': 'true', 'data-x': '/admin/**,/drafts/*' },
       href: 'https://example.com/drafts/one',
     });
     expect(b.sent).toHaveLength(0);
@@ -74,7 +74,7 @@ describe('config and first pageview', () => {
     b.win.history.pushState({}, '', '/blog');
     click(b, anchor('https://github.com/aqs-cloud'));
     await tick();
-    expect(b.sent.map((s) => s.url)).toEqual(['https://hfa.eu-north.aqs.app/e']);
+    expect(b.sent.map((s) => s.url)).toEqual(['https://hfa.rw1.aqscloud.online/e']);
     expect(b.events().map((e) => e.t + ':' + (e.k ?? ''))).toEqual(['pv:', 'ev:outbound']);
     expect(b.win.aqs.x.cfg).toMatchObject({ s: SITE, o: true, d: false, x: ['/admin/**', '/drafts/*'] });
   });
