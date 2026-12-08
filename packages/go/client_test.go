@@ -3,7 +3,7 @@ package aqs_test
 import (
 	"testing"
 
-	"github.com/aqs-cloud/aqs-sdk/go"
+	"github.com/aqs-cloud/aqs-sdk/packages/go"
 )
 
 func TestNewClient(t *testing.T) {
