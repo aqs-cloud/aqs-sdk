@@ -21,14 +21,19 @@ func (s *AuthService) Profile(ctx context.Context) (*Response[UserProfile], erro
 	return Request[UserProfile](ctx, s.client, "GET", "/api/v1/auth/profile", nil)
 }
 
+// Me returns the signed-in user and account state (GET /api/v1/auth/me).
+func (s *AuthService) Me(ctx context.Context) (*Response[Me], error) {
+	return Request[Me](ctx, s.client, "GET", "/api/v1/auth/me", nil)
+}
+
 // ListTokens lists API tokens created by the user
 func (s *AuthService) ListTokens(ctx context.Context) (*Response[[]APIToken], error) {
 	return Request[[]APIToken](ctx, s.client, "GET", "/api/v1/auth/tokens", nil)
 }
 
-// CreateToken creates a new API Token
-func (s *AuthService) CreateToken(ctx context.Context, params CreateTokenParams) (*Response[APIToken], error) {
-	return Request[APIToken](ctx, s.client, "POST", "/api/v1/auth/tokens/create", params)
+// CreateToken creates a personal access token; Data.Token is shown only once.
+func (s *AuthService) CreateToken(ctx context.Context, params CreateTokenParams) (*Response[CreatedAPIToken], error) {
+	return Request[CreatedAPIToken](ctx, s.client, "POST", "/api/v1/auth/tokens/create", params)
 }
 
 // RevokeToken revokes an API token by ID
