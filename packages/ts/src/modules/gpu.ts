@@ -5,9 +5,13 @@ export class GpuModule {
   constructor(private readonly client: AqsClient) {}
 
   /**
-   * List GPU instances
+   * List a project's GPU instances (the `instances` of
+   * `GET /api/v1/projects/:projectId/gpu`). GPU is not offered on AQS Cloud.
    */
-  public async list(): Promise<ApiResponse<GpuInstance[]>> {
-    return this.client.request<GpuInstance[]>('/api/v1/gpu');
+  public async list(projectId: string): Promise<ApiResponse<GpuInstance[]>> {
+    const res = await this.client.request<{ instances?: GpuInstance[] }>(
+      `/api/v1/projects/${encodeURIComponent(projectId)}/gpu`,
+    );
+    return { ...res, data: res.data.instances ?? [] };
   }
 }
